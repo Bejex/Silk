@@ -1,0 +1,198 @@
+/* =========================================================================
+   ORBIT — Organization logo upload control
+   Compact inline control for Users Admin → Organization.
+   States: empty · drag-over · uploaded · uploading · error.
+   Orbit tokens only. Light + dark.
+   ========================================================================= */
+
+/* ---- The control ---- */
+.logoup {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+/* 64px rounded square — placeholder / drop target / preview */
+.logoup-box {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--accent-fg);
+  user-select: none;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease),
+              box-shadow var(--dur) var(--ease);
+}
+
+/* org initial */
+.lb-initial {
+  font-size: 26px;
+  font-weight: var(--w-bold);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* drop affordance icon (hidden until drag) */
+.lb-drop {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+}
+.lb-drop svg { width: 23px; height: 23px; }
+
+/* uploaded preview */
+.lb-img {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 9px;
+  color: var(--accent);
+  background: var(--surface);
+}
+
+/* progress bar pinned to the box bottom */
+.lb-prog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  display: none;
+  background: color-mix(in srgb, var(--fg-soft) 22%, transparent);
+}
+.lb-prog .bar {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 0 2px 2px 0;
+  transition: width var(--dur) var(--ease);
+}
+
+/* ---- State: empty (default) ---- */
+/* uses base box (accent + initial) */
+
+/* ---- State: drag-over ---- */
+.logoup[data-state="drag"] .logoup-box {
+  background: var(--accent-tint);
+  border: 1.5px dashed var(--accent);
+  box-shadow: 0 0 0 4px var(--ring);
+}
+.logoup[data-state="drag"] .lb-initial { display: none; }
+.logoup[data-state="drag"] .lb-drop { display: flex; }
+
+/* ---- State: uploaded ---- */
+.logoup[data-state="uploaded"] .logoup-box,
+.logoup[data-state="uploading"] .logoup-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.logoup[data-state="uploaded"] .lb-initial,
+.logoup[data-state="uploading"] .lb-initial { display: none; }
+.logoup[data-state="uploaded"] .lb-img,
+.logoup[data-state="uploading"] .lb-img { display: block; }
+
+/* ---- State: uploading ---- */
+.logoup[data-state="uploading"] .lb-img { opacity: 0.45; }
+.logoup[data-state="uploading"] .lb-prog { display: block; }
+
+/* ---- State: error ---- */
+.logoup[data-state="error"] .logoup-box {
+  border: 1px solid var(--st-rej-bd);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--st-rej-dot) 14%, transparent);
+}
+
+/* =========================================================================
+   Actions column — one block per state, toggled by [data-state]
+   ========================================================================= */
+.logoup-actions {
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+  min-width: 0;
+}
+.logoup-actions > div { display: none; flex-direction: column; gap: 9px; }
+
+.logoup[data-state="empty"]     .act-empty     { display: flex; }
+.logoup[data-state="drag"]      .act-drag      { display: flex; }
+.logoup[data-state="uploaded"]  .act-uploaded  { display: flex; }
+.logoup[data-state="uploading"] .act-uploading { display: flex; }
+.logoup[data-state="error"]     .act-error     { display: flex; }
+
+.logoup-row { display: flex; align-items: center; gap: 8px; }
+
+/* helper / file meta line */
+.logoup-hint {
+  font-size: var(--t-xs);
+  color: var(--fg-soft);
+  line-height: 1.4;
+}
+.logoup-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg-muted);
+  font-family: var(--mono);
+  letter-spacing: 0;
+}
+.logoup-file svg { width: 13px; height: 13px; color: var(--fg-soft); flex: none; }
+
+/* drag prompt */
+.logoup-droptext {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--t-sm);
+  font-weight: var(--w-semibold);
+  color: var(--accent-text);
+}
+.logoup-droptext svg { width: 15px; height: 15px; }
+
+/* uploading status */
+.logoup-busy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-sm);
+  font-weight: var(--w-medium);
+  color: var(--fg-secondary);
+}
+.logoup-busy .pct { font-family: var(--mono); color: var(--fg-muted); font-size: var(--t-xs); }
+.lb-spin {
+  width: 14px; height: 14px; flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--accent-tint-bd);
+  border-top-color: var(--accent);
+  animation: lb-spin 0.7s linear infinite;
+}
+@keyframes lb-spin { to { transform: rotate(360deg); } }
+
+/* inline error line */
+.logoup-err {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-xs);
+  font-weight: var(--w-medium);
+  color: var(--st-rej-fg);
+  line-height: 1.4;
+}
+.logoup-err svg { width: 14px; height: 14px; flex: none; }
+
+/* remove = quiet ghost that warms to red */
+.logoup-remove { color: var(--fg-muted); }
+.logoup-remove:hover { background: var(--st-rej-bg); color: var(--st-rej-fg); }
+.logoup-remove:hover svg { color: var(--st-rej-fg); }
+.logoup-remove svg { color: var(--fg-soft); }

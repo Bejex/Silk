@@ -1,0 +1,69 @@
+/* =========================================================================
+   ORBIT — shared app shell (sidebar + topbar + page).
+   Extracted verbatim from the prototype's orbit-portfolio.css so every in-app
+   screen reuses identical chrome. Loaded globally; never scope this file.
+   Depends on orbit-tokens.css + orbit-components.css (.side-link, .avatar, .btn).
+   ========================================================================= */
+
+html, body { height: 100%; }
+
+/* ===================== APP SHELL ===================== */
+.shell { display: grid; grid-template-columns: 240px 1fr; height: 100vh; }
+
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 16px 12px;
+  min-height: 0;
+}
+.sb-brand { display: flex; align-items: center; gap: 11px; padding: 6px 8px 4px; }
+.sb-brand .mark { width: 27px; height: 27px; flex: none; }
+.sb-brand .nm { font-size: 17px; font-weight: var(--w-bold); letter-spacing: -0.02em; }
+.sb-org {
+  display: flex; align-items: center; gap: 8px;
+  margin: 14px 6px 16px; padding: 8px 9px;
+  border: 1px solid var(--border); border-radius: var(--r-sm); cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+.sb-org:hover { background: var(--surface-hover); }
+.sb-org .ico { width: 24px; height: 24px; border-radius: var(--r-xs); background: var(--accent); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: var(--w-bold); flex: none; }
+.sb-org .meta { line-height: 1.2; min-width: 0; }
+.sb-org .o { font-size: var(--t-xs); font-weight: var(--w-semibold); }
+.sb-org .p { font-size: 10px; color: var(--fg-soft); }
+.sb-org .chev { margin-left: auto; color: var(--fg-soft); flex: none; }
+
+.sb-sec { font-size: 10px; font-weight: var(--w-semibold); letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--fg-soft); padding: 8px 9px 6px; }
+.sb-nav { display: flex; flex-direction: column; gap: 2px; }
+
+.sb-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 2px; }
+.user-menu { display: flex; align-items: center; gap: 9px; padding: 8px; border-radius: var(--r-sm); cursor: pointer; transition: background var(--dur) var(--ease); }
+.user-menu:hover { background: var(--surface-hover); }
+.user-menu .meta { line-height: 1.25; min-width: 0; }
+.user-menu .nm { font-size: var(--t-sm); font-weight: var(--w-semibold); }
+.user-menu .role { font-size: var(--t-micro); color: var(--fg-soft); }
+.user-menu .chev { margin-left: auto; color: var(--fg-soft); flex: none; }
+
+/* main column */
+.main { display: flex; flex-direction: column; min-width: 0; height: 100vh; }
+.topbar {
+  height: 60px; flex: none; border-bottom: 1px solid var(--border); background: var(--surface);
+  display: flex; align-items: center; gap: 16px; padding: 0 24px;
+}
+.topbar .title { font-size: var(--t-h2); font-weight: var(--w-bold); letter-spacing: -0.02em; color: var(--fg); }
+.topbar .spacer { flex: 1; }
+.search {
+  display: flex; align-items: center; gap: 9px; height: 36px; padding: 0 12px; width: 280px;
+  background: var(--surface-sunken); border: 1px solid transparent; border-radius: var(--r);
+  color: var(--fg-soft); font-size: var(--t-sm); cursor: text;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.search:hover { border-color: var(--border); }
+.search svg { width: 15px; height: 15px; flex: none; }
+.search .k { margin-left: auto; font-size: 10px; font-family: var(--mono);
+  border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; }
+
+.page { flex: 1; overflow-y: auto; background: var(--canvas); }
+.page-inner { padding: 26px 28px 56px; max-width: 1480px; margin: 0 auto; }
