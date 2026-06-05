@@ -1,0 +1,162 @@
+/* =========================================================================
+   .scr-cal — Schedule-tasks tray
+   Dark theming via global html.dark (component-specific deltas only).
+   ========================================================================= */
+.scr-cal { background: var(--canvas); color: var(--fg); font-family: var(--font); letter-spacing: -0.006em;
+  --hour-h: 54px;          /* one hour row */
+  --h-start: 8;            /* grid starts at 08:00 */
+  --h-end: 19;             /* grid ends   at 19:00 */
+  --gutter-w: 58px;        /* time labels column */
+  --tray-w: 318px;         /* docked tray width */
+}
+
+/* ---- screen header ---- */
+.scr-cal .cal-head { display: flex; align-items: center; gap: 14px; padding: 0 16px; height: 52px;
+  border-bottom: 1px solid var(--border); background: var(--surface); }
+.scr-cal .cal-date { display: flex; flex-direction: column; line-height: 1.18; }
+.scr-cal .cal-date .d1 { font-size: var(--t-h3); font-weight: var(--w-bold); letter-spacing: -0.02em; }
+.scr-cal .cal-date .d2 { font-size: var(--t-micro); color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.scr-cal .cal-nav { display: inline-flex; gap: 2px; margin-left: 4px; }
+.scr-cal .cal-nav button, .scr-cal .cal-today { height: 30px; border: 1px solid var(--border-strong);
+  background: var(--surface); border-radius: var(--r-sm); color: var(--fg-secondary); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; font: inherit; }
+.scr-cal .cal-nav button { width: 30px; }
+.scr-cal .cal-nav button svg { width: 15px; height: 15px; }
+.scr-cal .cal-nav button:hover, .scr-cal .cal-today:hover { background: var(--surface-hover); border-color: var(--slate-400); }
+.scr-cal .cal-today { gap: 6px; padding: 0 12px; font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); }
+.scr-cal .cal-today svg { width: 14px; height: 14px; color: var(--accent-text); }
+.scr-cal .cal-head .spacer { flex: 1; }
+.scr-cal .seg button.active { background: var(--surface); color: var(--fg); box-shadow: var(--sh-pop); }
+
+/* ---- body split: grid + tray ---- */
+.scr-cal .cal-body { display: flex; align-items: stretch; background: var(--canvas); }
+.scr-cal .cal-gridwrap { flex: 1; min-width: 0; background: var(--surface); overflow: hidden; }
+.scr-cal .cal-scroll { overflow-y: auto; max-height: 540px; position: relative; }
+
+/* day grid */
+.scr-cal .cal-day { display: flex; position: relative; }
+.scr-cal .cal-gutter { flex: none; width: var(--gutter-w); position: relative; }
+.scr-cal .cal-hourlab { height: var(--hour-h); position: relative; }
+.scr-cal .cal-hourlab span { position: absolute; top: -7px; right: 10px; font-size: 10px; font-weight: var(--w-semibold);
+  color: var(--fg-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.scr-cal .cal-hourlab:first-child span { top: 4px; }
+.scr-cal .cal-canvas { flex: 1; min-width: 0; position: relative;
+  background-image: repeating-linear-gradient(180deg, var(--border-subtle) 0 1px, transparent 1px var(--hour-h)); }
+/* half-hour ticks */
+.scr-cal .cal-canvas::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: repeating-linear-gradient(180deg, transparent 0 calc(var(--hour-h) / 2),
+    var(--border-subtle) calc(var(--hour-h) / 2) calc(var(--hour-h) / 2 + 1px), transparent calc(var(--hour-h) / 2 + 1px) var(--hour-h));
+  opacity: .5; }
+.scr-cal .cal-gutter::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 1px; background: var(--border); }
+
+/* existing focus blocks */
+.scr-cal .cal-block { position: absolute; left: 8px; right: 10px; border-radius: var(--r-sm);
+  background: var(--surface); border: 1px solid var(--border-strong); box-shadow: var(--sh-pop);
+  padding: 6px 9px 6px 11px; overflow: hidden; display: flex; flex-direction: column; gap: 2px; cursor: default; }
+.scr-cal .cal-block::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--bk-c, var(--slate-400)); }
+.scr-cal .cal-block .bt { font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+.scr-cal .cal-block .bm { font-size: 10px; color: var(--fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; flex: none; }
+.scr-cal .cal-block.muted { background: var(--surface-muted); box-shadow: none; }
+.scr-cal .cal-block.muted .bt { color: var(--fg-secondary); font-weight: var(--w-medium); }
+.scr-cal .cal-block.compact { flex-direction: row; align-items: center; gap: 8px; }
+.scr-cal .cal-block.compact .bt { flex: 1; min-width: 0; }
+
+/* now line */
+.scr-cal .cal-now { position: absolute; left: 0; right: 0; height: 0; z-index: 6; pointer-events: none; }
+.scr-cal .cal-now::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--red-500); opacity: .8; }
+.scr-cal .cal-now::after { content: ""; position: absolute; left: -3px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--red-500); }
+
+/* drop-target highlight band on the grid */
+.scr-cal .cal-drop { position: absolute; left: 8px; right: 10px; z-index: 4; border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--blue-500) 12%, transparent);
+  outline: 1.5px dashed color-mix(in srgb, var(--blue-500) 55%, transparent); outline-offset: -1px; pointer-events: none; }
+.scr-cal .cal-drop .dl { position: absolute; top: -10px; left: 0; height: 18px; padding: 0 7px; display: inline-flex; align-items: center; gap: 5px;
+  background: var(--blue-600); color: #fff; font-size: 9px; font-weight: var(--w-bold); letter-spacing: 0.04em;
+  border-radius: 4px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ghost focus-block (the task being dropped) */
+.scr-cal .cal-ghost { position: absolute; left: 8px; right: 10px; z-index: 5; border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--blue-500) 16%, var(--surface));
+  border: 1.5px solid var(--blue-500); box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue-500) 14%, transparent);
+  padding: 6px 9px 6px 11px; overflow: hidden; display: flex; flex-direction: column; gap: 2px; pointer-events: none; }
+.scr-cal .cal-ghost::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--blue-600); }
+.scr-cal .cal-ghost .gt { font-size: var(--t-xs); font-weight: var(--w-bold); color: var(--blue-700);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.dark .scr-cal .cal-ghost .gt { color: #bcd0ff; }
+.scr-cal .cal-ghost .gm { font-size: 10px; font-weight: var(--w-semibold); color: var(--blue-600); font-variant-numeric: tabular-nums; }
+html.dark .scr-cal .cal-ghost .gm { color: #8fb4fb; }
+
+/* ============================ THE TRAY ============================ */
+.scr-cal .scr-cal-tray { flex: none; width: var(--tray-w); background: var(--surface);
+  border-left: 1px solid var(--border); display: flex; flex-direction: column; }
+.scr-cal .tray-head { padding: 14px 16px 12px; border-bottom: 1px solid var(--border-subtle); }
+.scr-cal .tray-title { display: flex; align-items: center; gap: 9px; }
+.scr-cal .tray-title .tt { font-size: var(--t-h3); font-weight: var(--w-bold); letter-spacing: -0.015em; }
+.scr-cal .tray-title .tcount { font-size: var(--t-micro); font-family: var(--mono); font-weight: var(--w-semibold);
+  color: var(--fg-muted); background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--r-full);
+  padding: 1px 8px; }
+.scr-cal .tray-title .grab { margin-left: auto; font-size: var(--t-micro); color: var(--fg-soft); display: inline-flex; align-items: center; gap: 5px; }
+.scr-cal .tray-title .grab svg { width: 13px; height: 13px; }
+.scr-cal .tray-sub { font-size: var(--t-xs); color: var(--fg-muted); margin-top: 3px; }
+.scr-cal .tray-filter { margin-top: 12px; }
+.scr-cal .tray-filter .seg { width: 100%; }
+.scr-cal .tray-filter .seg button { flex: 1; padding: 0 6px; }
+
+.scr-cal .tk-list { flex: 1; overflow-y: auto; max-height: 482px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+
+/* ---- task card ---- */
+.scr-cal .tk-card { display: flex; align-items: stretch; gap: 2px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--r); padding: 9px 11px 9px 4px; cursor: grab; user-select: none;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.scr-cal .tk-card:hover { border-color: var(--border-strong); box-shadow: var(--sh-pop); }
+.scr-cal .tk-card:active { cursor: grabbing; }
+.scr-cal .tk-grip { flex: none; width: 20px; display: flex; align-items: center; justify-content: center;
+  color: var(--fg-soft); opacity: .6; }
+.scr-cal .tk-card:hover .tk-grip { opacity: 1; color: var(--fg-muted); }
+.scr-cal .tk-grip svg { width: 15px; height: 15px; }
+.scr-cal .tk-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.scr-cal .tk-top { display: flex; align-items: center; gap: 7px; }
+.scr-cal .tk-key { font-size: var(--t-micro); font-family: var(--mono); font-weight: var(--w-medium); color: var(--fg-soft); white-space: nowrap; }
+.scr-cal .tk-top .sp { flex: 1; }
+.scr-cal .tk-ttl { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr-cal .tk-foot { display: flex; align-items: center; gap: 8px; }
+.scr-cal .tk-est { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: var(--w-medium);
+  color: var(--fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.scr-cal .tk-est svg { width: 12px; height: 12px; color: var(--fg-soft); }
+
+/* priority dot (Orbit .pri vocabulary) */
+.scr-cal .pri.low { background: var(--pri-low); }
+.scr-cal .pri.med { background: var(--pri-med); }
+.scr-cal .pri.high { background: var(--pri-high); }
+.scr-cal .pri.urgent { background: var(--pri-urgent); }
+
+/* due chip (.chip) — amber when due soon, red when overdue */
+.scr-cal .chip { display: inline-flex; align-items: center; gap: 4px; height: 19px; padding: 0 7px;
+  border-radius: var(--r-full); font-size: 10px; font-weight: var(--w-semibold); letter-spacing: -0.005em;
+  border: 1px solid var(--border); background: var(--surface-sunken); color: var(--fg-muted); white-space: nowrap; }
+.scr-cal .chip svg { width: 11px; height: 11px; }
+.scr-cal .chip.soon { color: var(--st-wait-fg); background: var(--st-wait-bg); border-color: var(--st-wait-bd); }
+.scr-cal .chip.over { color: var(--st-rej-fg); background: var(--st-rej-bg); border-color: var(--st-rej-bd); }
+
+/* lifted source — placeholder gap left in the list */
+.scr-cal .tk-card.is-lifted { background: var(--surface-sunken); border-style: dashed; border-color: var(--border-strong);
+  box-shadow: none; opacity: .55; }
+.scr-cal .tk-card.is-lifted * { visibility: hidden; }
+.scr-cal .tk-card.is-lifted::after { content: "Scheduling…"; visibility: visible; position: absolute;
+  inset: 0; display: flex; align-items: center; justify-content: center; font-size: var(--t-xs);
+  font-weight: var(--w-semibold); color: var(--fg-soft); }
+.scr-cal .tk-card.is-lifted { position: relative; }
+
+/* the lifted / dragging clone */
+.scr-cal .tk-drag, .tk-drag-fx { position: fixed; z-index: 90; width: 290px; pointer-events: none;
+  display: flex; align-items: stretch; gap: 2px; background: var(--surface); border: 1px solid var(--accent);
+  border-radius: var(--r); padding: 9px 11px 9px 4px; box-shadow: var(--sh-pop);
+  transform: rotate(-2deg) scale(1.02); }
+.scr-cal .tk-drag.posed { position: absolute; }
+
+/* empty state — scoped tweak of Orbit .empty */
+.scr-cal .tray-empty { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 320px; padding: 12px; }
+.scr-cal .empty { padding: 18px 20px; }
+.scr-cal .empty .art { background: var(--st-done-bg); border-color: var(--st-done-bd); color: var(--st-done-fg); }

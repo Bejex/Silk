@@ -1,0 +1,119 @@
+/* =========================================================================
+   ORBIT — Workspace menu (sidebar org popover)
+   Ported verbatim from orbit-wsmenu.css (popover styles only; showcase
+   scaffold dropped). Anchored to the real .sb-org block in the app sidebar.
+   ========================================================================= */
+
+/* anchor the popover to the sidebar org block */
+.sidebar { position: relative; }
+.sb-org.open { background: var(--accent-tint); border: 1px solid var(--accent-tint-bd); }
+.sb-org.open .o { color: var(--accent-text); }
+.sb-org.open .chev { color: var(--accent-text); }
+
+/* =========================================================================
+   THE POPOVER
+   ========================================================================= */
+.wsm {
+  position: absolute;
+  top: 86px; left: 12px; right: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-overlay);
+  padding: 6px;
+  z-index: 40;
+  transform-origin: top left;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.wsm.closed {
+  opacity: 0; transform: translateY(-6px) scale(.98); pointer-events: none;
+}
+
+/* current workspace header */
+.wsm-current {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 9px 9px 8px;
+  border-radius: var(--r-sm);
+}
+.wsm-current .ico {
+  width: 34px; height: 34px; border-radius: var(--r-sm);
+  background: var(--accent); color: #fff; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: var(--w-bold);
+}
+.wsm-current .meta { min-width: 0; line-height: 1.25; }
+.wsm-current .nm { font-size: var(--t-sm); font-weight: var(--w-semibold); }
+.wsm-current .sub { font-size: var(--t-micro); color: var(--fg-soft); }
+.wsm-current .chk {
+  margin-left: auto; flex: none;
+  width: 20px; height: 20px; border-radius: var(--r-full);
+  background: var(--accent); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+}
+.wsm-current .chk svg { width: 12px; height: 12px; }
+
+/* other-workspaces slot (single-org MVP: a quiet placeholder line) */
+.wsm-others { padding: 2px 0 4px; }
+.wsm-others .ws-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 9px 7px 8px; border-radius: var(--r-sm);
+  cursor: pointer; transition: background var(--dur) var(--ease);
+}
+.wsm-others .ws-link:hover { background: var(--surface-hover); }
+.wsm-others .ws-link .ico {
+  width: 26px; height: 26px; border-radius: var(--r-xs); flex: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: var(--w-bold); color: #fff;
+}
+.wsm-others .ws-link .nm { font-size: var(--t-sm); font-weight: var(--w-medium); }
+.wsm-add {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 9px; border-radius: var(--r-sm);
+  cursor: pointer; color: var(--fg-muted);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.wsm-add:hover { background: var(--surface-hover); color: var(--fg); }
+.wsm-add svg { width: 16px; height: 16px; }
+.wsm-add .t { font-size: var(--t-sm); font-weight: var(--w-medium); }
+
+.wsm-div { height: 1px; background: var(--border-subtle); margin: 6px 4px; }
+
+/* action items */
+.wsm-list { display: flex; flex-direction: column; gap: 1px; }
+.wsm-item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 8px 9px; border-radius: var(--r-sm);
+  cursor: pointer; color: var(--fg-secondary);
+  font-size: var(--t-sm); font-weight: var(--w-medium);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.wsm-item:hover { background: var(--surface-hover); color: var(--fg); }
+.wsm-item > svg { width: 16px; height: 16px; flex: none; color: var(--fg-soft); transition: color var(--dur) var(--ease); }
+.wsm-item:hover > svg { color: var(--fg-muted); }
+.wsm-item .label { flex: 1; }
+.wsm-item .trail { margin-left: auto; color: var(--fg-soft); font-size: var(--t-xs); display: flex; align-items: center; gap: 6px; }
+
+/* mini theme segmented control inside the Switch-theme row */
+.theme-seg {
+  display: inline-flex; padding: 2px; gap: 2px;
+  background: var(--surface-sunken); border: 1px solid var(--border);
+  border-radius: var(--r-full);
+}
+.theme-seg button {
+  border: 0; background: transparent; cursor: pointer;
+  height: 20px; padding: 0 8px; border-radius: var(--r-full);
+  font: inherit; font-size: 11px; font-weight: var(--w-semibold);
+  color: var(--fg-muted); display: inline-flex; align-items: center; gap: 4px;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.theme-seg button svg { width: 12px; height: 12px; }
+.theme-seg button.on { background: var(--surface); color: var(--fg); box-shadow: var(--sh-pop); }
+
+/* danger item */
+.wsm-item.danger { color: var(--red-600); }
+.wsm-item.danger > svg { color: var(--red-500); }
+.wsm-item.danger:hover { background: var(--st-rej-bg); color: var(--red-600); }
+.wsm-item.danger:hover > svg { color: var(--red-600); }
+html.dark .wsm-item.danger { color: var(--st-rej-fg); }
+html.dark .wsm-item.danger > svg { color: var(--st-rej-fg); }
+html.dark .wsm-item.danger:hover { background: var(--st-rej-bg); color: var(--st-rej-fg); }

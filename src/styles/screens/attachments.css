@@ -1,0 +1,244 @@
+/* =========================================================================
+   ORBIT — Task Attachments
+   Additions to the task slide-over (Orbit Task Detail / .td panel):
+     · Attachments — a new collapsible section block (alongside Checklist /
+       Comments / Activity), with a file list + Add files + drop-to-attach.
+     · Attach-in-comment — paperclip inside the composer + a pending chip
+       shown before send.
+   Builds on orbit-tokens.css + orbit-components.css and reuses the
+   slide-over section vocabulary from orbit-taskdetail.css (.tblock, .cmt)
+   and the in-message file chip from orbit-conversation.css (.scr-file).
+   Reuses components: .btn .avatar .badge .dd. Orbit tokens only.
+   Everything below is scoped under the per-screen root .scr-att.
+   ========================================================================= */
+
+/* ===================== a presented slide-over panel ===================== */
+.scr-att .so {
+  display: flex; flex-direction: column;
+  height: 100%; min-height: 0;
+  background: var(--surface); color: var(--fg);
+  position: relative; overflow: hidden;
+}
+/* header — mirrors .td-head */
+.scr-att .so-bar {
+  flex: none; display: flex; align-items: center; gap: 10px;
+  padding: 13px 16px; border-bottom: 1px solid var(--border);
+}
+.scr-att .so-bar .key { font-size: var(--t-xs); font-family: var(--mono); color: var(--fg-soft); font-weight: var(--w-medium); }
+.scr-att .so-bar .spacer { flex: 1; }
+.scr-att .so-ibtn {
+  width: 30px; height: 30px; border-radius: var(--r-sm); border: 0; background: transparent;
+  color: var(--fg-soft); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.scr-att .so-ibtn:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-att .so-ibtn svg { width: 16px; height: 16px; }
+
+.scr-att .so-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 24px; }
+.scr-att .so-h1 {
+  font-size: var(--t-h1); font-weight: var(--w-bold); letter-spacing: -0.02em; color: var(--fg);
+  line-height: 1.28; margin-bottom: 16px;
+}
+
+/* a section block — same rhythm as .tblock but with a clickable header */
+.scr-att .ablock { border-top: 1px solid var(--border-subtle); padding-top: 16px; margin-bottom: 18px; }
+.scr-att .ablock:first-child { border-top: 0; padding-top: 0; }
+.scr-att .ablock-h {
+  display: flex; align-items: center; gap: 9px; margin-bottom: 12px;
+  cursor: pointer; user-select: none;
+}
+.scr-att .ablock-h .caret {
+  width: 16px; height: 16px; margin-left: -3px; color: var(--fg-soft); flex: none;
+  transition: transform var(--dur) var(--ease);
+}
+.scr-att .ablock-h .t { font-size: var(--t-h3); font-weight: var(--w-bold); letter-spacing: -0.01em; }
+.scr-att .ablock-h .badge { height: 19px; padding: 0 8px; font-size: 10px; }
+.scr-att .ablock-h .spacer { flex: 1; }
+/* keep the Add files button from toggling collapse */
+.scr-att .ablock-h .btn { cursor: pointer; }
+.scr-att .ablock.collapsed .caret { transform: rotate(-90deg); }
+.scr-att .ablock.collapsed .ablock-body { display: none; }
+
+/* ===================== ATTACHMENT LIST ===================== */
+.scr-att .att-list { display: flex; flex-direction: column; gap: 1px; }
+.scr-att .att-row {
+  display: flex; align-items: center; gap: 11px;
+  padding: 7px 8px; border-radius: var(--r-sm); cursor: pointer; position: relative;
+  transition: background var(--dur) var(--ease);
+}
+.scr-att .att-row:hover { background: var(--surface-hover); }
+
+/* type tile / image thumbnail (file-type vocabulary) */
+.scr-att .att-ic {
+  width: 34px; height: 34px; flex: none; border-radius: var(--r-sm);
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid transparent; overflow: hidden;
+}
+.scr-att .att-ic svg { width: 17px; height: 17px; }
+.scr-att .att-ic.ty-doc   { color: var(--st-prog-fg);  background: var(--st-prog-bg);  border-color: var(--st-prog-bd); }
+.scr-att .att-ic.ty-sheet { color: var(--st-done-fg);  background: var(--st-done-bg);  border-color: var(--st-done-bd); }
+.scr-att .att-ic.ty-pdf   { color: var(--st-rej-fg);   background: var(--st-rej-bg);   border-color: var(--st-rej-bd); }
+.scr-att .att-ic.ty-slide { color: var(--st-wait-fg);  background: var(--st-wait-bg);  border-color: var(--st-wait-bd); }
+.scr-att .att-ic.ty-zip   { color: var(--st-block-fg); background: var(--st-block-bg); border-color: var(--st-block-bd); }
+.scr-att .att-ic.ty-img   { color: var(--accent-text); background: var(--accent-tint); border-color: var(--accent-tint-bd); }
+.scr-att .att-ic .thumb {
+  width: 100%; height: 100%;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.18), transparent 60%),
+    linear-gradient(135deg, var(--indigo-400), var(--indigo-700));
+}
+
+.scr-att .att-meta { min-width: 0; flex: 1; }
+.scr-att .att-nm {
+  font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.scr-att .att-sub {
+  font-size: var(--t-micro); color: var(--fg-soft); margin-top: 2px;
+  display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; white-space: nowrap;
+}
+.scr-att .att-sub > * { flex: none; }
+.scr-att .att-sub .sz { font-family: var(--mono); }
+.scr-att .att-sub .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--fg-soft); flex: none; }
+.scr-att .badge.ver {
+  height: 18px; padding: 0 7px; font-size: 10px; cursor: pointer;
+  color: var(--accent-text); background: var(--accent-tint); border-color: var(--accent-tint-bd);
+}
+.scr-att .badge.ver:hover { background: var(--accent-tint-bd); }
+
+/* row hover actions */
+.scr-att .att-acts {
+  flex: none; display: flex; align-items: center; gap: 2px;
+  opacity: 0; transition: opacity var(--dur) var(--ease);
+}
+.scr-att .att-row:hover .att-acts,
+.scr-att .att-row .menu-dd.open ~ .att-acts,
+.scr-att .att-row:has(.menu-dd.open) .att-acts { opacity: 1; }
+.scr-att .att-acts .btn.icon.sm { width: 26px; height: 26px; }
+.scr-att .att-acts .btn.icon.sm svg { width: 15px; height: 15px; }
+
+/* row .dd menu (right-aligned, compact — matches the Files tab menu) */
+.scr-att .menu-dd { position: relative; }
+.scr-att .menu-dd .dd-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; left: auto; z-index: 30;
+  width: 188px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: var(--sh-overlay); padding: 6px;
+  opacity: 0; transform: translateY(-4px) scale(.99); pointer-events: none;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.scr-att .menu-dd.open .dd-menu { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+.scr-att .mi {
+  display: flex; align-items: center; gap: 10px; padding: 8px 9px; border-radius: var(--r-sm);
+  font-size: var(--t-sm); font-weight: var(--w-medium); color: var(--fg-secondary); cursor: pointer;
+}
+.scr-att .mi svg { width: 15px; height: 15px; color: var(--fg-soft); }
+.scr-att .mi:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-att .mi:hover svg { color: var(--fg-secondary); }
+.scr-att .mi.danger { color: var(--red-600); }
+.scr-att .mi.danger svg { color: var(--red-500); }
+.scr-att .mi.danger:hover { background: var(--st-rej-bg); color: var(--red-700); }
+.scr-att .menu-sep { height: 1px; background: var(--border-subtle); margin: 5px 4px; }
+
+/* ===================== EMPTY STATE ===================== */
+.scr-att .att-empty { padding: 18px 12px 8px; }
+.scr-att .att-empty .empty { padding: 18px 18px 4px; }
+.scr-att .att-empty .art { width: 48px; height: 48px; margin-bottom: 12px; }
+.scr-att .att-empty .art svg { width: 22px; height: 22px; }
+.scr-att .att-empty .et { font-size: var(--t-h3); }
+
+/* ===================== DROP-TO-ATTACH OVERLAY ===================== */
+.scr-att .att-dropzone {
+  position: absolute; inset: 10px; z-index: 30; border-radius: var(--r-xl);
+  border: 2px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent-tint) 90%, transparent);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 11px;
+  opacity: 0; pointer-events: none; transition: opacity var(--dur) var(--ease);
+  backdrop-filter: blur(2px);
+}
+.scr-att .so.dragging .att-dropzone { opacity: 1; }
+.scr-att .att-dropzone .dz-ic {
+  width: 54px; height: 54px; border-radius: var(--r-lg); background: var(--surface);
+  border: 1px solid var(--accent-tint-bd); color: var(--accent-text);
+  display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--sh-pop);
+}
+.scr-att .att-dropzone .dz-ic svg { width: 25px; height: 25px; }
+.scr-att .att-dropzone .dz-t { font-size: var(--t-h3); font-weight: var(--w-bold); color: var(--accent-text); letter-spacing: -0.01em; }
+.scr-att .att-dropzone .dz-s { font-size: var(--t-xs); color: var(--accent-text); opacity: .82; }
+
+/* ===================== COMMENT COMPOSER (attach-in-comment) ===================== */
+.scr-att .cmt-composer { display: flex; gap: 11px; margin-top: 6px; }
+.scr-att .cmt-composer .cc { flex: 1; min-width: 0; }
+
+/* bordered composer box that holds the textarea, pending chips, and a toolbar */
+.scr-att .cc-box {
+  border: 1px solid var(--border-strong); border-radius: var(--r);
+  background: var(--surface); overflow: hidden;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.scr-att .cc-box.focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+.scr-att .cc-box textarea {
+  display: block; width: 100%; min-height: 58px; border: 0; outline: none; resize: none;
+  background: transparent; font: inherit; font-size: var(--t-sm); line-height: 1.55; color: var(--fg);
+  padding: 10px 12px 6px;
+}
+.scr-att .cc-box textarea::placeholder { color: var(--fg-soft); }
+
+/* pending attachment chips (shown BEFORE send) */
+.scr-att .pending { display: flex; flex-direction: column; gap: 6px; padding: 4px 10px 2px; }
+.scr-att .pchip {
+  display: inline-flex; align-items: center; gap: 9px; align-self: flex-start; max-width: 100%;
+  padding: 5px 7px 5px 6px; border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--surface-muted);
+}
+.scr-att .pchip .pic {
+  width: 28px; height: 28px; flex: none; border-radius: var(--r-xs); overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent;
+}
+.scr-att .pchip .pic svg { width: 15px; height: 15px; }
+.scr-att .pchip .pic.ty-img   { color: var(--accent-text); background: var(--accent-tint); border-color: var(--accent-tint-bd); }
+.scr-att .pchip .pic.ty-doc   { color: var(--st-prog-fg);  background: var(--st-prog-bg);  border-color: var(--st-prog-bd); }
+.scr-att .pchip .pic.ty-pdf   { color: var(--st-rej-fg);   background: var(--st-rej-bg);   border-color: var(--st-rej-bd); }
+.scr-att .pchip .pic .thumb {
+  width: 100%; height: 100%;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.2), transparent 60%),
+    linear-gradient(135deg, var(--indigo-400), var(--indigo-700));
+}
+.scr-att .pchip .pmeta { min-width: 0; line-height: 1.25; }
+.scr-att .pchip .pnm { font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr-att .pchip .psz { font-size: 10px; color: var(--fg-soft); font-family: var(--mono); margin-top: 1px; }
+.scr-att .pchip .px {
+  width: 22px; height: 22px; flex: none; margin-left: 2px; border: 0; background: transparent;
+  color: var(--fg-soft); cursor: pointer; border-radius: var(--r-xs);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.scr-att .pchip .px:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-att .pchip .px svg { width: 14px; height: 14px; }
+
+/* composer toolbar row (paperclip ... Comment) */
+.scr-att .cc-box-foot {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 6px 6px; border-top: 1px solid var(--border-subtle);
+}
+.scr-att .cc-box-foot .spacer { flex: 1; }
+.scr-att .cc-box-foot .btn.icon.btn-ghost { width: 30px; height: 30px; color: var(--fg-soft); }
+.scr-att .cc-box-foot .btn.icon.btn-ghost:hover { color: var(--fg); }
+.scr-att .cc-box-foot .btn.icon.btn-ghost svg { width: 16px; height: 16px; }
+
+/* a sent comment with an attached file chip — reuses .scr-file from prompt #1 */
+.scr-att .scr-file { margin-top: 7px; }
+.scr-att .cmt .cn { white-space: nowrap; }
+.scr-att .cmt .ctime { white-space: nowrap; flex: none; }
+
+/* drop-to-attach overlay layer mounted inside the task slide-over (.td panel).
+   An absolute overlay so it covers the whole panel without taking layout space;
+   the inner .so is just a positioning context for .att-dropzone. Click-through
+   until a drag is in progress. */
+.td-drop-layer {
+  position: absolute; inset: 0; z-index: 30; pointer-events: none;
+}
+.td-drop-layer .so {
+  position: absolute; inset: 0; height: 100%;
+  background: transparent; overflow: hidden;
+}
+.td-drop-layer .so.dragging { pointer-events: auto; }
+

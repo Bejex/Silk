@@ -1,0 +1,187 @@
+/* =========================================================================
+   ORBIT DESIGN SYSTEM — Tokens & Base
+   On-premise, organization-aware project execution. Speed + clarity.
+   Light primary, cool slate neutrals, one deep-indigo accent.
+   ========================================================================= */
+
+:root {
+  /* ---- Neutrals: cool slate ---- */
+  --slate-50:  #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e6eaf0;
+  --slate-300: #cdd5e0;
+  --slate-400: #94a1b2;
+  --slate-500: #64748b;
+  --slate-600: #4a5567;
+  --slate-700: #343d4d;
+  --slate-800: #1f2733;
+  --slate-900: #121821;
+  --slate-950: #0a0e14;
+
+  /* ---- Accent: deep indigo ---- */
+  --indigo-50:  #eef2ff;
+  --indigo-100: #e0e7ff;
+  --indigo-200: #c7d2fe;
+  --indigo-300: #a5b4fc;
+  --indigo-400: #818cf8;
+  --indigo-500: #6366f1;
+  --indigo-600: #4f46e5;
+  --indigo-700: #4338ca;
+  --indigo-800: #3730a3;
+  --indigo-900: #312e81;
+
+  /* ---- Status hues (flow edges, gates, task states) ---- */
+  --green-500: #22c55e;  --green-600: #16a34a;  --green-700: #15803d;
+  --blue-500:  #3b82f6;  --blue-600:  #2563eb;  --blue-700:  #1d4ed8;
+  --amber-500: #f59e0b;  --amber-600: #d97706;  --amber-700: #b45309;
+  --red-500:   #ef4444;  --red-600:   #dc2626;  --red-700:   #b91c1c;
+
+  /* ===== Semantic — LIGHT (default) ===== */
+  --canvas:          #f6f7f9;   /* app background behind surfaces */
+  --surface:         #ffffff;
+  --surface-muted:   #f8fafc;
+  --surface-sunken:  #f1f3f7;
+  --surface-hover:   #f4f6f9;
+
+  --border:          #e6eaf0;
+  --border-strong:   #d6dce5;
+  --border-subtle:   #eef1f5;
+
+  --fg:              #121821;   /* primary text */
+  --fg-secondary:    #4a5567;
+  --fg-muted:        #64748b;
+  --fg-soft:         #94a1b2;
+  --fg-onaccent:     #ffffff;
+
+  --accent:          #4338ca;
+  --accent-hover:    #3730a3;
+  --accent-active:   #312e81;
+  --accent-fg:       #ffffff;
+  --accent-tint:     #eef2ff;
+  --accent-tint-bd:  #e0e7ff;
+  --accent-text:     #4338ca;
+  --ring:            rgba(67, 56, 202, 0.30);
+
+  /* status surfaces */
+  --st-done-fg:   #15803d;  --st-done-bg:   #e9f7ee;  --st-done-bd:  #c4ead0;  --st-done-dot:  #22c55e;
+  --st-prog-fg:   #1d4ed8;  --st-prog-bg:   #eaf1fe;  --st-prog-bd:  #cadffb;  --st-prog-dot:  #3b82f6;
+  --st-wait-fg:   #b45309;  --st-wait-bg:   #fdf4e3;  --st-wait-bd:  #f4e3bf;  --st-wait-dot:  #f59e0b;
+  --st-block-fg:  #4a5567;  --st-block-bg:  #f1f3f7;  --st-block-bd:  #e0e5ec;  --st-block-dot: #94a1b2;
+  --st-rej-fg:    #b91c1c;  --st-rej-bg:    #fdecec;  --st-rej-bd:   #f7d2d2;  --st-rej-dot:   #ef4444;
+
+  /* priority */
+  --pri-low:    #94a1b2;
+  --pri-med:    #3b82f6;
+  --pri-high:   #f59e0b;
+  --pri-urgent: #ef4444;
+
+  /* health (RAG) */
+  --rag-green: #22c55e;
+  --rag-amber: #f59e0b;
+  --rag-red:   #ef4444;
+
+  /* ---- Radii ---- */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r:    8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-full: 999px;
+
+  /* ---- Elevation (floating only) ---- */
+  --sh-pop:     0 1px 2px rgba(16,24,40,.05), 0 4px 12px rgba(16,24,40,.08);
+  --sh-overlay: 0 2px 6px rgba(16,24,40,.06), 0 12px 32px rgba(16,24,40,.14);
+
+  /* ---- Type ---- */
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: "Inter", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, monospace;
+
+  --t-display: 28px;
+  --t-h1: 21px;
+  --t-h2: 17px;
+  --t-h3: 15px;
+  --t-body: 14px;
+  --t-sm: 13px;
+  --t-xs: 12px;
+  --t-micro: 11px;
+
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-semibold: 600;
+  --w-bold: 700;
+
+  /* ---- Motion ---- */
+  --ease: cubic-bezier(.4, 0, .2, 1);
+  --dur: 160ms;
+  --dur-slow: 260ms;
+}
+
+/* ===== Semantic — DARK ===== */
+html.dark {
+  --canvas:          #0a0e14;
+  --surface:         #11161f;
+  --surface-muted:   #0e131b;
+  --surface-sunken:  #0c1119;
+  --surface-hover:   #161d28;
+
+  --border:          #222a36;
+  --border-strong:   #2c3644;
+  --border-subtle:   #1a212c;
+
+  --fg:              #eef1f6;
+  --fg-secondary:    #b6c0cd;
+  --fg-muted:        #8b97a6;
+  --fg-soft:         #5f6b7a;
+  --fg-onaccent:     #ffffff;
+
+  --accent:          #4f46e5;
+  --accent-hover:    #6366f1;
+  --accent-active:   #4338ca;
+  --accent-fg:       #ffffff;
+  --accent-tint:     #1b2030;
+  --accent-tint-bd:  #2a3150;
+  --accent-text:     #a5b4fc;
+  --ring:            rgba(129, 140, 248, 0.40);
+
+  --st-done-fg:   #6ee7a8;  --st-done-bg:   #11271b;  --st-done-bd:  #1d4630;  --st-done-dot:  #22c55e;
+  --st-prog-fg:   #8fb4fb;  --st-prog-bg:   #121f33;  --st-prog-bd:  #1e3a5f;  --st-prog-dot:  #3b82f6;
+  --st-wait-fg:   #f0c275;  --st-wait-bg:   #2a2010;  --st-wait-bd:  #4a3818;  --st-wait-dot:  #f59e0b;
+  --st-block-fg:  #aab4c2;  --st-block-bg:  #1a212c;  --st-block-bd:  #2a3340;  --st-block-dot: #6b7888;
+  --st-rej-fg:    #f4a3a3;  --st-rej-bg:    #2c1416;  --st-rej-bd:   #4d2225;  --st-rej-dot:   #ef4444;
+
+  --sh-pop:     0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.45);
+  --sh-overlay: 0 2px 8px rgba(0,0,0,.5), 0 16px 40px rgba(0,0,0,.55);
+}
+
+/* ========================= Base ========================= */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--t-body);
+  line-height: 1.5;
+  letter-spacing: -0.006em;
+  color: var(--fg);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background var(--dur) var(--ease);
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+button { font-family: inherit; }
+a { color: inherit; text-decoration: none; }
+
+::selection { background: var(--accent-tint); color: var(--accent-text); }
+
+/* Scrollbars — quiet */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Focus */
+:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); border-radius: var(--r-sm); }

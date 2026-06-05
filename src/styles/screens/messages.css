@@ -1,0 +1,208 @@
+/* =========================================================================
+   ORBIT — Messages
+   Two-pane Messages surface inside the app shell.
+   Builds on orbit-tokens.css + orbit-components.css + orbit-conversation.css.
+   Reuses: shell vocabulary (.shell .sidebar .topbar .page), .btn .avatar
+           .avatar-stack .dept .badge .empty, plus the Conversation pane verbatim.
+   Adds:   conversation rail (.scr-rail), conversation rows, section labels,
+           the new-message / new-group people-picker popover. All scoped .scr-*.
+   ========================================================================= */
+
+/* Messages takes over the page: full height, no scroll on the page itself */
+.page.msgs { overflow: hidden; padding: 0; }
+
+/* =========================================================================
+   MESSAGES — two-pane
+   ========================================================================= */
+.scr-msgs {
+  display: grid; grid-template-columns: 304px 1fr;
+  height: 100%; min-height: 0;
+  background: var(--surface);
+}
+
+/* ===================== LEFT RAIL — conversation list ===================== */
+.scr-rail {
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+}
+.scr-rail-head {
+  flex: none; padding: 16px 16px 13px;
+  display: flex; flex-direction: column; gap: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.scr-rail-head .top { display: flex; align-items: center; gap: 10px; }
+.scr-rail-head .top h2 { font-size: var(--t-h1); font-weight: var(--w-bold); letter-spacing: -0.02em; flex: 1; }
+.scr-newmsg { position: relative; flex: none; }
+
+/* filter (search-style) */
+.scr-filter {
+  display: flex; align-items: center; gap: 9px; height: 36px; padding: 0 12px;
+  background: var(--surface-sunken); border: 1px solid transparent; border-radius: var(--r);
+  color: var(--fg-soft);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.scr-filter:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); background: var(--surface); }
+.scr-filter svg { width: 15px; height: 15px; flex: none; }
+.scr-filter input {
+  border: 0; background: transparent; outline: none; width: 100%;
+  font: inherit; font-size: var(--t-sm); color: var(--fg);
+}
+.scr-filter input::placeholder { color: var(--fg-soft); }
+
+/* the scrollable list */
+.scr-list { flex: 1; min-height: 0; overflow-y: auto; padding: 8px; }
+.scr-sec {
+  font-size: 10px; font-weight: var(--w-semibold); letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--fg-soft); padding: 16px 10px 6px;
+}
+.scr-sec:first-child { padding-top: 6px; }
+.scr-sec.hide { display: none; }
+
+/* a conversation row */
+.scr-cvrow {
+  display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 12px;
+  padding: 12px; border-radius: var(--r-sm); cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+.scr-cvrow.hide { display: none; }
+.scr-cvrow:hover { background: var(--surface-hover); }
+.scr-cvrow.active { background: var(--accent-tint); }
+
+.scr-cvrow .lead { width: 38px; height: 38px; flex: none; display: flex; align-items: center; justify-content: center; }
+.scr-cvrow .lead .avatar { --sz: 38px; }
+.scr-cvrow .lead .avatar-stack .avatar { --sz: 26px; box-shadow: 0 0 0 2px var(--surface); margin-left: -9px; }
+.scr-cvrow .lead .avatar-stack .avatar:first-child { margin-left: 0; }
+.scr-cvrow.active .lead .avatar-stack .avatar { box-shadow: 0 0 0 2px var(--accent-tint); }
+
+/* channel / department icon */
+.scr-ch-ic {
+  width: 38px; height: 38px; border-radius: var(--r); flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-sunken); color: var(--fg-muted); border: 1px solid var(--border-subtle);
+}
+.scr-ch-ic svg { width: 18px; height: 18px; }
+
+.scr-cvrow .cv-body { min-width: 0; align-self: center; }
+.scr-cvrow .cv-top { display: flex; align-items: center; gap: 8px; }
+.scr-cvrow .cv-name {
+  flex: 1; min-width: 0;
+  font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.scr-cvrow .cv-time { flex: none; font-size: 10px; color: var(--fg-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scr-cvrow .cv-bot { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.scr-cvrow .cv-prev {
+  flex: 1; min-width: 0;
+  font-size: var(--t-xs); color: var(--fg-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.scr-cvrow .cv-prev .me { color: var(--fg-soft); }
+
+/* active row picks up the accent-tint treatment from .side-link.active */
+.scr-cvrow.active .cv-name { color: var(--accent-text); }
+
+/* unread emphasis */
+.scr-cvrow.unread .cv-name { font-weight: var(--w-bold); }
+.scr-cvrow.unread .cv-prev { color: var(--fg-secondary); font-weight: var(--w-medium); }
+.scr-cvrow.unread .cv-time { color: var(--accent-text); font-weight: var(--w-semibold); }
+
+/* pin-to-screen toggle — hover-revealed control on the right edge of a row */
+.scr-cvrow { position: relative; }
+.scr-cvrow-pin {
+  position: absolute; top: 50%; right: 10px; transform: translateY(-50%);
+  display: flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; padding: 0;
+  border: 0; border-radius: var(--r-sm); cursor: pointer;
+  background: var(--surface); color: var(--fg-soft);
+  box-shadow: var(--sh-pop);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease), color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.scr-cvrow:hover .scr-cvrow-pin,
+.scr-cvrow-pin.on { opacity: 1; }
+.scr-cvrow-pin:hover { color: var(--fg); background: var(--surface-hover); }
+.scr-cvrow-pin.on { color: var(--accent); }
+
+/* ===================== RIGHT PANE — the conversation ===================== */
+.scr-pane { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+
+.scr-cvpane { display: none; flex: 1; min-width: 0; min-height: 0; }
+.scr-cvpane.active { display: flex; }
+.scr-cvpane .scr-conv { flex: 1; height: 100%; }
+
+/* nothing selected */
+.scr-empty-pane {
+  display: none; flex: 1; align-items: center; justify-content: center;
+  padding: 24px; background: var(--surface); min-height: 0;
+}
+.scr-empty-pane.active { display: flex; }
+
+/* =========================================================================
+   NEW MESSAGE / NEW GROUP — people-picker popover
+   ========================================================================= */
+.scr-newpop {
+  /* Anchored to .scr-newmsg, which sits near the right edge of the 304px rail.
+     A right:0 popover would extend leftward off the rail and get clipped by the
+     page's overflow:hidden. Open rightward instead (left:0) into the wide pane. */
+  position: absolute; top: calc(100% + 8px); left: 0; right: auto; z-index: 60;
+  width: 348px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: var(--sh-overlay);
+  display: flex; flex-direction: column;
+  opacity: 0; transform: translateY(-6px) scale(.99); pointer-events: none;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.scr-newmsg.open .scr-newpop { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+.scr-np-head { padding: 14px 16px 12px; border-bottom: 1px solid var(--border-subtle); }
+.scr-np-head .t { font-size: var(--t-h3); font-weight: var(--w-semibold); letter-spacing: -0.01em; }
+.scr-np-head .s { font-size: var(--t-xs); color: var(--fg-muted); margin-top: 2px; }
+
+.scr-np-pick { padding: 12px 16px 10px; display: flex; flex-direction: column; gap: 10px; }
+
+/* selected chips */
+.scr-chips { display: none; flex-wrap: wrap; gap: 7px; }
+.scr-chips.show { display: flex; }
+.scr-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 26px; padding: 0 6px 0 8px; border-radius: var(--r-sm);
+  font-size: var(--t-xs); font-weight: var(--w-semibold);
+  background: var(--accent-tint); border: 1px solid var(--accent-tint-bd); color: var(--accent-text);
+}
+.scr-chip .x { display: inline-flex; cursor: pointer; color: var(--accent-text); opacity: .7; margin-left: -1px; }
+.scr-chip .x:hover { opacity: 1; }
+.scr-chip .x svg { width: 13px; height: 13px; }
+
+/* group-name field, shown at 2+ */
+.scr-gname { display: none; }
+.scr-gname.show { display: block; }
+
+/* results list */
+.scr-np-list { max-height: 256px; overflow-y: auto; padding: 4px 8px 6px; border-top: 1px solid var(--border-subtle); }
+.scr-pick {
+  display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--r-sm);
+  cursor: pointer; transition: background var(--dur) var(--ease);
+}
+.scr-pick:hover { background: var(--surface-hover); }
+.scr-pick.hide { display: none; }
+.scr-pick .who { min-width: 0; flex: 1; }
+.scr-pick .who .n { font-size: var(--t-sm); font-weight: var(--w-medium); color: var(--fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr-pick .dept { flex: none; }
+.scr-pick .pk-check {
+  width: 18px; height: 18px; flex: none; border-radius: var(--r-xs);
+  border: 1.5px solid var(--border-strong); display: inline-flex; align-items: center; justify-content: center;
+  color: #fff; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.scr-pick .pk-check svg { width: 12px; height: 12px; opacity: 0; transition: opacity var(--dur) var(--ease); }
+.scr-pick.sel .pk-check { background: var(--accent); border-color: var(--accent); }
+.scr-pick.sel .pk-check svg { opacity: 1; }
+.scr-np-empty { display: none; padding: 18px 8px; text-align: center; font-size: var(--t-sm); color: var(--fg-soft); }
+.scr-np-empty.show { display: block; }
+
+.scr-np-foot {
+  padding: 12px 16px; border-top: 1px solid var(--border-subtle);
+  display: flex; align-items: center; gap: 12px;
+}
+.scr-np-foot .hint { font-size: var(--t-xs); color: var(--fg-muted); flex: 1; }
+.scr-np-foot .hint b { color: var(--fg-secondary); font-weight: var(--w-semibold); }

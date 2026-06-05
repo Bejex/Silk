@@ -1,0 +1,119 @@
+/* =========================================================================
+   ORBIT — Project · Activity tab
+   Shell + sub-header + tabs reused from flowview.css.
+   This file adds the activity filter bar, the day-grouped timeline, the
+   empty state, and the loading skeleton. Everything is scoped under the
+   per-screen root .scr-activity. Orbit tokens only.
+   ========================================================================= */
+
+.scr-activity { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--canvas); }
+
+/* scroll region + centered reading column */
+.scr-activity .act-scroll { flex: 1; overflow-y: auto; }
+.scr-activity .act-wrap { max-width: 740px; margin: 0 auto; padding: 0 28px 64px; }
+
+/* ===================== FILTER BAR ===================== */
+.scr-activity .act-filters {
+  position: sticky; top: 0; z-index: 6;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 18px 0 16px;
+  background: color-mix(in srgb, var(--canvas) 90%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 4px;
+}
+
+/* quiet filter dropdown trigger (slightly softer than the assignee .dd-trigger) */
+.scr-activity .fdd .dd-trigger {
+  height: 32px; padding: 0 9px 0 10px; gap: 7px;
+  border-color: var(--border); background: var(--surface);
+  font-size: var(--t-sm); font-weight: var(--w-medium); color: var(--fg-secondary);
+}
+.scr-activity .fdd .dd-trigger:hover { background: var(--surface-hover); border-color: var(--border-strong); color: var(--fg); }
+.scr-activity .fdd .dd-trigger .lead { width: 15px; height: 15px; color: var(--fg-soft); flex: none; }
+.scr-activity .fdd .dd-trigger .chev { width: 15px; height: 15px; margin-left: 1px; }
+.scr-activity .fdd.has-value .dd-trigger { color: var(--fg); border-color: var(--border-strong); }
+.scr-activity .fdd .dd-menu { width: 232px; }
+.scr-activity .fdd .dd-menu.wide { width: 248px; }
+/* explicit open state (beats the equal-specificity scoped width rule above) */
+.scr-activity .fdd.open .dd-menu { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+.scr-activity .dd-opt .dept { pointer-events: none; }
+.scr-activity .dd-opt .ev { display: inline-flex; align-items: center; gap: 9px; }
+.scr-activity .dd-opt .ev .eic {
+  width: 24px; height: 24px; border-radius: var(--r-sm); flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-sunken); color: var(--fg-muted); border: 1px solid var(--border);
+}
+.scr-activity .dd-opt .ev .eic svg { width: 13px; height: 13px; }
+.scr-activity .dd-sep { height: 1px; background: var(--border-subtle); margin: 4px 2px; }
+
+/* search — real input styled like the chrome .search */
+.scr-activity .act-search { margin-left: auto; width: 230px; cursor: text; }
+.scr-activity .act-search input {
+  border: 0; background: transparent; outline: none; font: inherit;
+  font-size: var(--t-sm); color: var(--fg); width: 100%; padding: 0;
+}
+.scr-activity .act-search input::placeholder { color: var(--fg-soft); }
+
+/* ===================== DAY DIVIDER ===================== */
+.scr-activity .day-divider { display: flex; align-items: center; gap: 14px; margin: 22px 0 4px; }
+.scr-activity .day-divider::before,
+.scr-activity .day-divider::after { content: ""; flex: 1; height: 1px; background: var(--border-subtle); }
+.scr-activity .day-divider span {
+  font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--fg-muted);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-full);
+  padding: 3px 13px; white-space: nowrap;
+}
+
+/* ===================== TIMELINE ROWS (extends .activity / .act-row) ===================== */
+.scr-activity .activity { width: 100%; }
+.scr-activity .act-row { align-items: center; gap: 11px; padding: 9px 0; }
+/* connector line: only within a day group */
+.scr-activity .act-row::before { display: none; }
+.scr-activity .act-row:not(:last-child)::after {
+  content: ""; position: absolute; left: 13px; top: 36px; bottom: -9px; width: 1.5px;
+  background: var(--border); z-index: 0;
+}
+.scr-activity .act-ic { width: 28px; }
+
+/* extra act-ic state variants */
+.scr-activity .act-ic.warn { background: var(--st-wait-bg); border-color: var(--st-wait-bd); color: var(--st-wait-fg); }
+.scr-activity .act-ic.rej  { background: var(--st-rej-bg);  border-color: var(--st-rej-bd);  color: var(--st-rej-fg); }
+
+/* actor avatar sits between icon and sentence */
+.scr-activity .act-row > .avatar { z-index: 1; box-shadow: 0 0 0 2px var(--canvas); }
+
+/* sentence body */
+.scr-activity .act-body { padding-top: 0; flex: 1; min-width: 0; }
+.scr-activity .act-body .txt { font-size: var(--t-sm); color: var(--fg-secondary); line-height: 1.45; }
+.scr-activity .act-body .txt b { color: var(--fg); font-weight: var(--w-semibold); }
+.scr-activity .act-link {
+  color: var(--accent-text); font-weight: var(--w-semibold);
+  text-decoration: none; border-radius: 3px;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.scr-activity .act-link.mono { font-family: var(--mono); font-size: var(--t-xs); letter-spacing: 0; }
+.scr-activity .act-link:hover { color: var(--accent-hover); text-decoration: underline; text-underline-offset: 2px; }
+
+/* right-aligned relative timestamp */
+.scr-activity .act-time {
+  flex: none; margin-left: 12px; font-size: var(--t-xs); color: var(--fg-soft);
+  font-variant-numeric: tabular-nums; white-space: nowrap; align-self: center;
+}
+
+/* ===================== LOADING SKELETON ===================== */
+.scr-activity .sk-row { display: flex; align-items: center; gap: 11px; padding: 9px 0; }
+.scr-activity .sk-dot { width: 28px; height: 28px; border-radius: 50%; flex: none; }
+.scr-activity .sk-av  { width: 20px; height: 20px; border-radius: 50%; flex: none; }
+.scr-activity .sk-line { height: 9px; border-radius: var(--r-full); }
+.scr-activity .sk-time { width: 34px; height: 9px; border-radius: var(--r-full); flex: none; margin-left: auto; }
+.scr-activity .sk { position: relative; overflow: hidden; background: var(--surface-sunken); }
+.scr-activity .sk::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 70%, transparent), transparent);
+  animation: sk-shimmer 1.3s ease-in-out infinite;
+}
+@keyframes sk-shimmer { 100% { transform: translateX(100%); } }
+
+/* hidden helper */
+.scr-activity [hidden] { display: none !important; }

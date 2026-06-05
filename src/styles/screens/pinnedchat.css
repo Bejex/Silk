@@ -1,0 +1,131 @@
+/* =========================================================================
+   ORBIT — Pinned chat dock (Messenger-style floating chats)
+   A global, fixed dock anchored bottom-right that floats pinned DM / group /
+   channel conversations over every in-app page: collapsed avatar "bubbles" and
+   expanded mini chat windows. Each window's body reuses the Conversation pane in
+   its `variant="floating"` mode (the compact .scr-pin-titlebar replaces the full
+   .scr-conv-head). Built entirely from existing tokens, so dark mode is automatic.
+   ========================================================================= */
+
+/* Fixed dock; the container ignores pointer events so the gaps between windows /
+   bubbles never block the page beneath — children opt back in. z-index 150 sits
+   above the page + global bell (130) and below the ⌘K / handoff scrim (200) and
+   the meeting room (1000). */
+.scr-pin-dock {
+  position: fixed; right: 16px; bottom: 16px; z-index: 150;
+  display: flex; align-items: flex-end; gap: 12px;
+  pointer-events: none;
+}
+
+/* Open windows, newest rightmost (row-reverse grows them leftward from the edge). */
+.scr-pin-windows { display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 12px; }
+
+.scr-pin-win {
+  pointer-events: auto;
+  width: 328px; height: 440px;
+  display: flex; flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-overlay);
+  overflow: hidden;
+  transform-origin: bottom right;
+  animation: scrPinPop var(--dur-slow) var(--ease);
+}
+@keyframes scrPinPop {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---- compact titlebar (the floating variant of the conversation header) ---- */
+.scr-pin-titlebar {
+  flex: none; height: 44px;
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 6px 0 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.scr-pin-tb-main {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 8px;
+  background: none; border: 0; padding: 0; cursor: pointer;
+  text-align: left; color: var(--fg);
+}
+.scr-pin-tb-name {
+  min-width: 0;
+  font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.scr-pin-tb-actions { flex: none; display: flex; align-items: center; gap: 2px; }
+
+/* ---- the conversation body shrinks slightly for the narrow floating frame ---- */
+.scr-conv-floating .scr-conv-list { padding: 12px 6px 6px; }
+.scr-conv-floating .scr-composer { padding: 8px 10px 10px; }
+.scr-conv-floating .scr-hint { display: none; } /* save vertical space */
+
+/* loading body for a floating window (titlebar stays interactive above it) */
+.scr-pin-loading {
+  flex: 1; min-height: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--t-sm); color: var(--fg-muted);
+}
+
+/* ---- collapsed bubbles, stacked with the newest nearest the cursor ---- */
+.scr-pin-bubbles {
+  pointer-events: auto;
+  display: flex; flex-direction: column-reverse; align-items: center; gap: 10px;
+}
+.scr-pin-bubble { position: relative; width: 48px; height: 48px; }
+.scr-pin-bubble-btn {
+  position: relative; width: 48px; height: 48px;
+  padding: 0; border: 0; border-radius: var(--r-full);
+  background: var(--surface); cursor: pointer;
+  box-shadow: var(--sh-overlay);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform var(--dur) var(--ease);
+}
+.scr-pin-bubble-btn:hover { transform: scale(1.05); }
+.scr-pin-bubble-btn .avatar { --sz: 48px; }
+.scr-pin-bubble-ch {
+  width: 48px; height: 48px; border-radius: var(--r-full);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-sunken); color: var(--fg-muted);
+}
+
+/* a pin whose conversation no longer resolves — muted until the user dismisses it */
+.scr-pin-bubble.missing .scr-pin-bubble-btn { opacity: 0.6; }
+.scr-pin-bubble.missing .scr-pin-bubble-ch { color: var(--fg-soft); }
+
+/* unread count pill — fully self-styled (there is no base .badge-n rule) */
+.scr-pin-badge {
+  position: absolute; top: -2px; right: -2px;
+  min-width: 18px; height: 18px; padding: 0 5px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent); color: #fff;
+  font-size: 10px; font-weight: var(--w-bold); line-height: 1;
+  border-radius: var(--r-full);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+
+/* hover-revealed unpin control */
+.scr-pin-bubble-x {
+  position: absolute; top: -4px; right: -4px;
+  width: 18px; height: 18px; padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: var(--r-full);
+  background: var(--surface); color: var(--fg-secondary);
+  box-shadow: var(--sh-pop); cursor: pointer;
+  opacity: 0; transition: opacity var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.scr-pin-bubble:hover .scr-pin-bubble-x { opacity: 1; }
+.scr-pin-bubble-x:hover { color: var(--fg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .scr-pin-win { animation: none; }
+  .scr-pin-bubble-btn:hover { transform: none; }
+}
+
+/* Narrow viewports: a single full-width window so the dock never overflows. */
+@media (max-width: 420px) {
+  .scr-pin-win { width: calc(100vw - 32px); height: min(70vh, 440px); }
+}

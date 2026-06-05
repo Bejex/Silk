@@ -1,0 +1,306 @@
+/* =========================================================================
+   ORBIT — My Work  (cross-project personal work dashboard)
+   Ported verbatim from the design bundle's orbit-mywork-v2.css, scoped under
+   the .scr-mw presentation root. Builds on:
+     tokens.css · components.css · portfolio.css (.stat-row/.scard) ·
+     assignee.css (the Reassign popover .asn / .dd-menu …).
+   The design's preview state-switcher (.mw-seg) + data-state visibility
+   toggles are dropped — React drives loading / empty / populated from the
+   query, rendering only the matching block.
+   Reuses: .scard .badge .gate .pri-label .dept .avatar .empty .btn .dd
+   ========================================================================= */
+
+/* ---------------- content scaffold ---------------- */
+.scr-mw { max-width: 1140px; margin: 0 auto; }
+
+/* ---------------- summary stat strip ---------------- */
+/* base .stat-row + .scard ported from orbit-portfolio.css (the design reused it);
+   kept self-contained under .scr-mw like manager.css does for .scr-manager. */
+.scr-mw .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.scr-mw .scard {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 11px; min-height: 112px;
+}
+.scr-mw .scard .k { font-size: var(--t-micro); font-weight: var(--w-semibold); text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--fg-muted); display: flex; align-items: center; gap: 7px; }
+.scr-mw .scard .k svg { width: 14px; height: 14px; color: var(--fg-soft); }
+.scr-mw .scard .v { font-size: 30px; font-weight: var(--w-bold); letter-spacing: -0.025em; line-height: 1; color: var(--fg); }
+.scr-mw .scard .sub { font-size: var(--t-xs); color: var(--fg-muted); margin-top: auto; }
+.scr-mw .scard .sub.warn { color: var(--st-wait-fg); font-weight: var(--w-semibold); }
+.scr-mw .scard .sub.crit { color: var(--st-rej-fg); font-weight: var(--w-semibold); }
+.scr-mw .scard.alert .v { color: var(--st-rej-fg); }
+
+/* add a warn (amber) variant for Blocked */
+.scr-mw .stat-row { margin-bottom: 30px; }
+.scr-mw .scard.warn .v { color: var(--st-wait-fg); }
+.scr-mw .scard.warn .k svg { color: var(--st-wait-fg); }
+
+@media (max-width: 1080px) { .scr-mw .stat-row { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---------------- section heading (quiet, .sb-sec style) ---------------- */
+.scr-mw .mw-sec { margin-top: 30px; }
+.scr-mw .mw-sec:first-of-type { margin-top: 4px; }
+.scr-mw .mw-sec-head {
+  display: flex; align-items: center; gap: 9px; padding: 0 2px 11px;
+}
+.scr-mw .mw-sec-head .lbl {
+  font-size: 11px; font-weight: var(--w-semibold); letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--fg-soft);
+}
+.scr-mw .mw-sec-head .cnt {
+  min-width: 19px; height: 19px; padding: 0 6px; border-radius: var(--r-full);
+  background: var(--surface-sunken); border: 1px solid var(--border);
+  color: var(--fg-muted); font-size: 10px; font-weight: var(--w-bold);
+  font-family: var(--mono); display: inline-flex; align-items: center; justify-content: center;
+}
+.scr-mw .mw-sec-head .meta { margin-left: auto; font-size: var(--t-xs); color: var(--fg-soft); display: inline-flex; align-items: center; gap: 6px; }
+.scr-mw .mw-sec-head .meta svg { width: 13px; height: 13px; }
+.scr-mw .mw-sec-head .boss {
+  display: inline-flex; align-items: center; gap: 5px; margin-left: auto;
+  height: 19px; padding: 0 8px 0 6px; border-radius: var(--r-full);
+  background: var(--accent-tint); border: 1px solid var(--accent-tint-bd);
+  color: var(--accent-text); font-size: 10px; font-weight: var(--w-semibold);
+  letter-spacing: 0; text-transform: none;
+}
+.scr-mw .mw-sec-head .boss svg { width: 12px; height: 12px; }
+
+/* ---------------- a section card holding rows ---------------- */
+.scr-mw .mw-card {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); overflow: visible;
+}
+/* round the outer corners without clipping escaping popovers */
+.scr-mw .mw-card > *:last-child { border-bottom-left-radius: var(--r-lg); border-bottom-right-radius: var(--r-lg); }
+.scr-mw .mw-card > *:first-child { border-top-left-radius: var(--r-lg); border-top-right-radius: var(--r-lg); }
+
+/* status subgroup header inside "Assigned to me" */
+.scr-mw .mw-grp {
+  display: flex; align-items: center; gap: 9px; padding: 9px 16px;
+  background: var(--surface-muted); border-bottom: 1px solid var(--border-subtle);
+}
+.scr-mw .mw-card > .mw-grp:first-child { border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.scr-mw .mw-grp .gd { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.scr-mw .mw-grp .gd.todo  { background: transparent; box-shadow: inset 0 0 0 1.5px var(--slate-400); }
+.scr-mw .mw-grp .gd.prog  { background: var(--st-prog-dot); }
+.scr-mw .mw-grp .gd.review{ background: var(--st-wait-dot); }
+.scr-mw .mw-grp .gl { font-size: var(--t-xs); font-weight: var(--w-bold); color: var(--fg-secondary); letter-spacing: 0.01em; }
+.scr-mw .mw-grp .gc { font-size: var(--t-micro); font-family: var(--mono); color: var(--fg-soft); }
+
+/* =====================================================================
+   TASK ROW  (.inbox-row aesthetic, grid for column alignment)
+   ===================================================================== */
+.scr-mw .wrow {
+  display: grid;
+  grid-template-columns: 122px 156px minmax(0,1fr) 90px 124px 78px 20px 26px;
+  align-items: center; gap: 13px;
+  padding: 11px 16px; border-bottom: 1px solid var(--border-subtle);
+  position: relative; cursor: pointer;
+  transition: background var(--dur) var(--ease), opacity 180ms var(--ease), transform 180ms var(--ease);
+}
+.scr-mw .mw-card .wrow:last-child { border-bottom: 0; }
+.scr-mw .wrow:hover { background: var(--surface-hover); }
+.scr-mw .wrow.leaving { opacity: 0; transform: translateX(8px); pointer-events: none; }
+
+/* project + key cell (two lines, muted, key in mono) */
+.scr-mw .wrow .wproj { min-width: 0; line-height: 1.25; }
+.scr-mw .wrow .wproj .pn { font-size: var(--t-xs); font-weight: var(--w-medium); color: var(--fg-secondary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr-mw .wrow .wproj .pk { font-size: 10px; font-family: var(--mono); color: var(--fg-soft); font-weight: var(--w-medium); margin-top: 1px; }
+
+/* title */
+.scr-mw .wrow .wttl { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* priority + dept cells just hold the chips left-aligned */
+.scr-mw .wrow .wpri,
+.scr-mw .wrow .wdept { display: flex; align-items: center; min-width: 0; }
+.scr-mw .wrow .pri-label { font-size: var(--t-xs); white-space: nowrap; }
+.scr-mw .wrow .dept { max-width: 100%; }
+.scr-mw .wrow .dept .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* due cell */
+.scr-mw .wrow .wdue { font-size: var(--t-xs); color: var(--fg-muted); text-align: right; white-space: nowrap;
+  font-variant-numeric: tabular-nums; }
+.scr-mw .wrow .wdue.soon { color: var(--st-wait-fg); font-weight: var(--w-semibold); }
+.scr-mw .wrow .wdue.late { color: var(--st-rej-fg); font-weight: var(--w-semibold); }
+
+/* trailing avatar (assignee picker trigger) sits in its own cell */
+.scr-mw .wrow .wasn { justify-self: center; }
+
+/* blocked-row variant: wider chip column for the gate */
+.scr-mw .wrow.blk { grid-template-columns: 122px 156px minmax(0,1fr) 90px minmax(150px,168px) 78px 20px 26px; }
+.scr-mw .wrow.blk .gate { max-width: 100%; }
+.scr-mw .wrow.blk .gate .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* =====================================================================
+   INLINE STATUS  →  .dd dropdown to change status
+   ===================================================================== */
+.scr-mw .stdd { position: relative; justify-self: start; }
+.scr-mw .stdd-static { justify-self: start; }
+.scr-mw .st-trig {
+  display: inline-flex; align-items: center; gap: 2px;
+  border: 1px solid transparent; border-radius: var(--r-full); padding: 1px 3px 1px 1px;
+  background: transparent; cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.scr-mw .st-trig .chev { width: 12px; height: 12px; color: var(--fg-soft);
+  opacity: 0; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.scr-mw .wrow:hover .st-trig { border-color: var(--border); background: var(--surface); }
+.scr-mw .wrow:hover .st-trig .chev,
+.scr-mw .stdd.open .st-trig .chev { opacity: 1; }
+.scr-mw .stdd.open .st-trig { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); background: var(--surface); }
+.scr-mw .stdd.open .st-trig .chev { transform: rotate(180deg); }
+
+.scr-mw .st-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 50; width: 186px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: var(--sh-overlay); padding: 6px;
+  opacity: 0; transform: translateY(-4px) scale(.99); pointer-events: none;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.scr-mw .stdd.up .st-menu { top: auto; bottom: calc(100% + 6px); }
+.scr-mw .stdd.open .st-menu { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+.scr-mw .st-menu .mh { font-size: 10px; font-weight: var(--w-semibold); text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--fg-soft); padding: 4px 8px 6px; }
+.scr-mw .st-opt { display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: var(--r-sm); cursor: pointer; font-size: var(--t-sm); }
+.scr-mw .st-opt:hover { background: var(--surface-hover); }
+.scr-mw .st-opt .d { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.scr-mw .st-opt .d.todo  { background: transparent; box-shadow: inset 0 0 0 1.5px var(--slate-400); }
+.scr-mw .st-opt .d.prog  { background: var(--st-prog-dot); }
+.scr-mw .st-opt .d.review{ background: var(--st-wait-dot); }
+.scr-mw .st-opt .d.done  { background: var(--st-done-dot); }
+.scr-mw .st-opt .nm { font-weight: var(--w-medium); }
+.scr-mw .st-opt .check { margin-left: auto; color: var(--accent-text); width: 15px; height: 15px; opacity: 0; }
+.scr-mw .st-opt.cur .check { opacity: 1; }
+.scr-mw .st-opt.cur .nm { font-weight: var(--w-semibold); }
+
+/* extra status badges (To Do / In Review) — additions to the components badge set */
+.scr-mw .badge.todo { color: var(--fg-secondary); background: var(--surface-sunken); border-color: var(--border-strong); }
+.scr-mw .badge.todo .d { background: transparent; box-shadow: inset 0 0 0 1.5px var(--slate-400); }
+.scr-mw .badge.review { color: var(--st-wait-fg); background: var(--st-wait-bg); border-color: var(--st-wait-bd); }
+.scr-mw .badge.review .d { background: var(--st-wait-dot); }
+.scr-mw .badge.block svg { width: 12px; height: 12px; margin: 0 -1px 0 0; }
+
+/* =====================================================================
+   QUICK ACTIONS  →  more-horizontal .dd menu
+   ===================================================================== */
+.scr-mw .qadd { position: relative; justify-self: center; }
+.scr-mw .qa-trig {
+  width: 26px; height: 26px; border-radius: var(--r-sm); border: 1px solid transparent;
+  background: transparent; color: var(--fg-soft); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.scr-mw .qa-trig svg { width: 16px; height: 16px; }
+.scr-mw .wrow:hover .qa-trig { opacity: 1; }
+.scr-mw .qa-trig:hover { background: var(--surface-sunken); color: var(--fg); }
+.scr-mw .qadd.open .qa-trig { opacity: 1; background: var(--surface-sunken); color: var(--fg); border-color: var(--border); }
+
+.scr-mw .qa-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 50; width: 188px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: var(--sh-overlay); padding: 6px;
+  opacity: 0; transform: translateY(-4px) scale(.99); pointer-events: none;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.scr-mw .qadd.up .qa-menu { top: auto; bottom: calc(100% + 6px); }
+.scr-mw .qadd.open .qa-menu { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+.scr-mw .qa-opt { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--r-sm);
+  cursor: pointer; font-size: var(--t-sm); color: var(--fg-secondary); }
+.scr-mw .qa-opt:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-mw .qa-opt svg { width: 15px; height: 15px; color: var(--fg-soft); flex: none; }
+.scr-mw .qa-opt:hover svg { color: var(--fg-muted); }
+.scr-mw .qa-opt.danger { color: var(--st-rej-fg); }
+.scr-mw .qa-opt.danger svg { color: var(--st-rej-fg); }
+.scr-mw .qa-sep { height: 1px; background: var(--border-subtle); margin: 5px 2px; }
+
+/* =====================================================================
+   GATES I NEED TO APPROVE  (boss-only)  — gate-item / inbox-row aesthetic
+   ===================================================================== */
+.scr-mw .grow {
+  display: flex; align-items: center; gap: 13px; padding: 13px 16px;
+  border-bottom: 1px solid var(--border-subtle); transition: background var(--dur) var(--ease);
+}
+.scr-mw .mw-card .grow:last-child { border-bottom: 0; }
+.scr-mw .grow:hover { background: var(--surface-hover); }
+.scr-mw .grow .greq { min-width: 0; flex: 1; }
+.scr-mw .grow .greq .gt { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr-mw .grow .greq .gs { font-size: var(--t-xs); color: var(--fg-muted); margin-top: 3px;
+  display: flex; align-items: center; gap: 8px; }
+.scr-mw .grow .greq .gs .pk { font-family: var(--mono); color: var(--fg-soft); font-size: var(--t-micro); }
+.scr-mw .grow .greq .gs .by { display: inline-flex; align-items: center; gap: 5px; }
+.scr-mw .grow .greq .gs .sep { color: var(--border-strong); }
+.scr-mw .grow .gflow { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.scr-mw .grow .gflow .arr { color: var(--fg-soft); display: inline-flex; }
+.scr-mw .grow .gflow .arr svg { width: 14px; height: 14px; }
+.scr-mw .grow .gacts { display: inline-flex; align-items: center; gap: 7px; flex: none; }
+
+/* =====================================================================
+   RECENT MENTIONS  — compact .inbox-row reuse
+   ===================================================================== */
+.scr-mw .mw-card.mentions { background: var(--surface); }
+.scr-mw .mrow {
+  display: flex; align-items: center; gap: 11px; padding: 11px 16px;
+  border-bottom: 1px solid var(--border-subtle); cursor: pointer; position: relative;
+  transition: background var(--dur) var(--ease);
+}
+.scr-mw .mw-card .mrow:last-child { border-bottom: 0; }
+.scr-mw .mrow:hover { background: var(--surface-hover); }
+.scr-mw .mrow.unread::before { content:""; position: absolute; left: 0; top: 0; bottom: 0; width: 2.5px; background: var(--accent); }
+.scr-mw .mrow .mbody { min-width: 0; flex: 1; }
+.scr-mw .mrow .mtop { display: flex; align-items: center; gap: 7px; }
+.scr-mw .mrow .mfrom { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); }
+.scr-mw .mrow .mch { font-size: var(--t-xs); color: var(--fg-soft); display: inline-flex; align-items: center; gap: 4px; }
+.scr-mw .mrow .mch svg { width: 12px; height: 12px; }
+.scr-mw .mrow .mtxt { font-size: var(--t-sm); color: var(--fg-secondary); margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr-mw .mrow .mtxt b { color: var(--accent-text); font-weight: var(--w-semibold); }
+.scr-mw .mrow .mtime { font-size: var(--t-xs); color: var(--fg-soft); flex: none; margin-left: auto; }
+.scr-mw .mrow .mgo { color: var(--fg-soft); flex: none; }
+.scr-mw .mrow .mgo svg { width: 15px; height: 15px; }
+
+/* =====================================================================
+   EMPTY STATE  (reuses global .empty)
+   ===================================================================== */
+/* center the empty card in a balanced stage — both axes — so the empty
+   region reads as intentional rest, not a top-anchored full-width void */
+.scr-mw .mw-stage { min-height: 384px; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.scr-mw .mw-empty-wrap {
+  max-width: 416px; margin: 0 auto;
+  border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface);
+  padding: 30px 24px;
+}
+.scr-mw .mw-empty-wrap .empty .art {
+  background: var(--st-done-bg); border-color: var(--st-done-bd); color: var(--st-done-fg);
+  width: 60px; height: 60px;
+}
+.scr-mw .mw-empty-wrap .empty .art svg { width: 28px; height: 28px; }
+
+/* =====================================================================
+   LOADING SKELETON
+   ===================================================================== */
+@keyframes mw-shimmer { 0% { background-position: -460px 0; } 100% { background-position: 460px 0; } }
+.scr-mw .sk {
+  background: linear-gradient(90deg, var(--surface-sunken) 25%, var(--surface-hover) 38%, var(--surface-sunken) 55%);
+  background-size: 920px 100%; animation: mw-shimmer 1.5s linear infinite; border-radius: var(--r-sm);
+}
+.scr-mw .sk-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 30px; }
+.scr-mw .sk-card { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface);
+  padding: 16px 18px; min-height: 112px; display: flex; flex-direction: column; gap: 12px; }
+.scr-mw .sk-card .sk.l1 { width: 64px; height: 11px; }
+.scr-mw .sk-card .sk.l2 { width: 56px; height: 26px; margin-top: 2px; }
+.scr-mw .sk-card .sk.l3 { width: 96px; height: 10px; margin-top: auto; }
+.scr-mw .sk-head { width: 150px; height: 12px; margin: 6px 2px 13px; }
+.scr-mw .sk-list { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.scr-mw .sk-row { display: grid; grid-template-columns: 100px 150px minmax(0,1fr) 80px 110px 70px 20px;
+  align-items: center; gap: 13px; padding: 14px 16px; border-bottom: 1px solid var(--border-subtle); }
+.scr-mw .sk-list .sk-row:last-child { border-bottom: 0; }
+.scr-mw .sk-row .sk { height: 12px; }
+.scr-mw .sk-row .sk.pill { height: 20px; border-radius: var(--r-full); }
+.scr-mw .sk-row .sk.av { width: 20px; height: 20px; border-radius: 50%; }
+.scr-mw .sk-row .sk.t { width: 80%; }
+
+@media (max-width: 1080px) {
+  .scr-mw .sk-strip { grid-template-columns: repeat(2,1fr); }
+}

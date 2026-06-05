@@ -1,0 +1,153 @@
+/* =========================================================================
+   ORBIT — Assignee Picker (reusable)
+   Ported from the design's orbit-assignee.css. Because this picker is reused
+   on multiple screens (board, task slide-over, My Work, dept tasks), its
+   styles are NOT locked under a single .scr-* screen root. Instead everything
+   is scoped under the component's own root class .asn, so the popover renders
+   correctly wherever it is mounted.
+
+   Built on the global .dd-menu / .dd-search / .dd-opt dropdown vocabulary
+   (components.css), extended here with:
+     · a pinned "Unassign" row (.dd-unassign)
+     · quiet group labels (.dd-sec — Department / Everyone else)
+     · compact dept chips on each row (.dd-opt .dept)
+     · a fixed max-height list with internal scroll (.dd-scroll, ~5–6 rows)
+     · smart up/down + horizontal placement (.asn.flip-up / .asn.flip-left)
+     · an .dd-empty "No people match" result
+   Uses Orbit tokens only.
+   ========================================================================= */
+
+/* ---- the avatar trigger (card foot or slide-over field) ---- */
+.asn { position: relative; display: inline-flex; }
+.asn-trigger {
+  border: 0; background: transparent; padding: 0; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; border-radius: var(--r-full);
+  transition: box-shadow var(--dur) var(--ease);
+}
+.asn-trigger:hover .avatar,
+.asn.open .asn-trigger .avatar { box-shadow: 0 0 0 2px var(--accent-tint-bd); }
+.asn-trigger .av-empty {
+  width: 24px; height: 24px; border-radius: var(--r-full);
+  border: 1.5px dashed var(--border-strong); color: var(--fg-soft);
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.asn-trigger .av-empty svg { width: 13px; height: 13px; }
+.asn-trigger:hover .av-empty { border-color: var(--accent); color: var(--accent-text); }
+/* labelled trigger (slide-over field — avatar + name + chevron) */
+.asn-trigger.labelled {
+  height: 36px; padding: 0 10px 0 7px;
+  border: 1px solid var(--border-strong); border-radius: var(--r);
+  background: var(--surface); width: 100%; justify-content: flex-start;
+}
+.asn-trigger.labelled:hover { background: var(--surface-hover); }
+.asn-trigger.labelled .tn { font-size: var(--t-sm); font-weight: var(--w-medium); color: var(--fg); }
+.asn-trigger.labelled .tn.muted { color: var(--fg-soft); font-weight: var(--w-regular); }
+.asn-trigger.labelled .tchev { margin-left: auto; color: var(--fg-soft); }
+.asn-trigger.labelled .tchev svg { width: 15px; height: 15px; }
+
+/* =====================================================================
+   THE POPOVER — extends the shared .dd-menu (positioning + surface +
+   animation come from components.css; the reveal there keys off .dd.open,
+   so we re-declare the open reveal off our own .asn.open container)
+   ===================================================================== */
+.asn .dd-menu {
+  width: 280px; max-width: 280px;
+  display: flex; flex-direction: column;
+  padding: 6px;
+  z-index: 60;
+  transition: none;            /* open instantly — no fade to depend on */
+}
+.asn.open .dd-menu { opacity: 1; transform: none; pointer-events: auto; }
+
+/* default opens downward (inherited). Flip-up variant: */
+.asn.flip-up .dd-menu { top: auto; bottom: calc(100% + 6px); transform-origin: bottom left; }
+/* right-anchored when the trigger sits near the viewport's right edge */
+.asn.flip-left .dd-menu { left: auto; right: 0; transform-origin: top right; }
+.asn.flip-up.flip-left .dd-menu { transform-origin: bottom right; }
+
+/* search header — reuse .dd-search, just make the magnifier crisp */
+.asn .dd-search { margin-bottom: 6px; }
+.asn .dd-search svg { flex: none; }
+
+/* pinned Unassign row — always visible above the scrolling list */
+.asn .dd-unassign {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 8px; border-radius: var(--r-sm);
+  cursor: pointer; font-size: var(--t-sm); font-weight: var(--w-medium);
+  color: var(--fg-muted);
+}
+.asn .dd-unassign:hover { background: var(--surface-hover); color: var(--fg-secondary); }
+.asn .dd-unassign .ux {
+  width: 24px; height: 24px; border-radius: var(--r-full); flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px dashed var(--border-strong); color: var(--fg-soft);
+}
+.asn .dd-unassign .ux svg { width: 13px; height: 13px; }
+.asn .dd-unassign .check { margin-left: auto; color: var(--accent-text); opacity: 0; width: 15px; height: 15px; flex: none; }
+.asn .dd-unassign.sel .check { opacity: 1; }
+.asn .dd-unassign.sel { color: var(--fg-secondary); }
+
+/* divider between the pinned area and the scrolling list */
+.asn .dd-rule { height: 1px; background: var(--border-subtle); margin: 5px 2px; }
+
+/* scroll region — fixed max height shows ~5–6 rows, scrolls beyond */
+.asn .dd-scroll { overflow-y: auto; max-height: 268px; margin: 0 -2px; padding: 0 2px; }
+.asn .dd-scroll::-webkit-scrollbar { width: 8px; }
+
+/* quiet section label */
+.asn .dd-sec {
+  font-size: 10px; font-weight: var(--w-semibold); letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--fg-soft);
+  padding: 9px 8px 5px;
+}
+.asn .dd-sec:first-child { padding-top: 4px; }
+
+/* a person row — extends .dd-opt with a two-line identity column */
+.asn .dd-opt { padding: 6px 8px; align-items: center; }
+.asn .dd-opt .who { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; line-height: 1.15; }
+.asn .dd-opt .nm { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.asn .dd-opt .sub { display: flex; align-items: center; gap: 6px; }
+.asn .dd-opt .rl { font-size: var(--t-micro); color: var(--fg-soft); font-weight: var(--w-medium); }
+.asn .dd-opt .check { margin-left: auto; color: var(--accent-text); opacity: 0; flex: none; }
+.asn .dd-opt.sel { background: var(--accent-tint); }
+.asn .dd-opt.sel .nm { color: var(--accent-text); }
+.asn .dd-opt.sel .check { opacity: 1; }
+.asn .dd-opt.sel:hover { background: var(--accent-tint); }
+
+/* compact dept chip inside a row */
+.asn .dd-opt .dept {
+  display: inline-flex; align-items: center;
+  height: 17px; padding: 0 6px 0 5px; gap: 5px;
+  border: 1px solid var(--border); border-radius: var(--r-xs);
+  font-size: 10px; font-weight: var(--w-semibold);
+  color: var(--fg-muted); background: var(--surface);
+}
+.asn .dd-opt .dept .sw { width: 6px; height: 6px; border-radius: 2px; flex: none; }
+
+/* "Everyone else" — a collapsed, de-emphasised disclosure */
+.asn .dd-more {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px; margin-top: 3px; border-top: 1px solid var(--border-subtle);
+  cursor: pointer; font-size: var(--t-xs); font-weight: var(--w-semibold);
+  color: var(--fg-muted);
+}
+.asn .dd-more:hover { color: var(--fg-secondary); }
+.asn .dd-more .ch { transition: transform var(--dur) var(--ease); display: inline-flex; color: var(--fg-soft); }
+.asn .dd-more .ch svg { width: 14px; height: 14px; }
+.asn .dd-more .n { margin-left: auto; font-family: var(--mono); font-weight: var(--w-medium); color: var(--fg-soft); }
+.asn .dd-more.open .ch { transform: rotate(90deg); }
+
+/* empty search result — compact, scoped */
+.asn .dd-empty {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 3px; padding: 26px 16px 22px;
+}
+.asn .dd-empty .art {
+  width: 38px; height: 38px; border-radius: var(--r-lg); margin-bottom: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-sunken); border: 1px solid var(--border); color: var(--fg-soft);
+}
+.asn .dd-empty .art svg { width: 19px; height: 19px; }
+.asn .dd-empty .et { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg-secondary); }
+.asn .dd-empty .es { font-size: var(--t-xs); color: var(--fg-soft); }

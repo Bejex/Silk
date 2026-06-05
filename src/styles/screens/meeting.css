@@ -1,0 +1,301 @@
+/* =========================================================================
+   ORBIT — Meeting room
+   A full-screen overlay (above the shell) for a live peer-to-peer call
+   (2–6 people). Cool-slate neutrals, deep-indigo accent, 8/12px radii,
+   --sh-overlay, lucide icons. Light + dark (dark is the primary call look).
+   Builds on orbit-tokens.css + orbit-components.css and reuses
+   .btn / .avatar / .badge plus the .so-panel slide-over vocabulary.
+   Video-feed tiles stay dark in BOTH themes (video is dark); the chrome
+   — top strip, control bar, participants panel — follows the theme.
+   Everything below is scoped under the per-screen root .scr-mr.
+   ========================================================================= */
+
+/* ============== the overlay itself (mounts above the app shell) ========== */
+.scr-mr .mr {
+  position: relative;
+  height: 600px;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+  color: var(--fg);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ===================== TOP STRIP ===================== */
+.scr-mr .mr-top {
+  flex: none; z-index: 6;
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px;
+}
+.scr-mr .mr-titles { min-width: 0; display: flex; align-items: baseline; gap: 12px; }
+.scr-mr .mr-title {
+  font-size: var(--t-h3); font-weight: var(--w-bold); letter-spacing: -0.01em; color: var(--fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.scr-mr .mr-title .pfx { color: var(--fg-soft); font-weight: var(--w-semibold); }
+.scr-mr .mr-elapsed {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  font-family: var(--mono); font-size: var(--t-xs); color: var(--fg-muted); font-weight: var(--w-medium);
+}
+.scr-mr .mr-elapsed .rec { width: 7px; height: 7px; border-radius: 50%; background: var(--red-500); flex: none; box-shadow: 0 0 0 0 rgba(239,68,68,.5); animation: mr-rec 2.4s var(--ease) infinite; }
+@keyframes mr-rec { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,.45); } 50% { box-shadow: 0 0 0 4px rgba(239,68,68,0); } }
+
+/* connection-quality hint — quiet badge with a leading signal glyph */
+.scr-mr .mr-conn {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 24px; padding: 0 10px 0 8px; border-radius: var(--r-full);
+  font-size: var(--t-micro); font-weight: var(--w-semibold);
+  border: 1px solid var(--border); background: var(--surface); color: var(--fg-muted);
+  white-space: nowrap;
+}
+.scr-mr .mr-conn svg { width: 14px; height: 14px; }
+.scr-mr .mr-conn.ok   { color: var(--st-done-fg); }
+.scr-mr .mr-conn.ok svg { color: var(--st-done-dot); }
+.scr-mr .mr-conn.poor { color: var(--st-wait-fg); border-color: var(--st-wait-bd); background: var(--st-wait-bg); }
+.scr-mr .mr-conn.poor svg { color: var(--st-wait-dot); }
+
+.scr-mr .mr-top .spacer { flex: 1; }
+/* pip-collapse uses the standard .btn.icon.btn-ghost */
+.scr-mr .mr-top .btn.icon { width: 32px; height: 32px; }
+
+/* ===================== STAGE (the video area) ===================== */
+.scr-mr .mr-stage {
+  flex: 1; min-height: 0; position: relative;
+  display: flex; gap: 14px;
+  padding: 0 18px;
+}
+/* leave room for the floating control bar */
+.scr-mr .mr-stage::after { content: ""; }
+
+.scr-mr .mr-grid { flex: 1; min-width: 0; display: grid; gap: 14px; padding-bottom: 86px; }
+.scr-mr .mr-grid.solo  { grid-template-columns: 1fr; }
+.scr-mr .mr-grid.one   { grid-template-columns: 1fr 1fr; }
+.scr-mr .mr-grid.quad  { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+
+/* ===================== A VIDEO TILE ===================== */
+.scr-mr .tile {
+  position: relative; min-width: 0; min-height: 0;
+  border-radius: var(--r-lg); overflow: hidden;
+  background: var(--slate-900);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.04);
+}
+/* the "feed" — the actual <video>, stretched to fill its tile (replaced
+   elements don't stretch from inset:0 alone, so set explicit size + object-fit) */
+.scr-mr .tile .feed { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* soft top→bottom vignette for label legibility — on the tile, not the <video>
+   (pseudo-elements don't render on replaced elements like <video>) */
+.scr-mr .tile:not(.camoff)::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(10,14,20,0) 52%, rgba(10,14,20,.62) 100%);
+}
+.scr-mr .feed-1 { background: radial-gradient(120% 90% at 30% 22%, #2a3550 0%, #1a2236 46%, #10151f 100%); }
+.scr-mr .feed-2 { background: radial-gradient(120% 90% at 68% 30%, #36304f 0%, #221d34 48%, #12101b 100%); }
+.scr-mr .feed-3 { background: radial-gradient(120% 92% at 40% 26%, #1f3a3a 0%, #16292c 48%, #0e1719 100%); }
+.scr-mr .feed-4 { background: radial-gradient(120% 90% at 60% 24%, #3a3326 0%, #271f16 48%, #15110b 100%); }
+.scr-mr .feed-5 { background: radial-gradient(120% 90% at 34% 28%, #34263a 0%, #221825 48%, #130d16 100%); }
+.scr-mr .feed-6 { background: radial-gradient(120% 90% at 64% 24%, #233047 0%, #182234 48%, #0d1420 100%); }
+
+/* camera-off fallback: muted surface + large centered avatar */
+.scr-mr .tile.camoff { background: var(--slate-800); }
+/* visibility:hidden (not display:none) keeps the <video> media pipeline active so
+   remote AUDIO keeps playing while the camera is off; the camera-off avatar art
+   is painted on top regardless. */
+.scr-mr .tile.camoff .feed { visibility: hidden; }
+.scr-mr .tile .camoff-art {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(120% 120% at 50% 38%, #20283a 0%, #161d2b 60%, #10151f 100%);
+}
+.scr-mr .tile .camoff-art .avatar {
+  --sz: 88px; font-size: 30px; box-shadow: 0 0 0 4px rgba(255,255,255,.05);
+}
+.scr-mr .tile.sm .camoff-art .avatar { --sz: 44px; font-size: 16px; box-shadow: 0 0 0 3px rgba(255,255,255,.05); }
+
+/* name label, bottom-left, on a translucent dark capsule */
+.scr-mr .tile .nameplate {
+  position: absolute; left: 12px; bottom: 11px; z-index: 2;
+  display: inline-flex; align-items: center; gap: 7px; max-width: calc(100% - 24px);
+  height: 26px; padding: 0 10px 0 8px; border-radius: var(--r-full);
+  background: rgba(12,17,25,.62); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,.08);
+}
+.scr-mr .tile .nameplate .micic { width: 14px; height: 14px; flex: none; color: #dfe6ef; }
+.scr-mr .tile .nameplate .micic.muted { color: var(--red-400, #fca5a5); }
+.scr-mr .tile .nameplate .nm {
+  font-size: var(--t-xs); font-weight: var(--w-semibold); color: #f2f5f9; letter-spacing: -0.005em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.scr-mr .tile .nameplate .you { font-size: 10px; font-weight: var(--w-bold); color: var(--indigo-200); }
+
+/* a corner mic-muted badge (clearer at a glance on big tiles) */
+.scr-mr .tile .mutedflag {
+  position: absolute; top: 11px; right: 11px; z-index: 2;
+  width: 28px; height: 28px; border-radius: var(--r-full);
+  display: none; align-items: center; justify-content: center;
+  background: rgba(185,28,28,.92); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35);
+}
+.scr-mr .tile .mutedflag svg { width: 15px; height: 15px; }
+.scr-mr .tile.muted .mutedflag { display: inline-flex; }
+.scr-mr .tile.sm .mutedflag { width: 22px; height: 22px; top: 7px; right: 7px; }
+.scr-mr .tile.sm .mutedflag svg { width: 12px; height: 12px; }
+
+/* active-speaker ring (accent) + gentle pulse */
+.scr-mr .tile.speaking { box-shadow: 0 0 0 2.5px var(--accent), 0 0 0 5px var(--ring); }
+.scr-mr .tile.speaking::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 3; pointer-events: none;
+  box-shadow: inset 0 0 0 2.5px var(--accent);
+  animation: mr-speak 1.8s var(--ease) infinite;
+}
+@keyframes mr-speak { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* ===================== SELF-VIEW (PiP, mirror) ===================== */
+.scr-mr .selfview {
+  position: absolute; right: 22px; bottom: 98px; z-index: 5;
+  width: 196px; height: 116px; border-radius: var(--r-lg); overflow: hidden;
+  background: var(--slate-900); cursor: grab;
+  box-shadow: var(--sh-overlay), inset 0 0 0 1px rgba(255,255,255,.06);
+  transition: box-shadow var(--dur) var(--ease);
+}
+.scr-mr .selfview:active { cursor: grabbing; }
+/* the self-view PiP only appears during screen-share and shows the shared screen,
+   so it must NOT be mirrored (the grid camera self-view is mirrored inline). */
+.scr-mr .selfview .nameplate { left: 9px; bottom: 9px; height: 23px; }
+.scr-mr .selfview .grip {
+  position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3;
+  width: 26px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.28);
+  opacity: 0; transition: opacity var(--dur) var(--ease);
+}
+.scr-mr .selfview:hover .grip { opacity: 1; }
+
+/* ===================== SCREEN-SHARE LAYOUT ===================== */
+.scr-mr .mr-stage.sharing .mr-grid { padding-bottom: 0; }
+.scr-mr .share-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding-bottom: 86px; }
+
+.scr-mr .share-stage {
+  flex: 1; min-height: 0; position: relative;
+  border-radius: var(--r-lg); overflow: hidden;
+  background: var(--slate-100); border: 1px solid var(--border);
+  box-shadow: 0 0 0 3px rgba(67,56,202,.14);
+}
+html.dark .scr-mr .share-stage { background: var(--slate-900); border-color: var(--border); }
+.scr-mr .share-badge {
+  position: absolute; top: 12px; left: 12px; z-index: 3;
+  display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 11px 0 9px;
+  border-radius: var(--r-full); background: var(--accent); color: var(--accent-fg);
+  font-size: var(--t-xs); font-weight: var(--w-semibold); box-shadow: var(--sh-pop);
+  white-space: nowrap;
+}
+.scr-mr .share-badge svg { width: 14px; height: 14px; }
+
+/* a neutral, abstract "shared document" — chrome bar + content blocks */
+.scr-mr .fauxapp { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.scr-mr .fauxapp .fa-bar {
+  flex: none; height: 34px; display: flex; align-items: center; gap: 7px; padding: 0 12px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+}
+.scr-mr .fauxapp .fa-bar .dotrow { display: flex; gap: 6px; }
+.scr-mr .fauxapp .fa-bar .d { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); }
+.scr-mr .fauxapp .fa-bar .url {
+  margin-left: 8px; height: 18px; flex: 1; max-width: 280px; border-radius: var(--r-full);
+  background: var(--surface-sunken);
+}
+.scr-mr .fauxapp .fa-body { flex: 1; min-height: 0; padding: 22px 26px; display: flex; gap: 24px; background: var(--surface-muted); }
+.scr-mr .fa-col { display: flex; flex-direction: column; gap: 12px; }
+.scr-mr .fa-col.main { flex: 1; }
+.scr-mr .fa-col.side { width: 180px; flex: none; }
+.scr-mr .fa-h { height: 16px; border-radius: var(--r-xs); background: var(--accent); opacity: .85; width: 46%; }
+.scr-mr .fa-line { height: 9px; border-radius: var(--r-xs); background: var(--border-strong); }
+.scr-mr .fa-line.w90 { width: 90%; } .scr-mr .fa-line.w75 { width: 75%; } .scr-mr .fa-line.w60 { width: 60%; }
+.scr-mr .fa-block { height: 92px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--border); margin-top: 6px; }
+.scr-mr .fa-chip { height: 40px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--border); }
+
+/* filmstrip of small participant tiles */
+.scr-mr .filmstrip { flex: none; display: flex; gap: 10px; height: 96px; }
+.scr-mr .filmstrip .tile { width: 150px; flex: none; border-radius: var(--r); }
+.scr-mr .filmstrip .tile .nameplate { left: 8px; bottom: 7px; height: 21px; padding: 0 8px 0 7px; }
+.scr-mr .filmstrip .tile .nameplate .nm { font-size: 10px; }
+.scr-mr .filmstrip .tile .nameplate .micic { width: 12px; height: 12px; }
+
+/* ===================== CONTROL BAR (floating) ===================== */
+.scr-mr .mr-controls {
+  position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 8;
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px; border-radius: var(--r-full);
+  background: var(--surface); border: 1px solid var(--border);
+  box-shadow: var(--sh-overlay);
+}
+.scr-mr .mr-controls .sep { width: 1px; height: 28px; background: var(--border); margin: 0 2px; }
+
+.scr-mr .mr-btn {
+  position: relative;
+  width: 46px; height: 46px; flex: none; border-radius: var(--r-full);
+  border: 1px solid var(--border); background: var(--surface-muted); color: var(--fg);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.scr-mr .mr-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+.scr-mr .mr-btn svg { width: 20px; height: 20px; }
+.scr-mr .mr-btn .lab {
+  position: absolute; top: calc(100% + 7px); left: 50%; transform: translateX(-50%);
+  font-size: 10px; font-weight: var(--w-semibold); color: var(--fg-soft); white-space: nowrap;
+}
+/* "on" / active feature (e.g. sharing, panel open) */
+.scr-mr .mr-btn.active { background: var(--accent-tint); border-color: var(--accent-tint-bd); color: var(--accent-text); }
+/* clear muted / off treatment — solid red */
+.scr-mr .mr-btn.off { background: var(--st-rej-bg); border-color: var(--st-rej-bd); color: var(--red-600); }
+html.dark .scr-mr .mr-btn.off { color: var(--st-rej-fg); }
+.scr-mr .mr-btn.off:hover { background: var(--st-rej-bd); }
+
+/* leave — danger, pill with label */
+.scr-mr .mr-leave {
+  height: 46px; padding: 0 18px; border-radius: var(--r-full);
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  background: var(--red-600); color: #fff; border: 1px solid transparent;
+  font-size: var(--t-sm); font-weight: var(--w-semibold);
+}
+.scr-mr .mr-leave:hover { background: var(--red-700); }
+.scr-mr .mr-leave svg { width: 19px; height: 19px; }
+
+/* participants count pip on the users button */
+.scr-mr .mr-btn .count {
+  position: absolute; top: -3px; right: -3px;
+  min-width: 17px; height: 17px; padding: 0 4px; border-radius: var(--r-full);
+  background: var(--accent); color: #fff; font-size: 10px; font-weight: var(--w-bold);
+  display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--surface);
+}
+
+/* ===================== PARTICIPANTS PANEL (right) ===================== */
+.scr-mr .mr-panel {
+  flex: none; width: 268px; align-self: stretch; margin-bottom: 86px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: var(--sh-pop);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.scr-mr .mr-panel-head {
+  flex: none; display: flex; align-items: center; gap: 9px;
+  padding: 13px 14px; border-bottom: 1px solid var(--border-subtle);
+}
+.scr-mr .mr-panel-head .t { font-size: var(--t-h3); font-weight: var(--w-bold); letter-spacing: -0.01em; }
+.scr-mr .mr-panel-head .badge { height: 19px; padding: 0 8px; font-size: 10px; }
+.scr-mr .mr-panel-head .spacer { flex: 1; }
+.scr-mr .mr-panel-head .btn.icon { width: 28px; height: 28px; }
+.scr-mr .mr-plist { flex: 1; min-height: 0; overflow-y: auto; padding: 7px; }
+.scr-mr .prow {
+  display: flex; align-items: center; gap: 10px; padding: 8px 8px; border-radius: var(--r-sm);
+  transition: background var(--dur) var(--ease);
+}
+.scr-mr .prow:hover { background: var(--surface-hover); }
+.scr-mr .prow .who { min-width: 0; flex: 1; display: flex; align-items: center; gap: 7px; }
+.scr-mr .prow .nm { font-size: var(--t-sm); font-weight: var(--w-medium); color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr-mr .prow .host {
+  height: 18px; padding: 0 7px; border-radius: var(--r-full); font-size: 10px; font-weight: var(--w-bold);
+  background: var(--accent-tint); color: var(--accent-text); border: 1px solid var(--accent-tint-bd);
+}
+.scr-mr .prow .pstate { flex: none; display: flex; align-items: center; gap: 4px; color: var(--fg-soft); }
+.scr-mr .prow .pstate .si { width: 28px; height: 28px; border-radius: var(--r-sm); display: inline-flex; align-items: center; justify-content: center; }
+.scr-mr .prow .pstate .si svg { width: 15px; height: 15px; }
+.scr-mr .prow .pstate .si.off { color: var(--red-500); }
+.scr-mr .mr-panel-foot { flex: none; padding: 11px 12px; border-top: 1px solid var(--border-subtle); display: flex; gap: 8px; }
+.scr-mr .mr-panel-foot .btn { flex: 1; justify-content: center; }
+

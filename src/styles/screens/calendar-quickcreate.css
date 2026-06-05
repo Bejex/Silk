@@ -1,0 +1,183 @@
+/* =========================================================================
+   SILK — Calendar quick-create
+   A small anchored popover (.scr-cal-create, ~360px) that opens from the
+   calendar's New button or a clicked / drag-selected slot, to create one of
+   three things fast: a Focus block, a Reminder, or a Meeting (which hands off
+   to the existing .scr-ms scheduler). Slide/scale-in motion borrowed from
+   .scr-newpop; --sh-overlay elevation. Reuses .seg, .dd, .pri, .key, .btn,
+   the .ms-pick/.ms-when "When" controls, and .input. Light + dark.
+   Everything is scoped under the per-screen root .scr-cal.
+   ========================================================================= */
+
+/* the framed pane that hosts a calendar or a popover-on-stage */
+.scr-cal .scr-frame { position: relative; overflow: hidden; background: var(--canvas); }
+
+/* =========================================================================
+   CALENDAR (the surface the popover anchors to — "prompt 3")
+   ========================================================================= */
+.scr-cal .cal-app { position: relative; height: 600px; display: flex; flex-direction: column; background: var(--surface); }
+
+/* toolbar */
+.scr-cal .cal-toolbar { height: 56px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--border); }
+.scr-cal .cal-toolbar .title { font-size: var(--t-h2); font-weight: var(--w-bold); letter-spacing: -0.02em; color: var(--fg); white-space: nowrap; }
+.scr-cal .cal-nav { display: inline-flex; align-items: center; gap: 2px; }
+.scr-cal .cal-nav .nb { width: 28px; height: 28px; border-radius: var(--r-sm); border: 0; background: transparent; color: var(--fg-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background var(--dur) var(--ease), color var(--dur) var(--ease); }
+.scr-cal .cal-nav .nb:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-cal .cal-nav .nb svg { width: 17px; height: 17px; }
+.scr-cal .cal-toolbar .today { height: 30px; padding: 0 12px; border: 1px solid var(--border-strong); background: var(--surface); border-radius: var(--r-sm); font: inherit; font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg-secondary); cursor: pointer; }
+.scr-cal .cal-toolbar .today:hover { background: var(--surface-hover); }
+.scr-cal .cal-toolbar .spacer { flex: 1; }
+
+/* view segmented (Day/Week/Month) */
+.scr-cal .seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-sunken); border-radius: var(--r); }
+.scr-cal .seg button { height: 28px; padding: 0 12px; border: 0; background: transparent; cursor: pointer; border-radius: var(--r-sm); font-family: var(--font); font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--fg-muted); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.scr-cal .seg button svg { width: 14px; height: 14px; }
+.scr-cal .seg button:hover { color: var(--fg); }
+.scr-cal .seg button.active { background: var(--surface); color: var(--accent-text); box-shadow: var(--sh-pop); }
+
+/* the New entry point — gently emphasised because it opens this same popover */
+.scr-cal .cal-new.btn-primary { box-shadow: 0 0 0 3px var(--ring); }
+
+/* week grid: 56px time gutter + 4 day columns */
+.scr-cal .cal-head { display: grid; grid-template-columns: 56px repeat(4, 1fr); flex: none; border-bottom: 1px solid var(--border-subtle); }
+.scr-cal .cal-corner { border-right: 1px solid var(--border-subtle); }
+.scr-cal .cal-dayhead { padding: 9px 8px 8px; text-align: center; border-left: 1px solid var(--border-subtle); }
+.scr-cal .cal-dayhead .dow { font-size: 10px; font-weight: var(--w-semibold); text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-soft); }
+.scr-cal .cal-dayhead .dnum { font-size: var(--t-h3); font-weight: var(--w-semibold); color: var(--fg-secondary); margin-top: 3px; line-height: 1.1; }
+.scr-cal .cal-dayhead.today .dnum { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; border-radius: var(--r-full); background: var(--accent); color: var(--accent-fg); }
+.scr-cal .cal-dayhead.today .dow { color: var(--accent-text); }
+
+.scr-cal .cal-body { flex: 1; display: grid; grid-template-columns: 56px repeat(4, 1fr); position: relative; overflow: hidden; }
+.scr-cal .cal-gutter { display: flex; flex-direction: column; border-right: 1px solid var(--border-subtle); }
+.scr-cal .cal-hourlbl { height: 62px; flex: none; position: relative; }
+.scr-cal .cal-hourlbl span { position: absolute; top: -7px; right: 9px; font-size: 10px; font-weight: var(--w-medium); color: var(--fg-soft); font-family: var(--mono); }
+.scr-cal .cal-col { position: relative; border-left: 1px solid var(--border-subtle); }
+.scr-cal .cal-hour { height: 62px; border-top: 1px solid var(--border-subtle); }
+.scr-cal .cal-hour:first-child { border-top: 0; }
+
+/* existing events (faint context) */
+.scr-cal .cal-ev { position: absolute; left: 5px; right: 5px; border-radius: var(--r-sm); padding: 5px 8px; overflow: hidden; border: 1px solid transparent; border-left-width: 3px; }
+.scr-cal .cal-ev .et { font-size: var(--t-xs); font-weight: var(--w-semibold); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr-cal .cal-ev .es { font-size: 10px; font-family: var(--mono); margin-top: 2px; opacity: .8; }
+.scr-cal .cal-ev.prog { background: var(--st-prog-bg); border-color: var(--st-prog-bd); border-left-color: var(--st-prog-dot); color: var(--st-prog-fg); }
+.scr-cal .cal-ev.done { background: var(--st-done-bg); border-color: var(--st-done-bd); border-left-color: var(--st-done-dot); color: var(--st-done-fg); }
+.scr-cal .cal-ev.wait { background: var(--st-wait-bg); border-color: var(--st-wait-bd); border-left-color: var(--st-wait-dot); color: var(--st-wait-fg); }
+.scr-cal .cal-ev.block { background: var(--st-block-bg); border-color: var(--st-block-bd); border-left-color: var(--st-block-dot); color: var(--st-block-fg); }
+
+/* drag-selected NEW slot the popover springs from */
+.scr-cal .cal-sel { position: absolute; left: 4px; right: 4px; border-radius: var(--r-sm); background: var(--accent-tint); border: 1.5px dashed var(--accent); box-shadow: 0 0 0 3px var(--ring); padding: 6px 8px; z-index: 4; }
+.scr-cal .cal-sel .st { font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--accent-text); display: inline-flex; align-items: center; gap: 5px; }
+.scr-cal .cal-sel .st svg { width: 12px; height: 12px; }
+.scr-cal .cal-sel .ss { font-size: 10px; font-family: var(--mono); color: var(--accent-text); opacity: .85; margin-top: 2px; }
+
+/* =========================================================================
+   POPOVER-ON-STAGE (the state-snapshot cards B/C/D)
+   ========================================================================= */
+.scr-cal .cc-stage {
+  height: 560px; display: flex; align-items: flex-start; justify-content: center;
+  padding: 38px 24px; overflow: hidden;
+  background:
+    radial-gradient(var(--border-subtle) 1px, transparent 1px) 0 0 / 16px 16px;
+  background-color: var(--surface-muted);
+}
+
+/* =========================================================================
+   THE POPOVER — .scr-cal-create
+   ========================================================================= */
+.scr-cal .scr-cal-create {
+  position: relative; width: 360px; max-width: 100%;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: var(--sh-overlay);
+  display: flex; flex-direction: column;
+}
+html.dark .scr-cal .scr-cal-create { border-color: var(--border-strong); }
+
+/* slide/scale-in entrance (same vocabulary as .scr-newpop) — base state is the
+   visible end-state; the spring only plays as a one-shot on the anchored hero,
+   so captures / reduced-motion always show the popover. */
+@media (prefers-reduced-motion: no-preference) {
+  .scr-cal .cal-app .scr-cal-create.cc-play { animation: cc-in var(--dur-slow) var(--ease); }
+}
+@keyframes cc-in { from { transform: translateY(-6px) scale(.985); } to { transform: translateY(0) scale(1); } }
+
+/* notch — drawn by JS-positioned anchor (hero only) */
+.scr-cal .cc-notch { position: absolute; width: 12px; height: 12px; background: var(--surface); border: 1px solid var(--border); transform: rotate(45deg); z-index: -1; }
+html.dark .scr-cal .cc-notch { border-color: var(--border-strong); }
+.scr-cal .cc-notch.left { left: -6px; border-right: 0; border-bottom: 0; }
+.scr-cal .cc-notch.right { right: -6px; border-left: 0; border-top: 0; }
+
+/* head: the type segmented control */
+.scr-cal .cc-head { padding: 12px 12px 0; }
+.scr-cal .cc-head .seg { display: flex; width: 100%; gap: 2px; padding: 3px; background: var(--surface-sunken); border-radius: var(--r); }
+.scr-cal .cc-head .seg button { flex: 1; min-width: 0; height: 32px; padding: 0 4px; gap: 5px; font-size: var(--t-micro); justify-content: center; }
+.scr-cal .cc-head .seg button svg { width: 13px; height: 13px; flex: none; }
+.scr-cal .cc-head .seg button .lab { white-space: nowrap; }
+
+
+/* bodies — one shown at a time via [data-type] */
+.scr-cal .cc-body { padding: 14px 16px 4px; display: none; flex-direction: column; gap: 15px; }
+.scr-cal .scr-cal-create[data-type="focus"]   .cc-body.focus,
+.scr-cal .scr-cal-create[data-type="reminder"] .cc-body.reminder,
+.scr-cal .scr-cal-create[data-type="meeting"]  .cc-body.meeting { display: flex; }
+
+/* field scaffolding */
+.scr-cal .cc-field { display: flex; flex-direction: column; gap: 7px; }
+.scr-cal .cc-label { display: flex; align-items: center; gap: 8px; font-size: var(--t-micro); font-weight: var(--w-semibold); text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-muted); }
+.scr-cal .cc-label .opt { margin-left: auto; font-weight: var(--w-medium); text-transform: none; letter-spacing: 0; color: var(--fg-soft); }
+
+/* the task picker (.dd) */
+.scr-cal .cc-body .dd { width: 100%; display: block; }
+.scr-cal .cc-body .dd-trigger { width: 100%; height: 42px; padding: 0 10px 0 11px; gap: 8px; }
+.scr-cal .cc-body .dd-trigger .ph { color: var(--fg-soft); font-weight: var(--w-regular); }
+.scr-cal .cc-body .dd-trigger .key { flex: none; }
+.scr-cal .cc-body .dd-trigger .t-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); font-weight: var(--w-medium); }
+.scr-cal .cc-body .dd-trigger .chev { margin-left: auto; flex: none; }
+.scr-cal .cc-body .dd-menu { width: 100%; max-height: 264px; overflow-y: auto; }
+.scr-cal .dd-list { display: flex; flex-direction: column; gap: 1px; }
+.scr-cal .dd-menu .dd-opt { display: flex; flex-direction: row; align-items: center; }
+.scr-cal .dd-opt.task { gap: 9px; }
+.scr-cal .dd-opt .pri { flex: none; }
+.scr-cal .dd-opt .t-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--w-medium); color: var(--fg); }
+.scr-cal .dd-opt.hide { display: none; }
+.scr-cal .dd-opt .check { flex: none; }
+.scr-cal .dd-opt .check svg { width: 15px; height: 15px; }
+.scr-cal .dd-opt .lead-ic { width: 26px; height: 26px; border-radius: var(--r-sm); flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--surface-sunken); border: 1px solid var(--border-subtle); color: var(--fg-muted); }
+.scr-cal .dd-opt .lead-ic svg { width: 14px; height: 14px; }
+.scr-cal .dd-sep { height: 1px; background: var(--border-subtle); margin: 5px 4px; }
+.scr-cal .dd-noresult { display: none; padding: 14px 8px; text-align: center; font-size: var(--t-sm); color: var(--fg-soft); }
+
+/* shared key token */
+.scr-cal .key { font-family: var(--mono); font-size: var(--t-micro); color: var(--fg-soft); font-weight: var(--w-medium); letter-spacing: 0; white-space: nowrap; flex: none; }
+
+/* the "When" row — reuses .ms-pick / .ms-when vocabulary */
+.scr-cal .ms-when { display: flex; align-items: stretch; gap: 8px; }
+.scr-cal .ms-pick { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 11px; border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); cursor: pointer; color: var(--fg); font-size: var(--t-sm); white-space: nowrap; transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease); }
+.scr-cal .ms-pick:hover { background: var(--surface-hover); }
+.scr-cal .ms-pick svg { width: 15px; height: 15px; flex: none; color: var(--fg-soft); }
+.scr-cal .ms-pick.date { flex: 1.6; }
+.scr-cal .ms-pick.time { flex: 1; justify-content: center; }
+.scr-cal .ms-when .dash { align-self: center; color: var(--fg-soft); flex: none; }
+
+/* reminder-offset chip row (prompt 8) */
+.scr-cal .cc-offsets { display: flex; flex-wrap: wrap; gap: 6px; }
+.scr-cal .cc-chip { height: 28px; padding: 0 11px; border-radius: var(--r-full); border: 1px solid var(--border-strong); background: var(--surface); font: inherit; font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--fg-secondary); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+.scr-cal .cc-chip svg { width: 13px; height: 13px; }
+.scr-cal .cc-chip:hover { background: var(--surface-hover); border-color: var(--slate-400); }
+.scr-cal .cc-chip.active { background: var(--accent-tint); border-color: var(--accent-tint-bd); color: var(--accent-text); }
+
+/* meeting hand-off note */
+.scr-cal .cc-note { display: flex; gap: 11px; padding: 13px 14px; border-radius: var(--r); background: var(--surface-muted); border: 1px solid var(--border); }
+.scr-cal .cc-note .ni { width: 32px; height: 32px; flex: none; border-radius: var(--r-sm); background: var(--accent-tint); border: 1px solid var(--accent-tint-bd); color: var(--accent-text); display: inline-flex; align-items: center; justify-content: center; }
+.scr-cal .cc-note .ni svg { width: 16px; height: 16px; }
+.scr-cal .cc-note .nt { font-size: var(--t-sm); color: var(--fg-secondary); line-height: 1.5; }
+.scr-cal .cc-note .nt b { color: var(--fg); font-weight: var(--w-semibold); }
+.scr-cal .cc-prefill { display: flex; align-items: center; gap: 8px; font-size: var(--t-xs); color: var(--fg-muted); flex-wrap: wrap; }
+.scr-cal .cc-prefill .pf { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--r-full); background: var(--surface); border: 1px solid var(--border-strong); font-weight: var(--w-semibold); color: var(--fg-secondary); white-space: nowrap; }
+.scr-cal .cc-prefill .pf svg { width: 13px; height: 13px; color: var(--fg-soft); }
+
+/* foot */
+.scr-cal .cc-foot { display: flex; align-items: center; gap: 10px; padding: 13px 16px; margin-top: 11px; border-top: 1px solid var(--border-subtle); background: var(--surface-muted); border-bottom-left-radius: var(--r-lg); border-bottom-right-radius: var(--r-lg); }
+.scr-cal .cc-foot .cc-hint { display: flex; align-items: center; gap: 7px; font-size: var(--t-xs); color: var(--fg-muted); min-width: 0; }
+.scr-cal .cc-foot .cc-hint svg { width: 14px; height: 14px; flex: none; color: var(--fg-soft); }
+.scr-cal .cc-foot .sp { flex: 1; }
+.scr-cal .cc-foot .btn { flex: none; }

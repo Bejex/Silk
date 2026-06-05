@@ -1,0 +1,5 @@
+.auth/
+artifacts/
+.run-id
+fixtures/ids.json
+fixtures/login-results.json

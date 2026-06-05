@@ -1,0 +1,466 @@
+/* =========================================================================
+   Calendar (.scr-cal) — ported from the Silk Calendar design bundle
+   (Shell, Month, Week/Day grid, Quick-create, Event detail, Tray, Availability
+   overlay, Reminders). Dark theming is driven by the app's global `html.dark`
+   tokens, so the designs' local `.scr-dark` re-declarations are dropped; only the
+   calendar-specific dark deltas (the event palette) are re-stated under
+   `html.dark .scr-cal`. Item-color vocabulary (consistent across every surface):
+     meeting = indigo (--accent) · focus = blue (--st-prog/--blue-500)
+     deadline = amber (--st-wait) · reminder = slate (--st-block)
+   ========================================================================= */
+
+.scr-cal {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--canvas);
+  color: var(--fg);
+  font-family: var(--font);
+  letter-spacing: -0.006em;
+  /* week/day grid geometry — single source of truth (dynamic --cols/--cols-n/
+     --now/--today-i are set inline by the view) */
+  --gutter-w: 62px;
+  --hour-h: 52px;
+  --h0: 5; /* band start · 05:00 */
+  --h1: 23; /* band end · 23:00 */
+  --day-min: 124px;
+  /* event palette: meeting = indigo, focus = blue */
+  --ev-meet-bg: color-mix(in srgb, var(--indigo-500) 13%, var(--surface));
+  --ev-meet-bd: color-mix(in srgb, var(--indigo-500) 34%, var(--surface));
+  --ev-meet-fg: var(--accent-text);
+  --ev-meet-rail: var(--indigo-500);
+  --ev-focus-bg: color-mix(in srgb, var(--blue-500) 12%, var(--surface));
+  --ev-focus-bd: color-mix(in srgb, var(--blue-500) 32%, var(--surface));
+  --ev-focus-fg: var(--st-prog-fg);
+  --ev-focus-rail: var(--blue-500);
+}
+html.dark .scr-cal {
+  --ev-meet-bg: color-mix(in srgb, var(--indigo-500) 24%, var(--surface));
+  --ev-meet-bd: color-mix(in srgb, var(--indigo-500) 46%, var(--surface));
+  --ev-focus-bg: color-mix(in srgb, var(--blue-500) 20%, var(--surface));
+  --ev-focus-bd: color-mix(in srgb, var(--blue-500) 42%, var(--surface));
+}
+
+/* the screen container — fills the app main area */
+.scr-cal .cal-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+/* ===================== TOP TOOLBAR  (.scr-cal-bar) ===================== */
+.scr-cal .scr-cal-bar {
+  height: 57px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  /* right gutter clears the global fixed NotificationsBell (.global-bell) */
+  padding: 0 72px 0 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.scr-cal .bar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.scr-cal .bar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+
+/* prev/next chevron pair */
+.scr-cal .cal-nav { display: inline-flex; align-items: center; gap: 2px; }
+.scr-cal .cal-nav button {
+  width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border-strong); background: var(--surface); border-radius: var(--r-sm);
+  color: var(--fg-secondary); cursor: pointer;
+}
+.scr-cal .cal-nav button:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-cal .cal-nav button svg { width: 15px; height: 15px; }
+
+.scr-cal .cal-today-btn {
+  height: 30px; gap: 7px; padding: 0 12px; border: 1px solid var(--border-strong);
+  background: var(--surface); border-radius: var(--r-sm); color: var(--fg); cursor: pointer;
+  font: inherit; font-size: var(--t-sm); font-weight: var(--w-semibold);
+  display: inline-flex; align-items: center;
+}
+.scr-cal .cal-today-btn svg { width: 15px; height: 15px; color: var(--accent-text); }
+.scr-cal .cal-today-btn:hover { background: var(--surface-hover); border-color: var(--slate-400); }
+
+/* range title */
+.scr-cal .cal-range {
+  font-size: var(--t-h2); font-weight: var(--w-bold); letter-spacing: -0.02em;
+  color: var(--fg); white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.scr-cal .cal-range .en { color: var(--fg-soft); font-weight: var(--w-semibold); margin: 0 4px; }
+
+/* segmented Month / Week / Day */
+.scr-cal .seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-sunken); border-radius: var(--r); }
+.scr-cal .seg button {
+  height: 30px; padding: 0 14px; border: 0; background: transparent; cursor: pointer;
+  border-radius: var(--r-sm); font-family: var(--font); font-size: var(--t-sm); font-weight: var(--w-semibold);
+  color: var(--fg-muted);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.scr-cal .seg button:hover { color: var(--fg); }
+.scr-cal .seg button.active { background: var(--surface); color: var(--accent-text); box-shadow: var(--sh-pop); }
+
+/* ===================== BODY GRID  (rail + main) ===================== */
+.scr-cal .cal-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 232px 1fr; }
+
+/* ---- left utility rail (subordinate / sunken) ---- */
+.scr-cal .scr-cal-rail {
+  background: var(--surface-muted); border-right: 1px solid var(--border);
+  overflow-y: auto; display: flex; flex-direction: column;
+}
+.scr-cal .rail-sec { padding: 16px 16px 18px; }
+.scr-cal .rail-sec + .rail-sec { border-top: 1px solid var(--border-subtle); }
+.scr-cal .rail-h {
+  font-size: 10px; font-weight: var(--w-bold); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--fg-soft); margin-bottom: 11px; display: flex; align-items: center; gap: 7px;
+}
+.scr-cal .rail-h .n { margin-left: auto; font-family: var(--mono); font-weight: var(--w-semibold); letter-spacing: 0; color: var(--fg-soft); text-transform: none; }
+
+/* ---- mini-month ---- */
+.scr-cal .mini-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+.scr-cal .mini-title { font-size: var(--t-sm); font-weight: var(--w-bold); letter-spacing: -0.01em; white-space: nowrap; }
+.scr-cal .mini-nav { display: inline-flex; gap: 1px; }
+.scr-cal .mini-nav button {
+  width: 22px; height: 22px; border: 0; background: transparent; border-radius: var(--r-sm);
+  color: var(--fg-soft); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.scr-cal .mini-nav button:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-cal .mini-nav button svg { width: 14px; height: 14px; }
+.scr-cal .mini-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
+.scr-cal .mini-dow { text-align: center; font-size: 9px; font-weight: var(--w-bold); color: var(--fg-soft); padding-bottom: 5px; letter-spacing: 0.02em; }
+.scr-cal .mini-d {
+  position: relative; aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  font-size: var(--t-xs); font-weight: var(--w-medium); color: var(--fg-secondary);
+  border-radius: var(--r-sm); cursor: pointer; font-variant-numeric: tabular-nums; border: 0; background: transparent;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.scr-cal .mini-d:hover { background: var(--surface-hover); }
+.scr-cal .mini-d.out { color: var(--fg-soft); opacity: .55; }
+.scr-cal .mini-d.inweek { background: var(--accent-tint); border-radius: 0; }
+.scr-cal .mini-d.inweek.wk-s { border-top-left-radius: var(--r-sm); border-bottom-left-radius: var(--r-sm); }
+.scr-cal .mini-d.inweek.wk-e { border-top-right-radius: var(--r-sm); border-bottom-right-radius: var(--r-sm); }
+.scr-cal .mini-d.sel { background: var(--accent); color: #fff; font-weight: var(--w-bold); border-radius: var(--r-sm); }
+.scr-cal .mini-d.sel:hover { background: var(--accent); }
+.scr-cal .mini-d.today::after { content: ""; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 3px; height: 3px; border-radius: 50%; background: var(--accent); }
+.scr-cal .mini-d.sel.today::after { background: #fff; }
+
+/* ---- Show legend / filter ---- */
+.scr-cal .show-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+.scr-cal .show-row .sw { width: 11px; height: 11px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.scr-cal .show-row .lab { font-size: var(--t-sm); font-weight: var(--w-medium); color: var(--fg-secondary); }
+.scr-cal .show-row.off .lab { color: var(--fg-soft); }
+.scr-cal .show-row.off .sw { opacity: .4; box-shadow: none; }
+.scr-cal .show-row .switch { margin-left: auto; }
+
+/* switch */
+.scr-cal .switch {
+  width: 34px; height: 20px; border-radius: 999px; background: var(--border-strong);
+  position: relative; cursor: pointer; flex: none; border: 0; padding: 0;
+  transition: background var(--dur) var(--ease);
+}
+.scr-cal .switch .knob {
+  position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(16,24,40,.25); transition: transform var(--dur) var(--ease);
+}
+.scr-cal .switch.on { background: var(--accent); }
+.scr-cal .switch.on .knob { transform: translateX(14px); }
+
+/* ---- People overlay ---- */
+.scr-cal .person { display: flex; align-items: center; gap: 9px; padding: 5px 0; }
+.scr-cal .person .nm { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); }
+.scr-cal .person .you {
+  font-size: 9px; font-weight: var(--w-bold); letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--accent-text); background: var(--accent-tint); border: 1px solid var(--accent-tint-bd);
+  padding: 1px 6px; border-radius: var(--r-full); margin-left: auto;
+}
+.scr-cal .person .pdot { margin-left: auto; width: 8px; height: 8px; border-radius: 2.5px; flex: none; }
+
+.scr-cal .people-chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 9px 0 11px; }
+.scr-cal .chip {
+  display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 6px 0 9px;
+  border-radius: var(--r-full); background: var(--surface); border: 1px solid var(--border-strong);
+  font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--fg-secondary); white-space: nowrap; max-width: 100%;
+}
+.scr-cal .chip .sw { width: 8px; height: 8px; border-radius: 2.5px; flex: none; }
+.scr-cal .chip .x { display: inline-flex; cursor: pointer; color: var(--fg-soft); margin-left: 1px; border: 0; background: transparent; padding: 0; }
+.scr-cal .chip .x:hover { color: var(--st-rej-fg); }
+.scr-cal .chip .x svg { width: 13px; height: 13px; }
+
+/* people picker (.dd) */
+.scr-cal .dd { position: relative; display: block; }
+.scr-cal .dd-trigger {
+  display: flex; align-items: center; gap: 8px; width: 100%; height: 34px; padding: 0 10px;
+  border: 1px dashed var(--border-strong); border-radius: var(--r); background: transparent; cursor: pointer;
+  font-size: var(--t-sm); font-weight: var(--w-medium); color: var(--fg-muted);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.scr-cal .dd-trigger:hover { background: var(--surface-hover); color: var(--fg-secondary); border-color: var(--accent-tint-bd); }
+.scr-cal .dd-trigger .ic { width: 15px; height: 15px; color: var(--fg-soft); flex: none; }
+.scr-cal .dd-trigger .chev { margin-left: auto; width: 15px; height: 15px; color: var(--fg-soft); flex: none; }
+
+/* ===================== MAIN AREA ===================== */
+.scr-cal .cal-main { min-width: 0; background: var(--surface); display: flex; flex-direction: column; position: relative; overflow: hidden; }
+
+/* ========================= MONTH GRID ========================= */
+.scr-cal .scr-cal-month { display: flex; flex-direction: column; flex: 1; min-height: 0; background: var(--surface); overflow: auto; }
+.scr-cal .cal-weekhead {
+  display: grid; grid-template-columns: repeat(7, 1fr); flex: none;
+  position: sticky; top: 0; z-index: 3; background: var(--surface-muted); border-bottom: 1px solid var(--border);
+}
+.scr-cal .cal-wk {
+  padding: 7px 10px; font-size: var(--t-micro); font-weight: var(--w-bold); letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--fg-muted); border-right: 1px solid var(--border-subtle);
+}
+.scr-cal .cal-wk:last-child { border-right: 0; }
+.scr-cal .cal-wk.we { color: var(--fg-soft); }
+
+.scr-cal .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-rows: 1fr; flex: 1; min-height: 0; }
+
+.scr-cal .cal-cell {
+  position: relative; min-width: 0; min-height: 0; padding: 5px 5px 6px;
+  display: flex; flex-direction: column; gap: 3px; overflow: hidden;
+  border-right: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface); cursor: pointer; transition: background var(--dur) var(--ease);
+}
+.scr-cal .cal-grid .cal-cell:nth-child(7n) { border-right: 0; }
+.scr-cal .cal-cell:hover { background: var(--surface-hover); }
+.scr-cal .cal-cell.we { background: var(--surface-muted); }
+.scr-cal .cal-cell.we:hover { background: var(--surface-hover); }
+.scr-cal .cal-cell.out { background: var(--surface-sunken); cursor: default; }
+.scr-cal .cal-cell.out:hover { background: var(--surface-sunken); }
+
+.scr-cal .cal-cellhead { display: flex; align-items: center; justify-content: space-between; height: 22px; flex: none; }
+.scr-cal .dnum {
+  font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--fg-secondary);
+  font-variant-numeric: tabular-nums; line-height: 1; min-width: 22px; height: 22px;
+  display: inline-flex; align-items: center; padding-left: 2px;
+}
+.scr-cal .cal-cell.out .dnum { color: var(--fg-soft); font-weight: var(--w-medium); }
+.scr-cal .cal-cell.we .dnum { color: var(--fg-muted); }
+.scr-cal .cal-cell.today { background: color-mix(in srgb, var(--accent-tint) 55%, var(--surface)); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.scr-cal .cal-cell.today:hover { background: color-mix(in srgb, var(--accent-tint) 75%, var(--surface)); }
+.scr-cal .cal-cell.today .dnum {
+  background: var(--accent); color: #fff; border-radius: var(--r-full);
+  min-width: 22px; width: 22px; justify-content: center; padding-left: 0; font-weight: var(--w-bold);
+}
+
+.scr-cal .cal-add {
+  width: 18px; height: 18px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: var(--r-sm); border: 0; background: transparent; color: var(--fg-soft); cursor: pointer;
+  opacity: 0; transition: opacity var(--dur) var(--ease);
+}
+.scr-cal .cal-add svg { width: 14px; height: 14px; }
+.scr-cal .cal-cell:not(.out):hover .cal-add { opacity: 1; }
+.scr-cal .cal-add:hover { background: var(--accent-tint); color: var(--accent-text); }
+
+.scr-cal .cal-events { display: flex; flex-direction: column; gap: 2px; min-height: 0; }
+
+.scr-cal .cal-pill {
+  display: flex; align-items: center; gap: 5px; height: 19px; padding: 0 6px;
+  border-radius: var(--r-xs); font-size: var(--t-micro); font-weight: var(--w-medium); line-height: 1;
+  cursor: pointer; overflow: hidden; flex: none; border: 0; width: 100%; text-align: left;
+}
+.scr-cal .cal-pill .tm { font-variant-numeric: tabular-nums; font-weight: var(--w-bold); flex: none; font-size: 10px; opacity: 0.85; }
+.scr-cal .cal-pill .tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scr-cal .cal-pill.meeting { background: var(--accent-tint); color: var(--accent-text); }
+.scr-cal .cal-pill.focus { background: var(--st-prog-bg); color: var(--st-prog-fg); }
+.scr-cal .cal-pill.reminder { background: var(--st-block-bg); color: var(--st-block-fg); }
+.scr-cal .cal-pill:hover { filter: brightness(0.97); }
+html.dark .scr-cal .cal-pill:hover { filter: brightness(1.18); }
+.scr-cal .cal-cell.out .cal-pill { opacity: 0.5; }
+
+.scr-cal .cal-due {
+  display: flex; align-items: center; gap: 6px; height: 19px; padding: 0 4px;
+  font-size: var(--t-micro); font-weight: var(--w-bold); color: var(--st-wait-fg); line-height: 1;
+  cursor: pointer; overflow: hidden; flex: none; border-radius: var(--r-xs); border: 0; background: transparent; width: 100%; text-align: left;
+}
+.scr-cal .cal-due .flag { width: 8px; height: 8px; flex: none; border-radius: 2px; transform: rotate(45deg); background: var(--amber-500); }
+.scr-cal .cal-due .tt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.scr-cal .cal-due:hover { background: var(--st-wait-bg); }
+.scr-cal .cal-cell.out .cal-due { opacity: 0.5; }
+
+.scr-cal .cal-more {
+  font-size: var(--t-micro); font-weight: var(--w-semibold); color: var(--fg-muted);
+  padding: 1px 5px; cursor: pointer; border-radius: var(--r-xs); align-self: flex-start; flex: none; border: 0; background: transparent;
+}
+.scr-cal .cal-more:hover { color: var(--accent-text); background: var(--accent-tint); }
+
+/* day-overflow popover */
+.scr-cal .cal-pop { width: 264px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--sh-overlay); overflow: hidden; }
+.scr-cal .cal-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 12px 9px; border-bottom: 1px solid var(--border); }
+.scr-cal .cal-pop-head .dd { display: flex; flex-direction: column; gap: 2px; }
+.scr-cal .cal-pop-head .wd { font-size: var(--t-micro); font-weight: var(--w-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-soft); }
+.scr-cal .cal-pop-head .dn { font-size: var(--t-h3); font-weight: var(--w-bold); letter-spacing: -0.01em; }
+.scr-cal .cal-pop-head .x { width: 24px; height: 24px; border: 0; background: transparent; color: var(--fg-soft); border-radius: var(--r-sm); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.scr-cal .cal-pop-head .x:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-cal .cal-pop-head .x svg { width: 15px; height: 15px; }
+.scr-cal .cal-pop-body { padding: 8px; display: flex; flex-direction: column; gap: 3px; max-height: 320px; overflow: auto; }
+.scr-cal .cal-pop-body .cal-pill, .scr-cal .cal-pop-body .cal-due { height: 26px; font-size: var(--t-xs); padding-left: 8px; padding-right: 8px; }
+.scr-cal .cal-pop-body .cal-pill .tm { font-size: var(--t-xs); }
+
+/* ========================= WEEK / DAY TIME-GRID ========================= */
+.scr-cal .cal-scroll { flex: 1; min-height: 0; overflow: auto; background: var(--surface); position: relative; overscroll-behavior: contain; }
+.scr-cal .cal-board {
+  width: 100%;
+  display: grid;
+  grid-template-columns: var(--gutter-w) repeat(var(--cols), minmax(var(--day-min), 1fr));
+  grid-template-rows: auto auto 1fr;
+}
+.scr-cal.is-day .cal-board { grid-template-columns: var(--gutter-w) minmax(520px, 1fr); }
+
+/* row 1: column headers (frozen) */
+.scr-cal .cal-corner {
+  grid-row: 1; grid-column: 1; position: sticky; top: 0; left: 0; z-index: 32;
+  background: var(--surface); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7px;
+  font-size: 10px; font-weight: var(--w-semibold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-soft);
+}
+.scr-cal .cal-dayhead {
+  grid-row: 1; position: sticky; top: 0; z-index: 30; height: 60px;
+  background: var(--surface); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border-subtle);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+}
+.scr-cal .cal-dayhead .dow { font-size: var(--t-micro); font-weight: var(--w-semibold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-muted); }
+.scr-cal .cal-dayhead .dnum { font-size: 20px; font-weight: var(--w-bold); letter-spacing: -0.02em; color: var(--fg-secondary); font-variant-numeric: tabular-nums; line-height: 1.05; }
+.scr-cal .cal-dayhead.is-today { background: linear-gradient(to bottom, var(--accent-tint), var(--surface) 78%); }
+.scr-cal .cal-dayhead.is-today .dow { color: var(--accent-text); }
+.scr-cal .cal-dayhead.is-today .dnum { color: #fff; display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 6px; background: var(--accent); border-radius: var(--r-full); }
+.scr-cal.is-day .cal-dayhead { flex-direction: row; gap: 10px; height: 60px; }
+.scr-cal.is-day .cal-dayhead .dnum { font-size: 22px; }
+
+/* row 2: all-day lane (frozen) */
+.scr-cal .cal-allday-lab {
+  grid-row: 2; grid-column: 1; position: sticky; top: 60px; left: 0; z-index: 31;
+  background: var(--surface-muted); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: flex-end; padding: 0 10px;
+  font-size: 9.5px; font-weight: var(--w-bold); letter-spacing: 0.05em; text-transform: uppercase; color: var(--fg-soft);
+}
+.scr-cal .cal-allday {
+  grid-row: 2; position: sticky; top: 60px; z-index: 29; min-height: 34px;
+  background: var(--surface-muted); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border-subtle);
+  padding: 5px; display: flex; flex-direction: column; gap: 3px;
+}
+.scr-cal .cal-ad-due {
+  display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px;
+  border-radius: var(--r-sm); font-size: var(--t-micro); font-weight: var(--w-semibold); white-space: nowrap; overflow: hidden;
+  color: var(--st-wait-fg); background: var(--st-wait-bg); border: 1px solid var(--st-wait-bd); cursor: pointer; width: 100%; text-align: left;
+}
+.scr-cal .cal-ad-due svg { width: 12px; height: 12px; flex: none; }
+.scr-cal .cal-ad-due .k { font-family: var(--mono); font-weight: var(--w-bold); opacity: .85; }
+.scr-cal .cal-ad-due .dt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* row 3: gutter (hour labels) */
+.scr-cal .cal-gutter { grid-row: 3; grid-column: 1; position: sticky; left: 0; z-index: 18; background: var(--surface); border-right: 1px solid var(--border); }
+.scr-cal .cal-hr { height: var(--hour-h); border-bottom: 1px solid transparent; position: relative; }
+.scr-cal .cal-hr .lab { position: absolute; top: -7px; right: 9px; font-size: 10px; font-weight: var(--w-medium); color: var(--fg-soft); font-variant-numeric: tabular-nums; background: var(--surface); padding: 0 2px; }
+.scr-cal .cal-hr:first-child .lab { top: 4px; }
+.scr-cal .cal-now-time {
+  position: absolute; right: 6px; z-index: 8; height: 16px; padding: 0 5px; display: inline-flex; align-items: center;
+  top: calc((var(--now) - var(--h0)) * var(--hour-h) - 8px);
+  background: var(--accent); color: #fff; font-size: 9.5px; font-weight: var(--w-bold); border-radius: 3px;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+/* row 3: day columns (timed area) */
+.scr-cal .cal-col {
+  grid-row: 3; position: relative; border-right: 1px solid var(--border-subtle);
+  height: calc((var(--h1) - var(--h0)) * var(--hour-h));
+  background-image: repeating-linear-gradient(to bottom, var(--border-subtle) 0 1px, transparent 1px var(--hour-h));
+}
+.scr-cal .cal-col.is-today { background-color: color-mix(in srgb, var(--accent-tint) 45%, var(--surface)); }
+.scr-cal .cal-col.is-weekend { background-color: var(--surface-muted); }
+.scr-cal .cal-col:hover { background-color: var(--surface-hover); }
+.scr-cal .cal-col.is-today:hover { background-color: color-mix(in srgb, var(--accent-tint) 60%, var(--surface)); }
+
+/* current-time line */
+.scr-cal .cal-now { position: absolute; left: 0; right: 0; z-index: 7; pointer-events: none; top: calc((var(--now) - var(--h0)) * var(--hour-h)); height: 0; }
+.scr-cal .cal-now::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--red-500); }
+.scr-cal .cal-now::after { content: ""; position: absolute; left: -4px; top: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--red-500); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red-500) 22%, transparent); }
+
+/* event block */
+.scr-cal .cal-ev {
+  position: absolute; z-index: 4;
+  top: calc((var(--s) - var(--h0)) * var(--hour-h));
+  height: calc((var(--e) - var(--s)) * var(--hour-h) - 2px);
+  left: calc(100% * var(--col, 0) / var(--cols-n, 1) + 3px);
+  width: calc(100% / var(--cols-n, 1) - 6px);
+  border-radius: var(--r-sm); border: 1px solid transparent; overflow: hidden;
+  padding: 4px 8px 4px 11px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; text-align: left;
+  transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.scr-cal .cal-ev::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--ev-rail); }
+.scr-cal .cal-ev:hover { box-shadow: var(--sh-pop); z-index: 9; }
+.scr-cal .cal-ev.meeting { background: var(--ev-meet-bg); border-color: var(--ev-meet-bd); --ev-rail: var(--ev-meet-rail); color: var(--ev-meet-fg); }
+.scr-cal .cal-ev.focus { background: var(--ev-focus-bg); border-color: var(--ev-focus-bd); --ev-rail: var(--ev-focus-rail); color: var(--ev-focus-fg); }
+.scr-cal .cal-ev .ev-t { font-size: var(--t-xs); font-weight: var(--w-semibold); line-height: 1.2; letter-spacing: -0.01em; color: var(--fg); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.scr-cal .cal-ev .ev-time { font-size: 10px; font-weight: var(--w-medium); font-variant-numeric: tabular-nums; opacity: .92; }
+.scr-cal .cal-ev .ev-foot { margin-top: auto; display: flex; align-items: center; gap: 6px; }
+.scr-cal .cal-ev .ev-key { font-family: var(--mono); font-size: 9.5px; font-weight: var(--w-bold); letter-spacing: 0.02em; padding: 1px 5px; border-radius: var(--r-xs); white-space: nowrap; flex: none; background: color-mix(in srgb, var(--ev-rail) 16%, transparent); color: var(--ev-focus-fg); }
+.scr-cal .cal-ev .ev-vid { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: var(--w-medium); color: var(--ev-meet-fg); }
+.scr-cal .cal-ev .ev-vid svg { width: 12px; height: 12px; }
+.scr-cal .cal-ev.is-sm { padding: 3px 8px; gap: 0; flex-direction: row; align-items: center; }
+.scr-cal .cal-ev.is-sm .ev-t { -webkit-line-clamp: 1; }
+.scr-cal .cal-ev.is-sm .ev-time { margin-left: auto; }
+.scr-cal .cal-ev.is-sm .ev-foot { margin: 0 0 0 6px; }
+
+/* ghost block (drag-select to create) + drop highlight */
+.scr-cal .cal-ghost {
+  position: absolute; z-index: 6; left: 4px; right: 4px;
+  top: calc((var(--s) - var(--h0)) * var(--hour-h)); height: calc((var(--e) - var(--s)) * var(--hour-h) - 2px);
+  border-radius: var(--r-sm); border: 1.5px dashed var(--accent); background: color-mix(in srgb, var(--accent) 11%, transparent);
+  display: flex; flex-direction: column; gap: 3px; padding: 7px 9px; pointer-events: none;
+}
+.scr-cal .cal-ghost .gh-t { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--accent-text); }
+.scr-cal .cal-ghost .gh-t svg { width: 13px; height: 13px; }
+.scr-cal .cal-ghost .gh-time { font-size: 10px; font-weight: var(--w-medium); color: var(--accent-text); opacity: .85; font-variant-numeric: tabular-nums; }
+.scr-cal .cal-col.is-drop { background-color: color-mix(in srgb, var(--accent-tint) 70%, var(--surface)); }
+.scr-cal .cal-dropzone {
+  position: absolute; left: 4px; right: 4px; z-index: 5; pointer-events: none;
+  top: calc((var(--s) - var(--h0)) * var(--hour-h)); height: calc((var(--e) - var(--s)) * var(--hour-h) - 2px);
+  border-radius: var(--r-sm); border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.scr-cal .cal-dropzone .dz-time { position: absolute; top: 4px; left: 8px; font-size: 10px; font-weight: var(--w-bold); color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.scr-cal .cal-scroll.is-scrolled .cal-dayhead, .scr-cal .cal-scroll.is-scrolled .cal-corner { box-shadow: 0 10px 14px -10px rgba(16,24,40,.28); }
+html.dark .scr-cal .cal-scroll.is-scrolled .cal-dayhead, html.dark .scr-cal .cal-scroll.is-scrolled .cal-corner { box-shadow: 0 10px 16px -10px rgba(0,0,0,.7); }
+
+/* availability busy overlay (rendered inside .cal-col, positioned by --s/--e) */
+.scr-cal .ev-busy {
+  position: absolute; z-index: 1; --p: var(--blue-600);
+  top: calc((var(--s) - var(--h0)) * var(--hour-h)); height: calc((var(--e) - var(--s)) * var(--hour-h) - 2px);
+  left: calc(100% * var(--lane, 0) / var(--lanes, 1) + 2px); width: calc(100% / var(--lanes, 1) - 4px);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--p) 9%, transparent);
+  background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--p) 24%, transparent) 0 1.5px, transparent 1.5px 6px);
+  border: 1px solid color-mix(in srgb, var(--p) 26%, transparent);
+}
+html.dark .scr-cal .ev-busy {
+  background: color-mix(in srgb, var(--p) 15%, transparent);
+  background-image: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--p) 42%, transparent) 0 1.5px, transparent 1.5px 6px);
+  border-color: color-mix(in srgb, var(--p) 42%, transparent);
+}
+.scr-cal .free-strong {
+  position: absolute; z-index: 2; left: 3px; right: 3px;
+  top: calc((var(--s) - var(--h0)) * var(--hour-h)); height: calc((var(--e) - var(--s)) * var(--hour-h) - 2px);
+  border-radius: var(--r-sm); background: color-mix(in srgb, var(--accent) 12%, transparent); border: 1.5px dashed var(--accent);
+  display: flex; align-items: center; justify-content: center; pointer-events: none;
+}
+.scr-cal .free-strong .fs-pill { display: inline-flex; align-items: center; gap: 5px; height: 21px; padding: 0 9px; border-radius: var(--r-full); background: var(--accent); color: var(--accent-fg); font-size: 10px; font-weight: var(--w-bold); letter-spacing: 0.02em; box-shadow: var(--sh-pop); }
+.scr-cal .free-strong .fs-pill svg { width: 12px; height: 12px; }
+
+/* empty state */
+.scr-cal .cal-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--fg-muted); padding: 40px; text-align: center; }
+.scr-cal .cal-empty svg { width: 34px; height: 34px; color: var(--fg-soft); }
+.scr-cal .cal-empty .et { font-size: var(--t-h3); font-weight: var(--w-bold); color: var(--fg-secondary); }
+.scr-cal .cal-empty .es { font-size: var(--t-sm); }
+
+/* anchored floating popover layer (quick-create / event detail / day overflow) */
+.cal-pop-scrim { position: fixed; inset: 0; z-index: 60; background: transparent; }
+.cal-pop-float { position: fixed; z-index: 61; }
+
+/* global reminder toast stack (bottom-right) */
+.cal-toast-stack { position: fixed; right: 18px; bottom: 18px; z-index: 80; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.cal-toast-stack .toast { pointer-events: auto; }

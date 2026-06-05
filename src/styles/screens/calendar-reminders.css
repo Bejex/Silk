@@ -1,0 +1,158 @@
+/* =========================================================================
+   .scr-cal — calendar/reminder surface scope.
+   Item-type accent vars resolve to canonical status tokens, so light + dark
+   are handled automatically via global html.dark token overrides.
+   ========================================================================= */
+.scr-cal { color: var(--fg); font-family: var(--font); letter-spacing: -0.006em; }
+.scr-cal .evt-meeting { --ev: var(--accent); --ev-fg: var(--accent-text); --ev-bg: var(--accent-tint); --ev-bd: var(--accent-tint-bd); }
+.scr-cal .evt-focus   { --ev: var(--blue-500); --ev-fg: var(--st-prog-fg); --ev-bg: var(--st-prog-bg); --ev-bd: var(--st-prog-bd); }
+.scr-cal .evt-deadline{ --ev: var(--amber-500); --ev-fg: var(--st-wait-fg); --ev-bg: var(--st-wait-bg); --ev-bd: var(--st-wait-bd); }
+.scr-cal .evt-reminder{ --ev: var(--accent); --ev-fg: var(--accent-text); --ev-bg: var(--accent-tint); --ev-bd: var(--accent-tint-bd); }
+
+/* ---- offset chooser: .scr-cal-remind ------------------------------------ */
+.scr-cal .scr-cal-remind { display: flex; flex-direction: column; gap: 10px; }
+.scr-cal .rmd-label { display: flex; align-items: center; gap: 7px; font-size: var(--t-xs); font-weight: var(--w-semibold);
+  color: var(--fg-secondary); }
+.scr-cal .rmd-label svg { width: 14px; height: 14px; color: var(--fg-soft); }
+.scr-cal .rmd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* the chip — pill toggle, unselected vs selected */
+.scr-cal .rmd-chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 32px; padding: 0 13px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg-secondary);
+  font-family: var(--font); font-size: var(--t-xs); font-weight: var(--w-semibold); letter-spacing: -0.005em;
+  cursor: pointer; white-space: nowrap;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.scr-cal .rmd-chip svg { width: 13px; height: 13px; flex: none; }
+.scr-cal .rmd-chip:hover { background: var(--surface-hover); border-color: var(--slate-400); color: var(--fg); }
+.scr-cal .rmd-chip .tick { width: 0; opacity: 0; margin-left: -7px; transition: width var(--dur) var(--ease), opacity var(--dur) var(--ease), margin var(--dur) var(--ease); }
+.scr-cal .rmd-chip.sel {
+  background: var(--accent-tint); border-color: var(--accent-tint-bd); color: var(--accent-text);
+}
+.scr-cal .rmd-chip.sel .tick { width: 13px; opacity: 1; margin-left: 0; }
+.scr-cal .rmd-chip.ghost { border-style: dashed; color: var(--fg-muted); }
+.scr-cal .rmd-chip.ghost:hover { color: var(--accent-text); border-color: var(--accent); border-style: solid; }
+.scr-cal .rmd-chip.ghost.sel { border-style: solid; color: var(--accent-text); }
+
+/* compact .seg variant of the same control (for tight popovers) */
+.scr-cal .seg.remind { background: var(--surface-sunken); }
+.scr-cal .seg.remind button { font-size: var(--t-xs); }
+.scr-cal .seg.remind button.active { box-shadow: var(--sh-pop); }
+
+/* custom entry — inline stepper that replaces the chip when "Custom…" picked */
+.scr-cal .rmd-custom { display: inline-flex; align-items: center; gap: 0; height: 32px;
+  border: 1px solid var(--accent); background: var(--surface); border-radius: var(--r-full);
+  box-shadow: 0 0 0 3px var(--ring); overflow: hidden; }
+.scr-cal .rmd-custom .step { width: 30px; height: 100%; border: 0; background: transparent; color: var(--fg-muted);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.scr-cal .rmd-custom .step:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-cal .rmd-custom .step svg { width: 14px; height: 14px; }
+.scr-cal .rmd-custom .amt { min-width: 26px; text-align: center; font-size: var(--t-sm); font-weight: var(--w-bold);
+  color: var(--fg); font-variant-numeric: tabular-nums; }
+.scr-cal .rmd-custom .unit { height: 100%; border: 0; border-left: 1px solid var(--border); background: transparent;
+  padding: 0 26px 0 11px; font-family: var(--font); font-size: var(--t-xs); font-weight: var(--w-semibold);
+  color: var(--accent-text); cursor: pointer; -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23818cf8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 9px center; }
+.scr-cal .rmd-custom .unit:focus { outline: none; }
+
+/* preview line under the chooser */
+.scr-cal .rmd-preview { display: flex; align-items: center; gap: 7px; font-size: var(--t-xs); color: var(--fg-muted); }
+.scr-cal .rmd-preview svg { width: 13px; height: 13px; color: var(--ev, var(--accent-text)); }
+.scr-cal .rmd-preview b { color: var(--fg-secondary); font-weight: var(--w-semibold); }
+
+/* ---- bell row reminder variant — additions to global .nrow -------------- */
+/* colored event "avatar" (square-ish) carrying the item icon */
+.nrow .n-evt { border-radius: var(--r-sm); color: var(--ev-fg); background: var(--ev-bg); border: 1px solid var(--ev-bd); }
+.nrow .n-evt svg { width: 17px; height: 17px; }
+/* the alarm-clock type badge — the reminder identity, consistent across item types */
+.n-type.reminder { background: var(--accent); color: #fff; }
+.n-type.reminder svg { width: 10px; height: 10px; }
+.nrow .n-text .when { color: var(--fg); font-weight: var(--w-semibold); font-variant-numeric: tabular-nums; }
+.nrow .n-acts .btn.join svg { width: 13px; height: 13px; }
+
+/* ---- pre-event toast ---------------------------------------------------- */
+.scr-cal .toast {
+  position: relative; width: 348px; max-width: 100%;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); box-shadow: var(--sh-overlay);
+  overflow: hidden;
+}
+.scr-cal .toast::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--ev); }
+.scr-cal .tst-head { display: flex; align-items: flex-start; gap: 12px; padding: 14px 12px 0 17px; }
+.scr-cal .tst-ic { width: 36px; height: 36px; flex: none; border-radius: var(--r); display: inline-flex; align-items: center;
+  justify-content: center; background: var(--ev-bg); color: var(--ev-fg); border: 1px solid var(--ev-bd); }
+.scr-cal .tst-ic svg { width: 19px; height: 19px; }
+.scr-cal .tst-main { min-width: 0; flex: 1; padding-top: 1px; }
+.scr-cal .tst-kicker { font-size: 10px; font-weight: var(--w-bold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ev-fg); }
+.scr-cal .tst-row { display: flex; align-items: center; gap: 9px; margin-top: 3px; }
+.scr-cal .tst-title { font-size: var(--t-h3); font-weight: var(--w-bold); letter-spacing: -0.015em; color: var(--fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr-cal .tst-when { font-size: var(--t-xs); color: var(--fg-muted); margin-top: 5px; display: flex; align-items: center; gap: 7px; }
+.scr-cal .tst-when .sep { color: var(--fg-soft); }
+.scr-cal .tst-close { width: 28px; height: 28px; flex: none; border: 0; background: transparent; border-radius: var(--r-sm);
+  color: var(--fg-soft); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.scr-cal .tst-close:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-cal .tst-close svg { width: 15px; height: 15px; }
+.scr-cal .tst-acts { display: flex; align-items: center; gap: 8px; padding: 13px 14px 14px 17px; }
+.scr-cal .tst-acts .grow { flex: 1; }
+
+/* the live countdown pill */
+.scr-cal .cd { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 9px; border-radius: var(--r-full);
+  font-size: 11px; font-weight: var(--w-bold); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; flex: none;
+  white-space: nowrap; color: var(--ev-fg); background: var(--ev-bg); border: 1px solid var(--ev-bd); }
+.scr-cal .cd svg { width: 11px; height: 11px; }
+
+/* a join-tinted primary for meeting actions, on the event color */
+.scr-cal .btn.join-evt { background: var(--ev); border-color: transparent; color: #fff; }
+
+/* ---- reminders list popover -------------------------------------------- */
+.scr-cal .rpop { width: 356px; max-width: 100%; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); box-shadow: var(--sh-overlay); overflow: hidden; }
+.scr-cal .rpop-head { display: flex; align-items: center; gap: 9px; padding: 13px 14px 11px 16px; border-bottom: 1px solid var(--border-subtle); }
+.scr-cal .rpop-head svg.lead { width: 15px; height: 15px; color: var(--accent-text); }
+.scr-cal .rpop-head .t { font-size: var(--t-h3); font-weight: var(--w-bold); letter-spacing: -0.01em; }
+.scr-cal .rpop-head .n { min-width: 18px; height: 18px; padding: 0 6px; border-radius: var(--r-full);
+  background: var(--accent-tint); color: var(--accent-text); border: 1px solid var(--accent-tint-bd);
+  font-size: 10px; font-weight: var(--w-bold); display: inline-flex; align-items: center; justify-content: center; }
+.scr-cal .rpop-head .spacer { flex: 1; }
+.scr-cal .rpop-head .add { width: 26px; height: 26px; border: 0; background: transparent; border-radius: var(--r-sm);
+  color: var(--fg-muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.scr-cal .rpop-head .add:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-cal .rpop-head .add svg { width: 16px; height: 16px; }
+.scr-cal .rday { font-size: 10px; font-weight: var(--w-semibold); letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--fg-soft); padding: 11px 16px 5px; }
+.scr-cal .rrow { display: flex; align-items: center; gap: 12px; padding: 9px 12px 9px 16px; position: relative;
+  border-bottom: 1px solid var(--border-subtle); cursor: pointer; transition: background var(--dur) var(--ease); }
+.scr-cal .rrow:last-child { border-bottom: 0; }
+.scr-cal .rrow:hover { background: var(--surface-hover); }
+.scr-cal .rrow .rdot { width: 9px; height: 9px; border-radius: 3px; flex: none; background: var(--ev); }
+.scr-cal .rrow .rmain { min-width: 0; flex: 1; }
+.scr-cal .rrow .rt { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; }
+.scr-cal .rrow .rs { font-size: var(--t-micro); color: var(--fg-soft); margin-top: 2px; display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; }
+.scr-cal .rrow .rs .alarm { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-text); font-weight: var(--w-semibold); }
+.scr-cal .rrow .rs .alarm svg { width: 11px; height: 11px; }
+.scr-cal .rrow .rwhen { font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--fg-secondary); font-variant-numeric: tabular-nums; flex: none; white-space: nowrap; }
+.scr-cal .rrow .racts { display: flex; gap: 2px; flex: none; opacity: 0; transform: translateX(4px);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.scr-cal .rrow:hover .racts { opacity: 1; transform: translateX(0); }
+.scr-cal .rrow:hover .rwhen { display: none; }
+.scr-cal .rrow .ic { width: 26px; height: 26px; border: 0; background: transparent; border-radius: var(--r-sm);
+  color: var(--fg-soft); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.scr-cal .rrow .ic:hover { background: var(--surface-sunken); color: var(--fg); }
+.scr-cal .rrow .ic.dismiss:hover { color: var(--st-rej-fg); }
+.scr-cal .rrow .ic svg { width: 14px; height: 14px; }
+.scr-cal .rpop-foot { padding: 8px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: center; }
+.scr-cal .rpop-foot a { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-xs); font-weight: var(--w-semibold);
+  color: var(--fg-secondary); padding: 6px 10px; border-radius: var(--r-sm); cursor: pointer; }
+.scr-cal .rpop-foot a:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-cal .rpop-foot a svg { width: 13px; height: 13px; }
+
+/* small inline helper for the legend dots */
+.legdot { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }

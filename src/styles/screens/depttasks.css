@@ -1,0 +1,387 @@
+/* =========================================================================
+   ORBIT — Department Tasks  (department-wide task table)
+   A dense table spanning all of a department's workstreams across every
+   project, for a department Owner / PM. Shown inside the standard app shell.
+   Ported from orbit-depttasks.css; scoped under .scr-dt.
+   Reuses: .search .badge .pri .dept .avatar .gate .empty .stat .dd .btn and
+   the AssigneePicker popover (.asn / .dd-menu, from assignee.css).
+   The quiet filter dropdowns (.fdrop/.fbtn/.fmenu/.fopt) came from
+   orbit-board.css in the prototype; those base rules live under .scr-board in
+   this codebase, so we re-declare them here scoped under .scr-dt.
+   ========================================================================= */
+
+/* ---------------- content scaffold ---------------- */
+.scr-dt { max-width: 1480px; margin: 0 auto; }
+
+/* =====================================================================
+   QUIET FILTER DROPDOWNS  (base, ported from board.css → scoped to .scr-dt)
+   ===================================================================== */
+.scr-dt .filters { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.scr-dt .fdrop { position: relative; }
+.scr-dt .fbtn { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px;
+  border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--surface); cursor: pointer;
+  font-size: var(--t-sm); font-weight: var(--w-medium); color: var(--fg-secondary); white-space: nowrap; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+.scr-dt .fbtn:hover { background: var(--surface-hover); }
+.scr-dt .fbtn svg { width: 14px; height: 14px; color: var(--fg-soft); }
+.scr-dt .fbtn.set { color: var(--accent-text); border-color: var(--accent-tint-bd); background: var(--accent-tint); }
+.scr-dt .fbtn.set svg { color: var(--accent-text); }
+.scr-dt .fmenu { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 200px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--sh-overlay);
+  padding: 6px; opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.scr-dt .fdrop.open .fmenu { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.scr-dt .fopt { display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: var(--r-sm); cursor: pointer; font-size: var(--t-sm); color: var(--fg); }
+.scr-dt .fopt:hover { background: var(--surface-hover); }
+.scr-dt .fopt .pri, .scr-dt .fopt .d { flex: none; }
+.scr-dt .fopt .d { width: 8px; height: 8px; border-radius: 50%; }
+.scr-dt .fopt .check { margin-left: auto; color: var(--accent-text); opacity: 0; width: 15px; height: 15px; }
+.scr-dt .fopt.sel .check { opacity: 1; }
+
+/* =====================================================================
+   TOOLBAR  — search (left) · quiet filter dropdowns + sort (right)
+   ===================================================================== */
+.scr-dt .dt-bar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+/* search reuses the shell .search; widen it and make it a live input */
+.scr-dt .dt-search {
+  display: flex; align-items: center; gap: 9px; height: 36px; padding: 0 12px; width: 320px;
+  background: var(--surface-sunken); border: 1px solid transparent; border-radius: var(--r);
+  color: var(--fg-soft); font-size: var(--t-sm);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.scr-dt .dt-search:hover { border-color: var(--border); }
+.scr-dt .dt-search:focus-within { border-color: var(--accent); background: var(--surface); box-shadow: 0 0 0 3px var(--ring); color: var(--fg-muted); }
+.scr-dt .dt-search svg { width: 15px; height: 15px; flex: none; }
+.scr-dt .dt-search input { border: 0; background: transparent; outline: none; font: inherit; font-size: var(--t-sm); color: var(--fg); width: 100%; }
+.scr-dt .dt-search input::placeholder { color: var(--fg-soft); }
+.scr-dt .dt-search .k { font-size: 11px; font-family: var(--mono); border: 1px solid var(--border-strong); border-radius: 4px; padding: 0 5px; flex: none; color: var(--fg-soft); }
+
+.scr-dt .dt-bar .spacer { flex: 1; }
+
+/* the filter cluster reuses .filters/.fdrop/.fbtn/.fmenu/.fopt */
+.scr-dt .filters { gap: 8px; }
+/* sort control sits after a hairline divider */
+.scr-dt .bar-div { width: 1px; height: 22px; background: var(--border); flex: none; margin: 0 2px; }
+.scr-dt .fmenu.right { left: auto; right: 0; }
+.scr-dt .fopt .ord { margin-left: auto; display: inline-flex; color: var(--fg-soft); }
+.scr-dt .fopt .ord svg { width: 13px; height: 13px; }
+.scr-dt .fopt.sel .ord { color: var(--accent-text); }
+.scr-dt .fbtn .arrow { color: var(--fg-soft); }
+.scr-dt .fbtn .arrow svg { width: 13px; height: 13px; }
+
+/* clear-filters ghost link, shows only when a filter is set */
+.scr-dt .dt-clear {
+  display: none; align-items: center; gap: 6px; height: 32px; padding: 0 8px;
+  border: 0; background: transparent; cursor: pointer; border-radius: var(--r);
+  font: inherit; font-size: var(--t-sm); font-weight: var(--w-medium); color: var(--fg-muted);
+}
+.scr-dt .dt-clear:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-dt .dt-clear svg { width: 14px; height: 14px; }
+.scr-dt .dt-bar.has-filters .dt-clear { display: inline-flex; }
+
+/* =====================================================================
+   SUMMARY STAT STRIP  — compact .stat counts by status + Overdue/Unassigned
+   ===================================================================== */
+.scr-dt .dt-stats {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 22px;
+}
+@media (max-width: 1180px) { .scr-dt .dt-stats { grid-template-columns: repeat(4, 1fr); } }
+@media (max-width: 720px)  { .scr-dt .dt-stats { grid-template-columns: repeat(2, 1fr); } }
+
+/* compact reskin of the components .stat */
+.scr-dt .stat {
+  min-width: 0; padding: 11px 13px; border-radius: var(--r-lg);
+  display: flex; flex-direction: column; gap: 7px;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+  cursor: pointer;
+}
+.scr-dt .stat:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+.scr-dt .stat.active { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+.scr-dt .stat .k {
+  display: flex; align-items: center; gap: 7px;
+  font-size: var(--t-micro); font-weight: var(--w-semibold); text-transform: none;
+  letter-spacing: 0; color: var(--fg-muted); margin: 0;
+}
+.scr-dt .stat .k .d { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.scr-dt .stat .k .d.todo   { background: transparent; box-shadow: inset 0 0 0 1.5px var(--slate-400); }
+.scr-dt .stat .k .d.prog   { background: var(--st-prog-dot); }
+.scr-dt .stat .k .d.review { background: var(--st-wait-dot); }
+.scr-dt .stat .k .d.block  { background: var(--st-block-dot); }
+.scr-dt .stat .k .d.done   { background: var(--st-done-dot); }
+.scr-dt .stat .k svg { width: 13px; height: 13px; color: var(--fg-soft); }
+.scr-dt .stat .v { font-size: 23px; line-height: 1; margin: 0; font-variant-numeric: tabular-nums; }
+.scr-dt .stat.crit .v  { color: var(--st-rej-fg); }
+.scr-dt .stat.crit .k svg { color: var(--st-rej-fg); }
+.scr-dt .stat.warn .k svg { color: var(--st-wait-fg); }
+
+/* =====================================================================
+   TABLE
+   ===================================================================== */
+.scr-dt .dt-table {
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  background: var(--surface); overflow-x: auto;
+}
+/* shared grid template for the header + every row */
+.scr-dt .dt-head,
+.scr-dt .dt-row {
+  display: grid;
+  grid-template-columns:
+    96px                /* key */
+    minmax(200px, 1fr)  /* title */
+    132px               /* project */
+    128px               /* workstream */
+    140px               /* status */
+    96px                /* priority */
+    160px               /* assignee */
+    88px                /* due */
+    44px                /* locked */
+    34px;               /* more */
+  align-items: center; gap: 12px;
+  padding: 0 16px;
+  min-width: 1180px;
+}
+
+/* header row */
+.scr-dt .dt-head {
+  height: 38px; border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+.scr-dt .dt-head .h {
+  font-size: 10px; font-weight: var(--w-semibold); letter-spacing: 0.06em;
+  text-transform: uppercase; color: var(--fg-soft); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 5px; cursor: default;
+}
+.scr-dt .dt-head .h.sortable { cursor: pointer; }
+.scr-dt .dt-head .h.sortable:hover { color: var(--fg-muted); }
+.scr-dt .dt-head .h .si { opacity: 0; color: var(--accent-text); display: inline-flex; }
+.scr-dt .dt-head .h .si svg { width: 12px; height: 12px; }
+.scr-dt .dt-head .h.sorted { color: var(--accent-text); }
+.scr-dt .dt-head .h.sorted .si { opacity: 1; }
+.scr-dt .dt-head .h.r { justify-self: end; }
+.scr-dt .dt-head .h.c { justify-self: center; }
+
+/* body rows */
+.scr-dt .dt-body > *:last-child { border-bottom: 0; border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.scr-dt .dt-row {
+  min-height: 48px; padding-top: 8px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  position: relative; cursor: pointer;
+  transition: background var(--dur) var(--ease), opacity 180ms var(--ease), transform 180ms var(--ease);
+}
+.scr-dt .dt-row:hover { background: var(--surface-hover); }
+.scr-dt .dt-row.leaving { opacity: 0; transform: translateX(8px); pointer-events: none; }
+.scr-dt .dt-row.locked { background: var(--surface-muted); }
+.scr-dt .dt-row.locked:hover { background: var(--surface-hover); }
+
+/* cells */
+.scr-dt .c-key { font-size: 11px; font-family: var(--mono); color: var(--fg-soft); font-weight: var(--w-medium); white-space: nowrap; }
+.scr-dt .c-title {
+  min-width: 0; font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  text-decoration: none;
+}
+.scr-dt .c-title:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px; }
+.scr-dt .c-proj { min-width: 0; font-size: var(--t-xs); color: var(--fg-secondary); font-weight: var(--w-medium);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 7px; }
+.scr-dt .c-proj .pdot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.scr-dt .c-ws { display: flex; align-items: center; min-width: 0; }
+.scr-dt .c-ws .dept { max-width: 100%; }
+.scr-dt .c-ws .dept .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scr-dt .c-pri { display: flex; align-items: center; }
+.scr-dt .c-pri .pri-label { font-size: var(--t-xs); white-space: nowrap; }
+.scr-dt .c-due { justify-self: end; font-size: var(--t-xs); color: var(--fg-muted); white-space: nowrap;
+  font-variant-numeric: tabular-nums; text-align: right; }
+.scr-dt .c-due.soon { color: var(--st-wait-fg); font-weight: var(--w-semibold); }
+.scr-dt .c-due.late { color: var(--st-rej-fg); font-weight: var(--w-semibold); }
+.scr-dt .c-due.none { color: var(--fg-soft); }
+
+/* locked cell — a compact lock chip / icon */
+.scr-dt .c-lock { justify-self: center; display: flex; align-items: center; }
+.scr-dt .dt-lock {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 24px; border-radius: var(--r-sm);
+  background: var(--st-block-bg); border: 1px solid var(--st-block-bd); color: var(--st-block-fg);
+  position: relative;
+}
+.scr-dt .dt-lock svg { width: 13px; height: 13px; }
+.scr-dt .dt-lock .tip {
+  position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%);
+  white-space: nowrap; background: var(--inverse-surface, var(--slate-900)); color: #fff;
+  font-size: var(--t-micro); font-weight: var(--w-medium); padding: 4px 8px; border-radius: var(--r-sm);
+  box-shadow: var(--sh-overlay); opacity: 0; pointer-events: none; transition: opacity var(--dur) var(--ease); z-index: 60;
+}
+.scr-dt .dt-lock:hover .tip { opacity: 1; }
+.scr-dt .c-lock .dash { color: var(--border-strong); font-size: 13px; }
+
+/* =====================================================================
+   INLINE STATUS  →  .dd menu to change a row's status
+   ===================================================================== */
+.scr-dt .c-status { position: relative; justify-self: start; }
+.scr-dt .stdd-static { justify-self: start; }
+.scr-dt .st-trig {
+  display: inline-flex; align-items: center; gap: 2px;
+  border: 1px solid transparent; border-radius: var(--r-full); padding: 1px 3px 1px 1px;
+  background: transparent; cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.scr-dt .st-trig .chev { width: 12px; height: 12px; color: var(--fg-soft);
+  opacity: 0; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
+.scr-dt .dt-row:hover .st-trig { border-color: var(--border); background: var(--surface); }
+.scr-dt .dt-row:hover .st-trig .chev,
+.scr-dt .c-status.open .st-trig .chev { opacity: 1; }
+.scr-dt .c-status.open .st-trig { border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); background: var(--surface); }
+.scr-dt .c-status.open .st-trig .chev { transform: rotate(180deg); }
+
+.scr-dt .st-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 50; width: 188px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: var(--sh-overlay); padding: 6px;
+  opacity: 0; transform: translateY(-4px) scale(.99); pointer-events: none;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.scr-dt .c-status.up .st-menu { top: auto; bottom: calc(100% + 6px); }
+.scr-dt .c-status.open .st-menu { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+.scr-dt .st-menu .mh { font-size: 10px; font-weight: var(--w-semibold); text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--fg-soft); padding: 4px 8px 6px; }
+.scr-dt .st-opt { display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: var(--r-sm); cursor: pointer; font-size: var(--t-sm); }
+.scr-dt .st-opt:hover { background: var(--surface-hover); }
+.scr-dt .st-opt .d { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.scr-dt .st-opt .d.todo   { background: transparent; box-shadow: inset 0 0 0 1.5px var(--slate-400); }
+.scr-dt .st-opt .d.prog   { background: var(--st-prog-dot); }
+.scr-dt .st-opt .d.review { background: var(--st-wait-dot); }
+.scr-dt .st-opt .d.block  { background: var(--st-block-dot); }
+.scr-dt .st-opt .d.done   { background: var(--st-done-dot); }
+.scr-dt .st-opt .nm { font-weight: var(--w-medium); }
+.scr-dt .st-opt .check { margin-left: auto; color: var(--accent-text); width: 15px; height: 15px; opacity: 0; }
+.scr-dt .st-opt.cur .check { opacity: 1; }
+.scr-dt .st-opt.cur .nm { font-weight: var(--w-semibold); }
+
+/* extra status badges (To Do / In Review) — additions to the components set */
+.scr-dt .badge.todo { color: var(--fg-secondary); background: var(--surface-sunken); border-color: var(--border-strong); }
+.scr-dt .badge.todo .d { background: transparent; box-shadow: inset 0 0 0 1.5px var(--slate-400); }
+.scr-dt .badge.review { color: var(--st-wait-fg); background: var(--st-wait-bg); border-color: var(--st-wait-bd); }
+.scr-dt .badge.review .d { background: var(--st-wait-dot); }
+.scr-dt .badge.block svg { width: 12px; height: 12px; margin: 0 -1px 0 0; }
+
+/* =====================================================================
+   ASSIGNEE CELL  → reuses the shared AssigneeTrigger (labelled mode) +
+   its popover (.asn / .dd-menu from assignee.css). We reskin the labelled
+   trigger into the design's quiet "cell" variant: avatar.xs/sm + name, no
+   permanent border (reveals on row hover / open), 30px, and no chevron.
+   ===================================================================== */
+.scr-dt .c-asn { min-width: 0; }
+.scr-dt .c-asn .asn { width: 100%; }
+.scr-dt .c-asn .asn-trigger.labelled {
+  width: 100%; justify-content: flex-start; gap: 8px;
+  height: 30px; padding: 0 8px 0 5px; border-radius: var(--r-sm);
+  border: 1px solid transparent; background: transparent;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.scr-dt .dt-row:hover .c-asn .asn-trigger.labelled { background: var(--surface); border-color: var(--border); }
+.scr-dt .c-asn .asn.open .asn-trigger.labelled { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+.scr-dt .c-asn .asn-trigger.labelled:hover .avatar { box-shadow: none; }
+.scr-dt .c-asn .asn-trigger.labelled .tn { font-size: var(--t-sm); font-weight: var(--w-medium); color: var(--fg);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.scr-dt .c-asn .asn-trigger.labelled .tn.muted { color: var(--fg-soft); font-weight: var(--w-regular); }
+.scr-dt .c-asn .asn-trigger.labelled .av-empty { width: 20px; height: 20px; }
+.scr-dt .c-asn .asn-trigger.labelled .av-empty svg { width: 12px; height: 12px; }
+/* hide the labelled-mode chevron — the design's cell variant shows none */
+.scr-dt .c-asn .asn-trigger.labelled .tchev { display: none; }
+
+/* =====================================================================
+   ROW QUICK-ACTIONS  →  trailing more-horizontal .dd menu
+   ===================================================================== */
+.scr-dt .c-more { position: relative; justify-self: center; }
+.scr-dt .qa-trig {
+  width: 28px; height: 28px; border-radius: var(--r-sm); border: 1px solid transparent;
+  background: transparent; color: var(--fg-soft); cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.scr-dt .qa-trig svg { width: 16px; height: 16px; }
+.scr-dt .dt-row:hover .qa-trig { opacity: 1; }
+.scr-dt .qa-trig:hover { background: var(--surface-sunken); color: var(--fg); }
+.scr-dt .c-more.open .qa-trig { opacity: 1; background: var(--surface-sunken); color: var(--fg); border-color: var(--border); }
+
+.scr-dt .qa-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 50; width: 184px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  box-shadow: var(--sh-overlay); padding: 6px;
+  opacity: 0; transform: translateY(-4px) scale(.99); pointer-events: none;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.scr-dt .c-more.up .qa-menu { top: auto; bottom: calc(100% + 6px); }
+.scr-dt .c-more.open .qa-menu { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+.scr-dt .qa-opt { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: var(--r-sm);
+  cursor: pointer; font-size: var(--t-sm); color: var(--fg-secondary); }
+.scr-dt .qa-opt:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-dt .qa-opt svg { width: 15px; height: 15px; color: var(--fg-soft); flex: none; }
+.scr-dt .qa-opt:hover svg { color: var(--fg-muted); }
+.scr-dt .qa-sep { height: 1px; background: var(--border-subtle); margin: 5px 2px; }
+
+/* =====================================================================
+   FOOTER  — result count + pagination
+   ===================================================================== */
+.scr-dt .dt-foot {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 14px 4px 2px; margin-top: 2px;
+}
+.scr-dt .dt-foot .count { font-size: var(--t-xs); color: var(--fg-muted); }
+.scr-dt .dt-foot .count b { color: var(--fg-secondary); font-weight: var(--w-semibold); }
+.scr-dt .dt-foot .spacer { flex: 1; }
+.scr-dt .dt-pager { display: inline-flex; align-items: center; gap: 4px; }
+.scr-dt .pg-btn {
+  min-width: 30px; height: 30px; padding: 0 8px; border-radius: var(--r-sm);
+  border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+  font: inherit; font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--fg-secondary);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-variant-numeric: tabular-nums;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.scr-dt .pg-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); color: var(--fg); }
+.scr-dt .pg-btn svg { width: 15px; height: 15px; }
+.scr-dt .pg-btn.cur { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.scr-dt .pg-btn.cur:hover { background: var(--accent-hover); }
+.scr-dt .pg-btn[disabled] { opacity: .45; pointer-events: none; }
+.scr-dt .pg-gap { color: var(--fg-soft); padding: 0 2px; }
+.scr-dt .dt-pgsize { display: inline-flex; align-items: center; gap: 7px; font-size: var(--t-xs); color: var(--fg-muted); }
+
+/* =====================================================================
+   EMPTY STATE  (reuses global .empty)
+   ===================================================================== */
+.scr-dt .dt-empty-wrap {
+  border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface);
+  padding: 40px 24px;
+}
+
+/* =====================================================================
+   LOADING SKELETON
+   ===================================================================== */
+@keyframes dt-shimmer { 0% { background-position: -460px 0; } 100% { background-position: 460px 0; } }
+.scr-dt .sk {
+  background: linear-gradient(90deg, var(--surface-sunken) 25%, var(--surface-hover) 38%, var(--surface-sunken) 55%);
+  background-size: 920px 100%; animation: dt-shimmer 1.5s linear infinite; border-radius: var(--r-sm);
+}
+.scr-dt .sk-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 22px; }
+@media (max-width: 1180px) { .scr-dt .sk-strip { grid-template-columns: repeat(4, 1fr); } }
+.scr-dt .sk-stat { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface);
+  padding: 11px 13px; min-height: 62px; display: flex; flex-direction: column; gap: 9px; }
+.scr-dt .sk-stat .sk.a { width: 60%; height: 10px; }
+.scr-dt .sk-stat .sk.b { width: 38%; height: 18px; }
+.scr-dt .sk-table { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.scr-dt .sk-row {
+  display: grid;
+  grid-template-columns: 96px minmax(200px,1fr) 132px 128px 140px 96px 160px 88px 44px 34px;
+  align-items: center; gap: 12px; padding: 13px 16px; border-bottom: 1px solid var(--border-subtle);
+  min-width: 1180px;
+}
+.scr-dt .sk-table .sk-row:last-child { border-bottom: 0; }
+.scr-dt .sk-row .sk { height: 12px; }
+.scr-dt .sk-row .sk.pill { height: 20px; border-radius: var(--r-full); }
+.scr-dt .sk-row .sk.chip { height: 22px; border-radius: var(--r-sm); }
+.scr-dt .sk-row .sk.av { width: 20px; height: 20px; border-radius: 50%; }
+.scr-dt .sk-row .sk.t { width: 84%; }
+.scr-dt .sk-row .sk.c { justify-self: center; width: 16px; height: 16px; }
+.scr-dt .sk-row .sk.r { justify-self: end; width: 46px; }

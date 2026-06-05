@@ -1,0 +1,209 @@
+/* =========================================================================
+   ORBIT — Workspace settings (admin-only org settings home)
+   Shell from orbit-portfolio.css. Reuses: .seg (notify), .switch (roles),
+   .btn .avatar .badge .empty .side-link (components). Orbit tokens only.
+   Everything below is scoped under the per-screen root .scr-wss.
+   ========================================================================= */
+
+.scr-wss { max-width: 760px; margin: 0 auto; }
+
+/* ===================== SETTINGS TAB STRIP (.seg) ===================== */
+.scr-wss .settings-tabs { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+.scr-wss .settings-tabs .seg { flex-wrap: wrap; }
+.scr-wss .settings-tabs .seg a,
+.scr-wss .settings-tabs .seg button {
+  height: 30px; padding: 0 14px; font-size: var(--t-sm); display: inline-flex; align-items: center;
+  border: 0; background: transparent; cursor: pointer; border-radius: var(--r-sm);
+  font-family: var(--font); font-weight: var(--w-semibold); color: var(--fg-muted);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.scr-wss .settings-tabs .seg a:hover,
+.scr-wss .settings-tabs .seg button:hover { color: var(--fg); }
+.scr-wss .settings-tabs .seg .active { background: var(--surface); color: var(--fg); box-shadow: var(--sh-pop); }
+
+/* ===================== PAGE HEADER ===================== */
+.scr-wss .wss-head { margin-bottom: 26px; }
+.scr-wss .wss-title { font-size: var(--t-display); font-weight: var(--w-bold); letter-spacing: -0.03em; line-height: 1.05; color: var(--fg); }
+.scr-wss .wss-sub { font-size: var(--t-h3); color: var(--fg-muted); margin-top: 8px; line-height: 1.5; max-width: 56ch; }
+
+/* ===================== SECTION SCAFFOLD ===================== */
+.scr-wss .sec { margin-bottom: 30px; }
+.scr-wss .sec-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 13px; }
+.scr-wss .sec-t { font-size: var(--t-h3); font-weight: var(--w-bold); letter-spacing: -0.01em; color: var(--fg); }
+.scr-wss .sec-n { font-size: var(--t-xs); color: var(--fg-muted); margin-left: auto; }
+
+.scr-wss .card {
+  border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface);
+  overflow: hidden;
+}
+
+/* field rows inside the Organization card */
+.scr-wss .field { padding: 18px 20px; border-bottom: 1px solid var(--border-subtle); }
+.scr-wss .field:last-child { border-bottom: 0; }
+.scr-wss .flabel { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); }
+.scr-wss .fhelp { font-size: var(--t-xs); color: var(--fg-muted); margin-top: 3px; line-height: 1.5; }
+.scr-wss .field .input { margin-top: 11px; max-width: 380px; }
+
+/* org name input (component .input lives in create/setup — restate locally) */
+.scr-wss .input {
+  height: 38px; padding: 0 12px; width: 100%;
+  border: 1px solid var(--border-strong); background: var(--surface); border-radius: var(--r);
+  font-family: inherit; font-size: var(--t-sm); color: var(--fg);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.scr-wss .input::placeholder { color: var(--fg-soft); }
+.scr-wss .input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+
+/* ----- logo upload tile ----- */
+.scr-wss .logo-row { display: flex; align-items: stretch; gap: 16px; margin-top: 13px; }
+.scr-wss .logo-now { display: flex; flex-direction: column; align-items: center; gap: 9px; flex: none; }
+.scr-wss .logo-av {
+  --sz: 60px; border-radius: var(--r-lg); background: var(--accent); color: #fff;
+  width: var(--sz); height: var(--sz); display: inline-flex; align-items: center; justify-content: center;
+  font-size: 24px; font-weight: var(--w-bold); overflow: hidden; flex: none;
+}
+.scr-wss .logo-av img { width: 100%; height: 100%; object-fit: cover; }
+.scr-wss .dropzone {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 13px;
+  border: 1.5px dashed var(--border-strong); border-radius: var(--r-lg);
+  padding: 14px 16px; background: var(--surface-muted); cursor: pointer;
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.scr-wss .dropzone:hover { border-color: var(--accent); background: var(--accent-tint); }
+.scr-wss .dropzone.drag { border-color: var(--accent); background: var(--accent-tint); }
+.scr-wss .dz-ic {
+  width: 38px; height: 38px; border-radius: var(--r); flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface); border: 1px solid var(--border); color: var(--fg-muted);
+}
+.scr-wss .dz-ic svg { width: 18px; height: 18px; }
+.scr-wss .dropzone:hover .dz-ic,
+.scr-wss .dropzone.drag .dz-ic { color: var(--accent-text); border-color: var(--accent-tint-bd); }
+.scr-wss .dz-txt { min-width: 0; }
+.scr-wss .dz-t { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); }
+.scr-wss .dz-t b { color: var(--accent-text); }
+.scr-wss .dz-s { font-size: var(--t-xs); color: var(--fg-muted); margin-top: 2px; }
+
+/* ----- default theme seg ----- */
+.scr-wss .theme-seg.seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--surface-sunken); border-radius: var(--r); margin-top: 12px; }
+.scr-wss .theme-seg.seg button {
+  height: 32px; padding: 0 16px; border: 0; background: transparent; cursor: pointer;
+  border-radius: var(--r-sm); font-family: var(--font); font-size: var(--t-sm); font-weight: var(--w-semibold);
+  color: var(--fg-muted); display: inline-flex; align-items: center; gap: 7px;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.scr-wss .theme-seg.seg button svg { width: 15px; height: 15px; }
+.scr-wss .theme-seg.seg button:hover { color: var(--fg); }
+.scr-wss .theme-seg.seg button.active { background: var(--surface); color: var(--fg); box-shadow: var(--sh-pop); }
+
+/* ===================== WORKSPACE HUB ROWS (.side-link style) ===================== */
+.scr-wss .hub { display: flex; flex-direction: column; padding: 6px; gap: 1px; }
+.scr-wss .hub-link {
+  display: flex; align-items: center; gap: 13px; padding: 12px 12px; border-radius: var(--r);
+  cursor: pointer; transition: background var(--dur) var(--ease);
+}
+.scr-wss .hub-link:hover { background: var(--surface-hover); }
+.scr-wss .hub-ic {
+  width: 36px; height: 36px; border-radius: var(--r); flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-sunken); border: 1px solid var(--border); color: var(--fg-secondary);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.scr-wss .hub-ic svg { width: 18px; height: 18px; }
+.scr-wss .hub-link:hover .hub-ic { background: var(--accent-tint); border-color: var(--accent-tint-bd); color: var(--accent-text); }
+.scr-wss .hub-body { min-width: 0; flex: 1; }
+.scr-wss .hub-t { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); display: flex; align-items: center; gap: 9px; }
+.scr-wss .hub-s { font-size: var(--t-xs); color: var(--fg-muted); margin-top: 2px; line-height: 1.45; }
+.scr-wss .hub-count {
+  font-size: var(--t-micro); font-weight: var(--w-semibold); color: var(--fg-soft);
+  font-family: var(--mono); background: var(--surface-sunken); border: 1px solid var(--border);
+  padding: 1px 7px; border-radius: var(--r-full);
+}
+.scr-wss .hub-chev { color: var(--fg-soft); flex: none; transition: transform var(--dur) var(--ease), color var(--dur) var(--ease); }
+.scr-wss .hub-chev svg { width: 17px; height: 17px; }
+.scr-wss .hub-link:hover .hub-chev { color: var(--accent-text); transform: translateX(2px); }
+
+/* ===================== POLICY SWITCH ROWS ===================== */
+.scr-wss .pol { display: flex; flex-direction: column; }
+.scr-wss .pol-row {
+  display: flex; align-items: flex-start; gap: 16px; padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.scr-wss .pol-row:last-child { border-bottom: 0; }
+.scr-wss .pol-body { flex: 1; min-width: 0; }
+.scr-wss .pol-t { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); }
+.scr-wss .pol-s { font-size: var(--t-xs); color: var(--fg-muted); margin-top: 3px; line-height: 1.5; max-width: 56ch; }
+.scr-wss .pol-row .switch { margin-top: 2px; }
+
+/* switch (restated from roles — generic toggle) */
+.scr-wss .switch {
+  width: 40px; height: 23px; border-radius: 999px; background: var(--border-strong);
+  position: relative; cursor: pointer; flex: none; border: 0; padding: 0;
+  transition: background var(--dur) var(--ease);
+}
+.scr-wss .switch .knob {
+  position: absolute; top: 2.5px; left: 2.5px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(16,24,40,.25); transition: transform var(--dur) var(--ease);
+}
+.scr-wss .switch.on { background: var(--accent); }
+.scr-wss .switch.on .knob { transform: translateX(17px); }
+.scr-wss .switch:focus-visible { box-shadow: 0 0 0 3px var(--ring); outline: none; }
+
+/* trailing note */
+.scr-wss .wss-foot-note {
+  display: flex; align-items: flex-start; gap: 9px; margin-top: 4px;
+  font-size: var(--t-xs); color: var(--fg-muted); line-height: 1.55;
+}
+.scr-wss .wss-foot-note svg { width: 15px; height: 15px; flex: none; margin-top: 1px; color: var(--fg-soft); }
+.scr-wss .wss-foot-note b { color: var(--fg-secondary); font-weight: var(--w-semibold); }
+
+/* ===================== STICKY SAVE BAR ===================== */
+.wss-savebar {
+  flex: none; border-top: 1px solid var(--border); background: var(--surface);
+  box-shadow: 0 -4px 16px rgba(16,24,40,.05);
+  transform: translateY(100%); transition: transform var(--dur-slow) var(--ease);
+  display: none;
+}
+html.dark .wss-savebar { box-shadow: 0 -4px 16px rgba(0,0,0,.4); }
+body.is-dirty .wss-savebar { display: block; transform: translateY(0); }
+.wss-savebar-inner {
+  max-width: 760px; margin: 0 auto; padding: 13px 28px;
+  display: flex; align-items: center; gap: 14px;
+}
+.wss-savebar .dirty-note {
+  display: flex; align-items: center; gap: 9px; font-size: var(--t-sm);
+  font-weight: var(--w-medium); color: var(--fg-secondary);
+}
+.wss-savebar .dirty-note .d {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--amber-500); flex: none;
+  box-shadow: 0 0 0 3px var(--st-wait-bg);
+}
+.wss-savebar .spacer { flex: 1; }
+
+/* ----- permission / admin-only empty ----- */
+.scr-wss .wss-denied { padding: 40px 0; }
+.scr-wss .wss-denied .empty .art { background: var(--st-wait-bg); border-color: var(--st-wait-bd); color: var(--st-wait-fg); }
+.scr-wss .wss-denied .who {
+  display: flex; align-items: center; gap: 9px; margin: 16px auto 0; padding: 7px 14px 7px 8px;
+  border: 1px solid var(--border); border-radius: var(--r-full); background: var(--surface);
+  width: fit-content; max-width: 100%; white-space: nowrap;
+}
+.scr-wss .wss-denied .who .nm { font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--fg-secondary); }
+.scr-wss .wss-denied .who .role { font-size: var(--t-micro); color: var(--fg-soft); }
+
+/* ----- loading skeleton ----- */
+.scr-wss .sk { position: relative; overflow: hidden; background: var(--surface-sunken); border-radius: var(--r-sm); }
+.scr-wss .sk::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 70%, transparent), transparent);
+  transform: translateX(-100%); animation: wss-shimmer 1.3s var(--ease) infinite;
+}
+@keyframes wss-shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .scr-wss .sk::after { animation: none; } }
+.scr-wss .sk-card { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); padding: 18px 20px; margin-bottom: 22px; }
+.scr-wss .sk-row { display: flex; align-items: center; gap: 14px; }
+.scr-wss .sk-row + .sk-row { margin-top: 16px; }
+
+@media (max-width: 720px) {
+  .scr-wss .logo-row { flex-direction: column; }
+}
