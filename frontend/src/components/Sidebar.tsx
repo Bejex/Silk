@@ -15,12 +15,6 @@ import {
 import { usePermissions } from "@/hooks/usePermissions";
 import { initials } from "@/lib/format";
 
-const ORG_SUB: Record<string, string> = {
-  admin: "Admin · Settings",
-  shareholder: "Board & oversight",
-  member: "Workspace",
-};
-
 type NavItem = { key: string; label: string; icon: string; href?: string; count?: number };
 type NavGroup = { label: string; items: NavItem[] };
 
@@ -179,26 +173,9 @@ export function Sidebar() {
   const activeKey = resolveActiveKey(pathname, allItems);
 
   const orgName = org?.name ?? "Workspace";
-  const orgInitial = orgName.trim().charAt(0).toUpperCase() || "W";
-  const orgSub = isShareholder
-    ? ORG_SUB.shareholder
-    : canManageSettings
-      ? ORG_SUB.admin
-      : ORG_SUB.member;
-
-  const user = me
-    ? {
-        initials: initials(me.full_name, me.email),
-        color: me.avatar_color,
-        name: me.full_name || me.email,
-        email: me.email,
-      }
-    : {
-        initials: "U",
-        color: "var(--indigo-500)",
-        name: "User",
-        email: "",
-      };
+  const displayName = me?.full_name?.trim() || me?.email || "Account";
+  const userInitial = initials(me?.full_name, me?.email);
+  const avatarColor = me?.avatar_color ?? "var(--accent)";
 
   useEffect(() => {
     if (!wsOpen) return;
@@ -225,10 +202,12 @@ export function Sidebar() {
             setWsOpen((v) => !v);
           }}
         >
-          <span className="ico">{orgInitial}</span>
+          <span className="ico" style={{ background: avatarColor }}>
+            {userInitial}
+          </span>
           <span className="meta">
-            <span className="o">{orgName}</span>
-            <span className="p">{orgSub}</span>
+            <span className="o">{displayName}</span>
+            <span className="p">{orgName}</span>
           </span>
           <Icon name="chevrons-up-down" className="chev" size={14} />
         </div>
@@ -236,12 +215,10 @@ export function Sidebar() {
           open={wsOpen}
           onClose={() => setWsOpen(false)}
           anchorRef={orgRef}
+          displayName={displayName}
+          userInitial={userInitial}
+          avatarColor={avatarColor}
           orgName={orgName}
-          orgSub={orgSub}
-          userName={user.name}
-          userEmail={user.email}
-          userInitials={user.initials}
-          userColor={user.color}
         />
       </div>
 

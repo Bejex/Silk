@@ -18,6 +18,7 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { Icon } from "@/components/Icon";
+import { TopbarAvatar } from "@/components/TopbarAvatar";
 import { ProjectTabs } from "@/components/ProjectTabs";
 import { useOrg, useProfiles, useProject, useWorkstreamTasks, type ProjectDepartmentNode } from "@/hooks/queries";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -466,6 +467,7 @@ function WorkstreamBoardPage() {
           <span style={{ color: "var(--fg)", fontWeight: "var(--w-semibold)" }}>{deptName}</span>
         </div>
         <div className="spacer" />
+        <TopbarAvatar />
       </header>
 
       {/* project sub-header */}

@@ -219,9 +219,6 @@ function ProjectFlowPage() {
           <Icon name="search" />
           Search this project<span className="k">⌘K</span>
         </div>
-        <button className="icon-btn" data-toggle-theme aria-label="Toggle theme">
-          <Icon name="moon-star" />
-        </button>
         <TopbarAvatar />
       </header>
 

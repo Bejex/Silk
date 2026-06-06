@@ -24,22 +24,6 @@
   opacity: 0; transform: translateY(-6px) scale(.98); pointer-events: none;
 }
 
-/* signed-in user row inside workspace popover */
-.wsm-account {
-  display: flex; align-items: center; gap: 10px;
-  padding: 8px 9px; border-radius: var(--r-sm);
-}
-.wsm-account .avatar { flex: none; }
-.wsm-account .meta { min-width: 0; line-height: 1.25; overflow: hidden; }
-.wsm-account .nm {
-  font-size: var(--t-sm); font-weight: var(--w-semibold);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.wsm-account .sub {
-  font-size: var(--t-micro); color: var(--fg-soft);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-
 /* current workspace header */
 .wsm-current {
   display: flex; align-items: center; gap: 10px;
@@ -69,30 +53,6 @@
 }
 .wsm-current .chk svg { width: 12px; height: 12px; }
 
-/* other-workspaces slot (single-org MVP: a quiet placeholder line) */
-.wsm-others { padding: 2px 0 4px; }
-.wsm-others .ws-link {
-  display: flex; align-items: center; gap: 10px;
-  padding: 7px 9px 7px 8px; border-radius: var(--r-sm);
-  cursor: pointer; transition: background var(--dur) var(--ease);
-}
-.wsm-others .ws-link:hover { background: var(--surface-hover); }
-.wsm-others .ws-link .ico {
-  width: 26px; height: 26px; border-radius: var(--r-xs); flex: none;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 12px; font-weight: var(--w-bold); color: #fff;
-}
-.wsm-others .ws-link .nm { font-size: var(--t-sm); font-weight: var(--w-medium); }
-.wsm-add {
-  display: flex; align-items: center; gap: 10px;
-  padding: 7px 9px; border-radius: var(--r-sm);
-  cursor: pointer; color: var(--fg-muted);
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.wsm-add:hover { background: var(--surface-hover); color: var(--fg); }
-.wsm-add svg { width: 16px; height: 16px; }
-.wsm-add .t { font-size: var(--t-sm); font-weight: var(--w-medium); }
-
 .wsm-div { height: 1px; background: var(--border-subtle); margin: 6px 4px; }
 
 /* action items */
@@ -108,30 +68,6 @@
 .wsm-item > svg { width: 16px; height: 16px; flex: none; color: var(--fg-soft); transition: color var(--dur) var(--ease); }
 .wsm-item:hover > svg { color: var(--fg-muted); }
 .wsm-item .label { flex: 1; min-width: 0; }
-.wsm-item .trail { margin-left: auto; color: var(--fg-soft); font-size: var(--t-xs); display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-
-/* theme row stacks in the narrow popover */
-.wsm .wsm-item:has(.theme-seg) {
-  flex-direction: column; align-items: stretch; gap: 8px;
-}
-.wsm .wsm-item:has(.theme-seg) .trail { margin-left: 0; }
-.wsm .theme-seg { width: 100%; justify-content: center; }
-
-/* mini theme segmented control inside the Switch-theme row */
-.theme-seg {
-  display: inline-flex; padding: 2px; gap: 2px;
-  background: var(--surface-sunken); border: 1px solid var(--border);
-  border-radius: var(--r-full);
-}
-.theme-seg button {
-  border: 0; background: transparent; cursor: pointer;
-  height: 20px; padding: 0 8px; border-radius: var(--r-full);
-  font: inherit; font-size: 11px; font-weight: var(--w-semibold);
-  color: var(--fg-muted); display: inline-flex; align-items: center; gap: 4px;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.theme-seg button svg { width: 12px; height: 12px; }
-.theme-seg button.on { background: var(--surface); color: var(--fg); box-shadow: var(--sh-pop); }
 
 /* danger item */
 .wsm-item.danger { color: var(--red-600); }

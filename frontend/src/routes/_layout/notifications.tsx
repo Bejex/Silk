@@ -5,15 +5,14 @@ import { Link } from "@tanstack/react-router";
 import { Icon } from "@/components/Icon";
 import { NotificationsBell } from "@/components/NotificationsBell";
 import { NotificationList } from "@/components/NotificationRow";
-import { useMe, useNotifications } from "@/hooks/queries";
+import { TopbarAvatar } from "@/components/TopbarAvatar";
+import { useNotifications } from "@/hooks/queries";
 import { useActOnNotification, useMarkAllNotificationsRead, useMarkNotificationRead } from "@/hooks/mutations";
-import { initials } from "@/lib/format";
 import "@/styles/screens/notify.css";
 
 function NotificationsPage() {
   const [filter, setFilter] = useState<"all" | "unread">("all");
   const { data } = useNotifications();
-  const me = useMe().data?.profile ?? null;
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
   const act = useActOnNotification();
@@ -39,12 +38,7 @@ function NotificationsPage() {
             Preferences
           </Link>
           <NotificationsBell />
-          <span
-            className="avatar sm"
-            style={{ background: me?.avatar_color ?? "var(--accent)" }}
-          >
-            {me ? initials(me.full_name, me.email) : "DK"}
-          </span>
+          <TopbarAvatar />
         </div>
       </header>
 

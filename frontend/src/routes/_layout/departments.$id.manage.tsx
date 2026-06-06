@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   useDepartments,
   useProjects,
@@ -220,6 +221,7 @@ function DepartmentManagerPage() {
           <Icon name="plus" />
           New task
         </button>
+        <ThemeToggle />
         <span className="avatar sm" style={{ background: "var(--blue-600)" }}>
           {dept?.owner ? initials(dept.owner.full_name, dept.owner.email) : "JL"}
         </span>

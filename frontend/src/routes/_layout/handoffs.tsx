@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { openHandoffComposer } from "@/components/HandoffComposer";
+import { TopbarAvatar } from "@/components/TopbarAvatar";
 import { useHandoffs, useMe, useProfiles, useDepartments } from "@/hooks/queries";
 import { useResolveHandoff } from "@/hooks/mutations";
 import { initials, relativeTime, HANDOFF_STATUS } from "@/lib/format";
@@ -132,9 +133,7 @@ function HandoffInboxPage() {
           <Icon name="arrow-right-left" />
           New request
         </button>
-        <span className="avatar sm" style={{ background: me?.profile?.avatar_color ?? "var(--red-600)" }}>
-          {initials(me?.profile?.full_name, me?.profile?.email)}
-        </span>
+        <TopbarAvatar />
       </header>
 
       <div className="hi scr-handoff">

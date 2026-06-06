@@ -3,10 +3,9 @@ import { guardOrgPermission } from "@/lib/rbac"
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { useTheme } from "@/components/ThemeProvider";
-import { useMe, useOrg, useNotificationPrefs } from "@/hooks/queries";
+import { TopbarAvatar } from "@/components/TopbarAvatar";
+import { useOrg, useNotificationPrefs } from "@/hooks/queries";
 import { useSetNotificationPref, useSetNotificationPause } from "@/hooks/mutations";
-import { initials } from "@/lib/format";
 import type { Database } from "@/lib/database.types";
 import "@/styles/screens/notify.css";
 import "@/styles/screens/notifyprefs.css";
@@ -63,8 +62,6 @@ function nextMondayAt9(): string {
 }
 
 function NotificationPreferencesPage() {
-  const { theme, toggle } = useTheme();
-  const me = useMe().data?.profile ?? null;
   const orgId = useOrg().data?.id ?? null;
   const { data } = useNotificationPrefs();
   const setPref = useSetNotificationPref();
@@ -114,8 +111,6 @@ function NotificationPreferencesPage() {
     if (orgId) setPause.mutate({ orgId, paused: next, snoozeUntil });
   };
 
-  const initialsText = me ? initials(me.full_name, me.email) : "··";
-
   return (
     <>
       <header className="topbar">
@@ -140,12 +135,7 @@ function NotificationPreferencesPage() {
           </span>
         </div>
         <div className="spacer" />
-        <button className="icon-btn" onClick={toggle} aria-label="Toggle theme">
-          <Icon name={theme === "dark" ? "sun" : "moon-star"} />
-        </button>
-        <span className="avatar sm" style={{ background: me?.avatar_color ?? "var(--indigo-500)" }}>
-          {initialsText}
-        </span>
+        <TopbarAvatar />
       </header>
 
       <div className="page">
