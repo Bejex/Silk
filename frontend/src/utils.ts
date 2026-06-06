@@ -1,7 +1,7 @@
 import { AxiosError } from "axios"
 import type { ApiError } from "./client"
 
-function extractErrorMessage(err: ApiError): string {
+export function extractErrorMessage(err: ApiError): string {
   if (err instanceof AxiosError) {
     return err.message
   }
@@ -11,6 +11,17 @@ function extractErrorMessage(err: ApiError): string {
     return errDetail[0].msg
   }
   return errDetail || "Something went wrong."
+}
+
+export function loginErrorMessage(err: unknown): string {
+  if (err instanceof AxiosError) {
+    const status = err.response?.status
+    if (status === 400) return "Invalid email or password"
+    if (!err.response || (status != null && status >= 500)) {
+      return "Server unavailable — check that the backend and database are running"
+    }
+  }
+  return extractErrorMessage(err as ApiError)
 }
 
 export const handleError = function (

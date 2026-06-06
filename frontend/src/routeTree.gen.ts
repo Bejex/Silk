@@ -23,6 +23,7 @@ import { Route as LayoutNotificationsRouteImport } from './routes/_layout/notifi
 import { Route as LayoutHandoffsRouteImport } from './routes/_layout/handoffs'
 import { Route as LayoutDepartmentsRouteImport } from './routes/_layout/departments'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
+import { Route as LayoutProjectsIndexRouteImport } from './routes/_layout/projects.index'
 import { Route as LayoutTasksKeyRouteImport } from './routes/_layout/tasks.$key'
 import { Route as LayoutSettingsNotificationsRouteImport } from './routes/_layout/settings.notifications'
 import { Route as LayoutProjectsNewRouteImport } from './routes/_layout/projects.new'
@@ -99,6 +100,11 @@ const LayoutAdminRoute = LayoutAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutProjectsIndexRoute = LayoutProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutTasksKeyRoute = LayoutTasksKeyRouteImport.update({
   id: '/tasks/$key',
   path: '/tasks/$key',
@@ -151,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/projects/new': typeof LayoutProjectsNewRoute
   '/settings/notifications': typeof LayoutSettingsNotificationsRoute
   '/tasks/$key': typeof LayoutTasksKeyRoute
+  '/projects/': typeof LayoutProjectsIndexRoute
   '/departments/$id/manage': typeof LayoutDepartmentsIdManageRoute
   '/projects/$key/board/$dept': typeof LayoutProjectsKeyBoardDeptRoute
 }
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/projects/new': typeof LayoutProjectsNewRoute
   '/settings/notifications': typeof LayoutSettingsNotificationsRoute
   '/tasks/$key': typeof LayoutTasksKeyRoute
+  '/projects': typeof LayoutProjectsIndexRoute
   '/departments/$id/manage': typeof LayoutDepartmentsIdManageRoute
   '/projects/$key/board/$dept': typeof LayoutProjectsKeyBoardDeptRoute
 }
@@ -195,6 +203,7 @@ export interface FileRoutesById {
   '/_layout/projects/new': typeof LayoutProjectsNewRoute
   '/_layout/settings/notifications': typeof LayoutSettingsNotificationsRoute
   '/_layout/tasks/$key': typeof LayoutTasksKeyRoute
+  '/_layout/projects/': typeof LayoutProjectsIndexRoute
   '/_layout/departments/$id/manage': typeof LayoutDepartmentsIdManageRoute
   '/_layout/projects/$key/board/$dept': typeof LayoutProjectsKeyBoardDeptRoute
 }
@@ -218,6 +227,7 @@ export interface FileRouteTypes {
     | '/projects/new'
     | '/settings/notifications'
     | '/tasks/$key'
+    | '/projects/'
     | '/departments/$id/manage'
     | '/projects/$key/board/$dept'
   fileRoutesByTo: FileRoutesByTo
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/projects/new'
     | '/settings/notifications'
     | '/tasks/$key'
+    | '/projects'
     | '/departments/$id/manage'
     | '/projects/$key/board/$dept'
   id:
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/_layout/projects/new'
     | '/_layout/settings/notifications'
     | '/_layout/tasks/$key'
+    | '/_layout/projects/'
     | '/_layout/departments/$id/manage'
     | '/_layout/projects/$key/board/$dept'
   fileRoutesById: FileRoutesById
@@ -374,6 +386,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdminRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/projects/': {
+      id: '/_layout/projects/'
+      path: '/projects'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof LayoutProjectsIndexRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/tasks/$key': {
       id: '/_layout/tasks/$key'
       path: '/tasks/$key'
@@ -465,6 +484,7 @@ interface LayoutRouteChildren {
   LayoutProjectsKeyRoute: typeof LayoutProjectsKeyRouteWithChildren
   LayoutProjectsNewRoute: typeof LayoutProjectsNewRoute
   LayoutTasksKeyRoute: typeof LayoutTasksKeyRoute
+  LayoutProjectsIndexRoute: typeof LayoutProjectsIndexRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
@@ -479,6 +499,7 @@ const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutProjectsKeyRoute: LayoutProjectsKeyRouteWithChildren,
   LayoutProjectsNewRoute: LayoutProjectsNewRoute,
   LayoutTasksKeyRoute: LayoutTasksKeyRoute,
+  LayoutProjectsIndexRoute: LayoutProjectsIndexRoute,
 }
 
 const LayoutRouteWithChildren =

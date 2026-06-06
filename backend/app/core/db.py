@@ -21,8 +21,7 @@ def init_db(session: Session) -> None:
         )
         crud.create_user(session=session, user_create=user_in)
         org = session.exec(select(Organization)).first()
-        if org and not org.setup_complete:
+        if org:
             org.name = "SilkJira"
-            org.setup_complete = True
             session.add(org)
             session.commit()

@@ -146,6 +146,8 @@ export default function HandoffComposer() {
   const stop = (e: React.MouseEvent) => e.stopPropagation();
   const noSender = fromOptions.length === 0;
 
+  if (!open) return null;
+
   return (
     <div
       className={`scr-scrim${open ? " open" : ""}`}

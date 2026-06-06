@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { useState } from "react"
 import { Icon } from "@/components/Icon"
 import { getSetupRedirect, signInWithPassword } from "@/lib/auth"
+import { loginErrorMessage } from "@/utils"
 import "@/styles/screens/login.css"
 
 function LoginPage() {
@@ -20,8 +21,8 @@ function LoginPage() {
       await signInWithPassword(email, password)
       const dest = await getSetupRedirect()
       navigate({ to: dest })
-    } catch {
-      setError("Invalid email or password")
+    } catch (err) {
+      setError(loginErrorMessage(err))
       setBusy(false)
     }
   }

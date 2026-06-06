@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { TopbarAvatar } from "@/components/TopbarAvatar";
 import { useDepartments, useProfiles, useOrg } from "@/hooks/queries";
 import {
   useCreateDepartment,
@@ -105,9 +106,7 @@ function DepartmentsAdminPage() {
             New department
           </button>
         )}
-        <span className="avatar sm" style={{ background: "var(--indigo-500)" }}>
-          DK
-        </span>
+        <TopbarAvatar />
       </header>
 
       {empty ? (
@@ -351,7 +350,7 @@ function DeptDetail({
             <div className="mt-row" key={m.id}>
               <div className="mt-who">
                 <Avatar profile={m.profile} cls="sm" />
-                <span className="nm">{m.profile?.full_name ?? "Unknown"}</span>
+                <span className="nm">{m.profile?.full_name ?? m.profile?.email ?? "Unknown"}</span>
               </div>
               <div className="mt-email">{m.profile?.email ?? ""}</div>
               <div>

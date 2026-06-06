@@ -7,6 +7,7 @@ import { useInviteUser } from "@/hooks/mutations";
 import { initials, relativeTime } from "@/lib/format";
 import { ORG_ROLE_LABEL } from "@/lib/enums";
 import { LogoUpload } from "@/components/LogoUpload";
+import { TopbarAvatar } from "@/components/TopbarAvatar";
 import "@/styles/screens/users.css";
 
 /* Org admin · People. Ported from the Orbit prototype: a directory table of
@@ -120,9 +121,7 @@ function UsersAdminPage() {
           <Icon name="user-plus" />
           Invite user
         </button>
-        <span className="avatar sm" style={{ background: "var(--indigo-500)" }}>
-          DK
-        </span>
+        <TopbarAvatar />
       </header>
 
       {/* sub-tabs */}

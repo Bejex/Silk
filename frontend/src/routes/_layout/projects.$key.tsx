@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
 import { Icon } from "@/components/Icon";
+import { TopbarAvatar } from "@/components/TopbarAvatar";
 import { useProject, useWorkstreamTasks, useProfiles, type ProjectDepartmentNode } from "@/hooks/queries";
 import { HEALTH, WS_STATUS, shortDate, initials } from "@/lib/format";
 import { workstreamStatusFromDb } from "@/lib/enums";
@@ -220,9 +221,7 @@ function ProjectFlowPage() {
         <button className="icon-btn" data-toggle-theme aria-label="Toggle theme">
           <Icon name="moon-star" />
         </button>
-        <span className="avatar sm" style={{ background: "var(--indigo-500)" }}>
-          DK
-        </span>
+        <TopbarAvatar />
       </header>
 
       <div className="scr-flow">

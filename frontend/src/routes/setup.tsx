@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Icon } from "@/components/Icon";
-import { useOrg } from "@/hooks/queries";
+import { useOrg, useMe } from "@/hooks/queries";
+import { initials } from "@/lib/format";
 import {
   useCreateDepartment,
   useInviteUser,
@@ -21,12 +22,6 @@ const COLORS: [string, string][] = [
   ["var(--slate-500)", "slate"],
 ];
 const ICONS = ["code-xml", "palette", "megaphone", "scale", "building-2", "briefcase"];
-
-// owners available during first run: just the admin + unassigned
-const OWNERS: Record<string, { name: string; initials: string; color: string }> = {
-  "": { name: "Unassigned", initials: "", color: "" },
-  dk: { name: "Dana Keller (You)", initials: "DK", color: "var(--indigo-500)" },
-};
 
 const ROLE_LABEL: Record<string, string> = { share: "Shareholder", admin: "Admin", member: "Member" };
 // prototype role values -> hook's orgRole enum
@@ -58,25 +53,57 @@ type Person = {
 function SetupPage() {
   const navigate = useNavigate();
   const { data: org } = useOrg();
+  const me = useMe().data?.profile ?? null;
   const createDepartment = useCreateDepartment();
   const inviteUser = useInviteUser();
   const completeSetup = useCompleteSetup();
+
+  const adminOwnerKey = me?.id ?? "admin";
+  const owners = useMemo(() => {
+    const base: Record<string, { name: string; initials: string; color: string }> = {
+      "": { name: "Unassigned", initials: "", color: "" },
+    };
+    if (me) {
+      base[adminOwnerKey] = {
+        name: `${me.full_name || me.email} (You)`,
+        initials: initials(me.full_name, me.email),
+        color: me.avatar_color,
+      };
+    }
+    return base;
+  }, [me, adminOwnerKey]);
 
   const [step, setStep] = useState<1 | 2>(1);
   const [done, setDone] = useState(false);
   const [finishing, setFinishing] = useState(false);
 
   const [deps, setDeps] = useState<Dep[]>([
-    { id: 1, name: "Engineering", color: "var(--blue-500)", icon: "code-xml", owner: "dk" },
+    { id: 1, name: "Engineering", color: "var(--blue-500)", icon: "code-xml", owner: "" },
     { id: 2, name: "Design", color: "var(--indigo-500)", icon: "palette", owner: "" },
-    { id: 3, name: "Legal", color: "var(--red-500)", icon: "scale", owner: "dk" },
+    { id: 3, name: "Legal", color: "var(--red-500)", icon: "scale", owner: "" },
   ]);
-  const [people, setPeople] = useState<Person[]>([
-    { id: 1, email: "dana@northwind.co", name: "Dana Keller", initials: "DK", color: "var(--indigo-500)", role: "admin", dept: "", you: true },
-    { id: 2, email: "maya.chen@northwind.co", name: "", initials: "MC", color: "var(--green-600)", role: "member", dept: "Engineering", you: false },
-  ]);
+  const [people, setPeople] = useState<Person[]>([]);
   const [depSeq, setDepSeq] = useState(4);
-  const [perSeq, setPerSeq] = useState(3);
+  const [perSeq, setPerSeq] = useState(2);
+
+  useEffect(() => {
+    if (!me) return;
+    setPeople((prev) => {
+      if (prev.some((p) => p.you)) return prev;
+      return [
+        {
+          id: 1,
+          email: me.email,
+          name: me.full_name ?? "",
+          initials: initials(me.full_name, me.email),
+          color: me.avatar_color,
+          role: "admin",
+          dept: "",
+          you: true,
+        },
+      ];
+    });
+  }, [me]);
 
   const [pickColor, setPickColor] = useState(COLORS[0][0]);
   const [pickIcon, setPickIcon] = useState(ICONS[0]);
@@ -174,7 +201,7 @@ function SetupPage() {
               </svg>
               <span className="nm">Orbit</span>
             </span>
-            <div className="setup-eyebrow">First-run setup · Northwind</div>
+            <div className="setup-eyebrow">First-run setup · {org?.name ?? "Your workspace"}</div>
             <h1 className="setup-title">Let&apos;s set up your organization.</h1>
             <p className="setup-sub">
               Two quick steps and you&apos;re ready to delegate work. Nothing here is permanent — you can change
@@ -279,9 +306,9 @@ function SetupPage() {
                           value={depOwner}
                           onChange={(e) => setDepOwner(e.target.value)}
                         >
-                          {Object.keys(OWNERS).map((k) => (
+                          {Object.keys(owners).map((k) => (
                             <option key={k} value={k}>
-                              {OWNERS[k].name}
+                              {owners[k].name}
                             </option>
                           ))}
                         </select>
@@ -304,7 +331,7 @@ function SetupPage() {
                 )}
                 <div className="row-list" id="dep-list">
                   {deps.map((d) => {
-                    const o = OWNERS[d.owner] || OWNERS[""];
+                    const o = owners[d.owner] || owners[""];
                     return (
                       <div className="erow" data-dep={d.id} key={d.id}>
                         <span className="tile" style={{ background: d.color }}>

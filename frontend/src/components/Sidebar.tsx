@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { BrandMark } from "@/components/BrandMark";
 import { WorkspaceMenu } from "@/components/WorkspaceMenu";
 import { useTheme } from "@/components/ThemeProvider";
-import { useMe, useNotifications, useProfiles } from "@/hooks/queries";
+import { useMe, useNotifications, useProfiles, useOrg, useProjects, useDepartments, useHandoffs } from "@/hooks/queries";
 import { initials } from "@/lib/format";
 import { ORG_ROLE_LABEL } from "@/lib/enums";
 import { signOut } from "@/lib/auth";
@@ -41,8 +41,8 @@ const VARIANTS: Record<Variant, { org: OrgBlock; user: UserBlock; groups: NavGro
         label: "Oversight",
         items: [
           { key: "portfolio", label: "Portfolio", icon: "layout-dashboard", href: "/" },
-          { key: "projects", label: "Projects", icon: "folder-kanban", href: "/", count: 6 },
-          { key: "departments", label: "Departments", icon: "building-2", href: "/departments", count: 12 },
+          { key: "projects", label: "Projects", icon: "folder-kanban", href: "/projects" },
+          { key: "departments", label: "Departments", icon: "building-2", href: "/departments" },
         ],
       },
     ],
@@ -73,9 +73,9 @@ const VARIANTS: Record<Variant, { org: OrgBlock; user: UserBlock; groups: NavGro
         label: "Manage",
         items: [
           { key: "overview", label: "Overview", icon: "gauge", href: "/departments/engineering/manage" },
-          { key: "team", label: "My team", icon: "users", count: 5 }, // stub: no design
-          { key: "tasks", label: "Tasks", icon: "list-checks", count: 17 }, // stub: no design
-          { key: "handoffs", label: "Hand-offs", icon: "arrow-right-left", href: "/handoffs", count: 3 },
+          { key: "team", label: "My team", icon: "users" }, // stub: no design
+          { key: "tasks", label: "Tasks", icon: "list-checks" }, // stub: no design
+          { key: "handoffs", label: "Hand-offs", icon: "arrow-right-left", href: "/handoffs" },
         ],
       },
       {
@@ -98,6 +98,11 @@ function resolveNav(pathname: string): { variant: Variant; activeKey: string } {
   if (pathname.startsWith("/departments")) return { variant: "admin", activeKey: "departments" };
   if (pathname.startsWith("/projects")) return { variant: "oversight", activeKey: "projects" };
   return { variant: "oversight", activeKey: "portfolio" }; // "/"
+}
+
+function withCount(item: NavItem, count: number | undefined): NavItem {
+  if (count == null || count <= 0) return { ...item, count: undefined };
+  return { ...item, count };
 }
 
 function NavLink({ item, active }: { item: NavItem; active: boolean }) {
@@ -133,6 +138,36 @@ export function Sidebar() {
   const [wsOpen, setWsOpen] = useState(false);
   const unread = useNotifications().data?.unreadCount ?? 0;
   const memberCount = useProfiles().data?.length ?? 0;
+  const org = useOrg().data;
+  const projectCount = useProjects().data?.projects.length ?? 0;
+  const deptCount = useDepartments().data?.length ?? 0;
+  const pendingHandoffs =
+    useHandoffs().data?.filter((h) => h.status === "pending").length ?? 0;
+
+  const orgName = org?.name ?? cfg.org.name;
+  const orgInitial = orgName.trim().charAt(0).toUpperCase() || cfg.org.ico;
+  const orgBlock: OrgBlock = {
+    ...cfg.org,
+    name: orgName,
+    ico: orgInitial,
+  };
+
+  // Apply live badge counts per persona.
+  const liveGroups = cfg.groups.map((g) => ({
+    ...g,
+    items: g.items.map((item) => {
+      if (variant === "oversight" && item.key === "projects") {
+        return withCount(item, projectCount);
+      }
+      if (variant === "oversight" && item.key === "departments") {
+        return withCount(item, deptCount);
+      }
+      if (variant === "manage" && item.key === "handoffs") {
+        return withCount(item, pendingHandoffs);
+      }
+      return item;
+    }),
+  }));
 
   // Close the workspace menu on any outside click (the trigger + menu stop propagation).
   useEffect(() => {
@@ -143,7 +178,7 @@ export function Sidebar() {
   }, [wsOpen]);
 
   // Notifications nav item with a live unread badge, shown on every persona.
-  const groups = cfg.groups.map((g, i) =>
+  const groups = liveGroups.map((g, i) =>
     i === cfg.groups.length - 1
       ? {
           ...g,
@@ -192,20 +227,20 @@ export function Sidebar() {
           setWsOpen((v) => !v);
         }}
       >
-        <span className="ico" style={cfg.org.color ? { background: cfg.org.color } : undefined}>
-          {cfg.org.ico}
+        <span className="ico" style={orgBlock.color ? { background: orgBlock.color } : undefined}>
+          {orgBlock.ico}
         </span>
         <span className="meta">
-          <span className="o">{cfg.org.name}</span>
-          <span className="p">{cfg.org.sub}</span>
+          <span className="o">{orgBlock.name}</span>
+          <span className="p">{orgBlock.sub}</span>
         </span>
         <Icon name="chevrons-up-down" className="chev" size={14} />
       </div>
       <WorkspaceMenu
         open={wsOpen}
         onClose={() => setWsOpen(false)}
-        orgName={cfg.org.name}
-        orgSub={cfg.org.sub}
+        orgName={orgBlock.name}
+        orgSub={orgBlock.sub}
         memberCount={memberCount}
       />
 

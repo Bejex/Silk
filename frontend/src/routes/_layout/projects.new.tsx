@@ -173,8 +173,8 @@ function CreateProjectPage() {
     const payload = {
       name: finalName,
       key: finalKey,
-      target_date: target,
-      description: desc.trim(),
+      ...(target ? { target_date: target } : {}),
+      ...(desc.trim() ? { description: desc.trim() } : {}),
       departments: departmentsPayload,
       edges: edgesPayload,
     };

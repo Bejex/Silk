@@ -307,6 +307,8 @@ export default function CommandPalette() {
   // Stable flat index per row so mousemove/click/active map onto the same list.
   let flatIndex = -1;
 
+  if (!open) return null;
+
   return (
     <div
       className={`cmd-scrim${open ? " open" : ""}`}
