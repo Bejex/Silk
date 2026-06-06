@@ -63,9 +63,8 @@
 .scr-users .ukebab .kb { width: 30px; height: 30px; border-radius: var(--r-sm); border: 0; background: transparent; color: var(--fg-soft); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .scr-users .ukebab .kb:hover { background: var(--surface-hover); color: var(--fg); }
 .scr-users .ukebab .kb svg { width: 17px; height: 17px; }
-.scr-users .ukebab .menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; width: 188px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--sh-overlay); padding: 6px;
-  opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
-.scr-users .ukebab.open .menu { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.scr-users .ukebab .menu { display: none; position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; width: 188px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--sh-overlay); padding: 6px; }
+.scr-users .ukebab.open .menu { display: block; }
 .scr-users .ukebab .opt { display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: var(--r-sm); cursor: pointer; font-size: var(--t-sm); color: var(--fg); }
 .scr-users .ukebab .opt:hover { background: var(--surface-hover); }
 .scr-users .ukebab .opt svg { width: 15px; height: 15px; color: var(--fg-soft); }

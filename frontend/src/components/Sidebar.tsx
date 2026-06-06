@@ -1,14 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { Icon } from "@/components/Icon";
 import { BrandMark } from "@/components/BrandMark";
 import { WorkspaceMenu } from "@/components/WorkspaceMenu";
-import { useTheme } from "@/components/ThemeProvider";
+import { UserMenu } from "@/components/UserMenu";
 import {
   useNotifications,
-  useProfiles,
   useOrg,
   useProjects,
   useDepartments,
@@ -17,7 +16,6 @@ import {
 import { usePermissions } from "@/hooks/usePermissions";
 import { initials } from "@/lib/format";
 import { ORG_ROLE_LABEL } from "@/lib/enums";
-import { signOut } from "@/lib/auth";
 
 const ROLE_BLURB: Record<string, string> = {
   admin: "Workspace admin",
@@ -140,12 +138,10 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
 
 export function Sidebar() {
   const pathname = useLocation().pathname ?? "/";
-  const navigate = useNavigate();
-  const { theme, toggle } = useTheme();
 
   const [wsOpen, setWsOpen] = useState(false);
+  const [userOpen, setUserOpen] = useState(false);
   const unread = useNotifications().data?.unreadCount ?? 0;
-  const memberCount = useProfiles().data?.length ?? 0;
   const org = useOrg().data;
   const projectCount = useProjects().data?.projects.length ?? 0;
   const deptCount = useDepartments().data?.length ?? 0;
@@ -203,12 +199,14 @@ export function Sidebar() {
         initials: initials(me.full_name, me.email),
         color: me.avatar_color,
         name: me.full_name || me.email,
+        email: me.email,
         role: ROLE_BLURB[me.org_role] ?? ORG_ROLE_LABEL[me.org_role] ?? "Member",
       }
     : {
         initials: "U",
         color: "var(--indigo-500)",
         name: "User",
+        email: "",
         role: "Member",
       };
 
@@ -219,10 +217,12 @@ export function Sidebar() {
     return () => document.removeEventListener("click", close);
   }, [wsOpen]);
 
-  async function handleSignOut() {
-    await signOut();
-    navigate({ to: "/login" });
-  }
+  useEffect(() => {
+    if (!userOpen) return;
+    const close = () => setUserOpen(false);
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, [userOpen]);
 
   return (
     <aside className="sidebar">
@@ -252,7 +252,6 @@ export function Sidebar() {
           onClose={() => setWsOpen(false)}
           orgName={orgName}
           orgSub={orgSub}
-          memberCount={memberCount}
         />
       </div>
 
@@ -270,15 +269,15 @@ export function Sidebar() {
       </div>
 
       <div className="sb-foot">
-        <button
-          className="side-link"
-          onClick={toggle}
-          style={{ border: 0, background: "transparent", width: "100%", textAlign: "left", cursor: "pointer" }}
+        <div
+          className={`user-menu${userOpen ? " open" : ""}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            setUserOpen((v) => !v);
+          }}
+          title="Account"
+          role="button"
         >
-          <Icon name={theme === "dark" ? "sun" : "moon-star"} />
-          Theme · <span>{theme === "dark" ? "Dark" : "Light"}</span>
-        </button>
-        <div className="user-menu" onClick={handleSignOut} title="Sign out" role="button">
           <span className="avatar sm" style={{ background: user.color }}>
             {user.initials}
           </span>
@@ -286,8 +285,16 @@ export function Sidebar() {
             <span className="nm">{user.name}</span>
             <span className="role">{user.role}</span>
           </span>
-          <Icon name="log-out" className="chev" size={14} />
+          <Icon name="chevrons-up-down" className="chev" size={14} />
         </div>
+        <UserMenu
+          open={userOpen}
+          onClose={() => setUserOpen(false)}
+          name={user.name}
+          email={user.email}
+          initials={user.initials}
+          color={user.color}
+        />
       </div>
     </aside>
   );

@@ -29,6 +29,36 @@
   opacity: 0; transform: translateY(-6px) scale(.98); pointer-events: none;
 }
 
+/* =========================================================================
+   USER / ACCOUNT POPOVER — mirrors .wsm but anchored above the footer row
+   ========================================================================= */
+.user-menu.open { background: var(--accent-tint); }
+.user-menu.open .nm { color: var(--accent-text); }
+.user-menu.open .chev { color: var(--accent-text); }
+
+.usm {
+  position: absolute;
+  bottom: 64px; left: 12px; right: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-overlay);
+  padding: 6px;
+  z-index: 40;
+  transform-origin: bottom left;
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.usm.closed {
+  opacity: 0; transform: translateY(6px) scale(.98); pointer-events: none;
+}
+.usm .wsm-current .avatar { flex: none; }
+.usm .wsm-current .meta { min-width: 0; line-height: 1.25; }
+.usm .wsm-current .nm { font-size: var(--t-sm); font-weight: var(--w-semibold); }
+.usm .wsm-current .sub {
+  font-size: var(--t-micro); color: var(--fg-soft);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
 /* current workspace header */
 .wsm-current {
   display: flex; align-items: center; gap: 10px;
