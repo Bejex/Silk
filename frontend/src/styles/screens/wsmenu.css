@@ -4,8 +4,6 @@
    scaffold dropped). Anchored to the real .sb-org block in the app sidebar.
    ========================================================================= */
 
-/* anchor the popover to the sidebar org block */
-.sidebar { position: relative; }
 .sb-org.open { background: var(--accent-tint); border: 1px solid var(--accent-tint-bd); }
 .sb-org.open .o { color: var(--accent-text); }
 .sb-org.open .chev { color: var(--accent-text); }
@@ -14,14 +12,11 @@
    THE POPOVER
    ========================================================================= */
 .wsm {
-  position: absolute;
-  top: 86px; left: 12px; right: 12px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   box-shadow: var(--sh-overlay);
   padding: 6px;
-  z-index: 40;
   transform-origin: top left;
   transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
@@ -29,32 +24,18 @@
   opacity: 0; transform: translateY(-6px) scale(.98); pointer-events: none;
 }
 
-/* =========================================================================
-   USER / ACCOUNT POPOVER — mirrors .wsm but anchored above the footer row
-   ========================================================================= */
-.user-menu.open { background: var(--accent-tint); }
-.user-menu.open .nm { color: var(--accent-text); }
-.user-menu.open .chev { color: var(--accent-text); }
-
-.usm {
-  position: absolute;
-  bottom: 64px; left: 12px; right: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  box-shadow: var(--sh-overlay);
-  padding: 6px;
-  z-index: 40;
-  transform-origin: bottom left;
-  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+/* signed-in user row inside workspace popover */
+.wsm-account {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 9px; border-radius: var(--r-sm);
 }
-.usm.closed {
-  opacity: 0; transform: translateY(6px) scale(.98); pointer-events: none;
+.wsm-account .avatar { flex: none; }
+.wsm-account .meta { min-width: 0; line-height: 1.25; overflow: hidden; }
+.wsm-account .nm {
+  font-size: var(--t-sm); font-weight: var(--w-semibold);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.usm .wsm-current .avatar { flex: none; }
-.usm .wsm-current .meta { min-width: 0; line-height: 1.25; }
-.usm .wsm-current .nm { font-size: var(--t-sm); font-weight: var(--w-semibold); }
-.usm .wsm-current .sub {
+.wsm-account .sub {
   font-size: var(--t-micro); color: var(--fg-soft);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
@@ -71,9 +52,15 @@
   display: flex; align-items: center; justify-content: center;
   font-size: 15px; font-weight: var(--w-bold);
 }
-.wsm-current .meta { min-width: 0; line-height: 1.25; }
-.wsm-current .nm { font-size: var(--t-sm); font-weight: var(--w-semibold); }
-.wsm-current .sub { font-size: var(--t-micro); color: var(--fg-soft); }
+.wsm-current .meta { min-width: 0; line-height: 1.25; overflow: hidden; }
+.wsm-current .nm {
+  font-size: var(--t-sm); font-weight: var(--w-semibold);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.wsm-current .sub {
+  font-size: var(--t-micro); color: var(--fg-soft);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .wsm-current .chk {
   margin-left: auto; flex: none;
   width: 20px; height: 20px; border-radius: var(--r-full);
@@ -120,8 +107,15 @@
 .wsm-item:hover { background: var(--surface-hover); color: var(--fg); }
 .wsm-item > svg { width: 16px; height: 16px; flex: none; color: var(--fg-soft); transition: color var(--dur) var(--ease); }
 .wsm-item:hover > svg { color: var(--fg-muted); }
-.wsm-item .label { flex: 1; }
-.wsm-item .trail { margin-left: auto; color: var(--fg-soft); font-size: var(--t-xs); display: flex; align-items: center; gap: 6px; }
+.wsm-item .label { flex: 1; min-width: 0; }
+.wsm-item .trail { margin-left: auto; color: var(--fg-soft); font-size: var(--t-xs); display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+/* theme row stacks in the narrow popover */
+.wsm .wsm-item:has(.theme-seg) {
+  flex-direction: column; align-items: stretch; gap: 8px;
+}
+.wsm .wsm-item:has(.theme-seg) .trail { margin-left: 0; }
+.wsm .theme-seg { width: 100%; justify-content: center; }
 
 /* mini theme segmented control inside the Switch-theme row */
 .theme-seg {

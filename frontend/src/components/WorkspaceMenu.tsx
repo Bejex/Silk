@@ -1,33 +1,38 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "@tanstack/react-router";
 import { Icon } from "@/components/Icon";
+import { useTheme } from "@/components/ThemeProvider";
+import { useAnchorPopover } from "@/hooks/useAnchorPopover";
+import { signOut } from "@/lib/auth";
 import "@/styles/screens/wsmenu.css";
-
-/* The workspace popover opened from the sidebar org block. Scoped to
- * workspace-level context: identity + a quick entry to workspace settings.
- * Personal actions (theme, sign out) live in the bottom user menu, and member
- * management lives in the "People" nav item — kept out of here to avoid
- * duplicate entry points. The parent (Sidebar) owns the trigger and
- * outside-click handling; this component only renders the popover, closes on
- * Escape, and stops click propagation so inside clicks don't dismiss it.
- *
- * Other-workspaces is a single-org MVP — kept hidden (the prototype's preview
- * scaffold). */
 
 export function WorkspaceMenu({
   open,
   onClose,
+  anchorRef,
   orgName,
   orgSub,
+  userName,
+  userEmail,
+  userInitials,
+  userColor,
 }: {
   open: boolean;
   onClose: () => void;
+  anchorRef: RefObject<HTMLElement | null>;
   orgName: string;
   orgSub: string;
+  userName: string;
+  userEmail: string;
+  userInitials: string;
+  userColor: string;
 }) {
   const navigate = useNavigate();
+  const { theme, setTheme } = useTheme();
+  const style = useAnchorPopover(open, anchorRef, "below");
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -37,9 +42,15 @@ export function WorkspaceMenu({
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
-    <div className={`wsm${open ? "" : " closed"}`} onClick={(e) => e.stopPropagation()}>
-      {/* current workspace */}
+  async function handleSignOut() {
+    await signOut();
+    navigate({ to: "/login" });
+  }
+
+  if (!open || typeof document === "undefined") return null;
+
+  return createPortal(
+    <div className="wsm" style={style} onClick={(e) => e.stopPropagation()}>
       <div className="wsm-current">
         <span className="ico">{orgName.charAt(0)}</span>
         <span className="meta">
@@ -51,7 +62,6 @@ export function WorkspaceMenu({
         </span>
       </div>
 
-      {/* other workspaces (hidden in single-org MVP) */}
       <div className="wsm-others" hidden>
         <div className="wsm-div"></div>
         <div className="ws-link">
@@ -74,19 +84,55 @@ export function WorkspaceMenu({
 
       <div className="wsm-div"></div>
 
-      {/* actions */}
       <div className="wsm-list">
         <div
           className="wsm-item"
           onClick={() => {
-            onClose()
-            navigate({ to: "/settings/notifications" })
+            onClose();
+            navigate({ to: "/settings/notifications" });
           }}
         >
           <Icon name="settings-2" />
           <span className="label">Workspace settings</span>
         </div>
+
+        <div className="wsm-div"></div>
+
+        <div className="wsm-account">
+          <span className="avatar sm" style={{ background: userColor }}>
+            {userInitials}
+          </span>
+          <span className="meta">
+            <div className="nm">{userName}</div>
+            <div className="sub">{userEmail}</div>
+          </span>
+        </div>
+
+        <div className="wsm-item">
+          <Icon name="sun-moon" />
+          <span className="label">Theme</span>
+          <span className="trail">
+            <span className="theme-seg">
+              <button className={theme === "light" ? "on" : ""} onClick={() => setTheme("light")}>
+                <Icon name="sun" />
+                Light
+              </button>
+              <button className={theme === "dark" ? "on" : ""} onClick={() => setTheme("dark")}>
+                <Icon name="moon" />
+                Dark
+              </button>
+            </span>
+          </span>
+        </div>
+
+        <div className="wsm-div"></div>
+
+        <div className="wsm-item danger" onClick={handleSignOut} data-testid="sign-out">
+          <Icon name="log-out" />
+          <span className="label">Sign out</span>
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

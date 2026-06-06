@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { Icon } from "@/components/Icon";
 import { BrandMark } from "@/components/BrandMark";
 import { WorkspaceMenu } from "@/components/WorkspaceMenu";
-import { UserMenu } from "@/components/UserMenu";
 import {
   useNotifications,
   useOrg,
@@ -15,13 +14,6 @@ import {
 } from "@/hooks/queries";
 import { usePermissions } from "@/hooks/usePermissions";
 import { initials } from "@/lib/format";
-import { ORG_ROLE_LABEL } from "@/lib/enums";
-
-const ROLE_BLURB: Record<string, string> = {
-  admin: "Workspace admin",
-  shareholder: "Board observer",
-  member: "Member",
-};
 
 const ORG_SUB: Record<string, string> = {
   admin: "Admin · Settings",
@@ -140,7 +132,7 @@ export function Sidebar() {
   const pathname = useLocation().pathname ?? "/";
 
   const [wsOpen, setWsOpen] = useState(false);
-  const [userOpen, setUserOpen] = useState(false);
+  const orgRef = useRef<HTMLDivElement>(null);
   const unread = useNotifications().data?.unreadCount ?? 0;
   const org = useOrg().data;
   const projectCount = useProjects().data?.projects.length ?? 0;
@@ -200,14 +192,12 @@ export function Sidebar() {
         color: me.avatar_color,
         name: me.full_name || me.email,
         email: me.email,
-        role: ROLE_BLURB[me.org_role] ?? ORG_ROLE_LABEL[me.org_role] ?? "Member",
       }
     : {
         initials: "U",
         color: "var(--indigo-500)",
         name: "User",
         email: "",
-        role: "Member",
       };
 
   useEffect(() => {
@@ -216,13 +206,6 @@ export function Sidebar() {
     document.addEventListener("click", close);
     return () => document.removeEventListener("click", close);
   }, [wsOpen]);
-
-  useEffect(() => {
-    if (!userOpen) return;
-    const close = () => setUserOpen(false);
-    document.addEventListener("click", close);
-    return () => document.removeEventListener("click", close);
-  }, [userOpen]);
 
   return (
     <aside className="sidebar">
@@ -233,8 +216,10 @@ export function Sidebar() {
         </div>
 
         <div
+          ref={orgRef}
           className={`sb-org${wsOpen ? " open" : ""}`}
           role="button"
+          data-testid="user-menu"
           onClick={(e) => {
             e.stopPropagation();
             setWsOpen((v) => !v);
@@ -250,8 +235,13 @@ export function Sidebar() {
         <WorkspaceMenu
           open={wsOpen}
           onClose={() => setWsOpen(false)}
+          anchorRef={orgRef}
           orgName={orgName}
           orgSub={orgSub}
+          userName={user.name}
+          userEmail={user.email}
+          userInitials={user.initials}
+          userColor={user.color}
         />
       </div>
 
@@ -266,35 +256,6 @@ export function Sidebar() {
             </nav>
           </div>
         ))}
-      </div>
-
-      <div className="sb-foot">
-        <div
-          className={`user-menu${userOpen ? " open" : ""}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            setUserOpen((v) => !v);
-          }}
-          title="Account"
-          role="button"
-        >
-          <span className="avatar sm" style={{ background: user.color }}>
-            {user.initials}
-          </span>
-          <span className="meta">
-            <span className="nm">{user.name}</span>
-            <span className="role">{user.role}</span>
-          </span>
-          <Icon name="chevrons-up-down" className="chev" size={14} />
-        </div>
-        <UserMenu
-          open={userOpen}
-          onClose={() => setUserOpen(false)}
-          name={user.name}
-          email={user.email}
-          initials={user.initials}
-          color={user.color}
-        />
       </div>
     </aside>
   );
