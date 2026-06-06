@@ -18,6 +18,7 @@ import {
   type DragEndEvent,
 } from "@dnd-kit/core";
 import { Icon } from "@/components/Icon";
+import { ProjectTabs } from "@/components/ProjectTabs";
 import { useOrg, useProfiles, useProject, useWorkstreamTasks, type ProjectDepartmentNode } from "@/hooks/queries";
 import { useQuickAddTask, useReassignTask, useSetTaskStatus } from "@/hooks/mutations";
 import { initials, TASK_STATUS, HEALTH } from "@/lib/format";
@@ -472,24 +473,7 @@ function WorkstreamBoardPage() {
             </div>
           </div>
         </div>
-        <div className="proj-tabs">
-          <Link className="ptab" to="/projects/$key" params={{ key: key }}>
-            <Icon name="git-branch" />
-            Flow
-          </Link>
-          <div className="ptab active">
-            <Icon name="columns-3" />
-            Board
-          </div>
-          <Link className="ptab" to="/handoffs">
-            <Icon name="arrow-right-left" />
-            Hand-offs
-          </Link>
-          <div className="ptab" style={{ cursor: "default", opacity: 0.7 }} title="Not yet designed">
-            <Icon name="history" />
-            Activity
-          </div>
-        </div>
+        <ProjectTabs projectKey={key} boardDeptId={deptId} />
       </div>
 
       {/* filter bar */}

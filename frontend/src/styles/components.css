@@ -495,9 +495,10 @@ section.block { padding-top: 56px; scroll-margin-top: 24px; }
 .app-side .ws .meta .p { font-size: 10px; color: var(--fg-soft); }
 .app-side .ws .chev { margin-left: auto; color: var(--fg-soft); }
 .side-sec { font-size: 10px; font-weight: var(--w-semibold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-soft); padding: 12px 9px 5px; }
-.side-link { display: flex; align-items: center; gap: 9px; padding: 6px 9px; border-radius: var(--r-sm); font-size: var(--t-sm); font-weight: var(--w-medium); color: var(--fg-secondary); cursor: pointer; }
+.side-link { display: flex; align-items: center; gap: 9px; padding: 6px 9px; border-radius: var(--r-sm); font-size: var(--t-sm); font-weight: var(--w-medium); color: var(--fg-secondary); cursor: pointer; text-decoration: none; outline: none; }
 .side-link svg { width: 16px; height: 16px; color: var(--fg-soft); }
 .side-link:hover { background: var(--surface-hover); color: var(--fg); }
+.side-link:focus-visible { box-shadow: 0 0 0 2px var(--accent-tint-bd); }
 .side-link.active { background: var(--accent-tint); color: var(--accent-text); }
 .side-link.active svg { color: var(--accent-text); }
 .side-link .count { margin-left: auto; font-size: var(--t-micro); color: var(--fg-soft); font-family: var(--mono); }
