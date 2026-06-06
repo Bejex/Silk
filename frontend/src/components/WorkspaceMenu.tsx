@@ -12,18 +12,10 @@ export function WorkspaceMenu({
   open,
   onClose,
   anchorRef,
-  displayName,
-  userInitial,
-  avatarColor,
-  orgName,
 }: {
   open: boolean;
   onClose: () => void;
   anchorRef: RefObject<HTMLElement | null>;
-  displayName: string;
-  userInitial: string;
-  avatarColor: string;
-  orgName: string;
 }) {
   const navigate = useNavigate();
   const style = useAnchorPopover(open, anchorRef, "below");
@@ -45,21 +37,6 @@ export function WorkspaceMenu({
 
   return createPortal(
     <div className="wsm" style={style} onClick={(e) => e.stopPropagation()}>
-      <div className="wsm-current">
-        <span className="ico" style={{ background: avatarColor }}>
-          {userInitial}
-        </span>
-        <span className="meta">
-          <div className="nm">{displayName}</div>
-          <div className="sub">{orgName}</div>
-        </span>
-        <span className="chk">
-          <Icon name="check" />
-        </span>
-      </div>
-
-      <div className="wsm-div"></div>
-
       <div className="wsm-list">
         <div className="wsm-item danger" onClick={handleSignOut} data-testid="sign-out">
           <Icon name="log-out" />

@@ -7,7 +7,6 @@ import { BrandMark } from "@/components/BrandMark";
 import { WorkspaceMenu } from "@/components/WorkspaceMenu";
 import {
   useNotifications,
-  useOrg,
   useProjects,
   useDepartments,
   useHandoffs,
@@ -128,7 +127,6 @@ export function Sidebar() {
   const [wsOpen, setWsOpen] = useState(false);
   const orgRef = useRef<HTMLDivElement>(null);
   const unread = useNotifications().data?.unreadCount ?? 0;
-  const org = useOrg().data;
   const projectCount = useProjects().data?.projects.length ?? 0;
   const deptCount = useDepartments().data?.length ?? 0;
   const pendingHandoffs =
@@ -172,7 +170,6 @@ export function Sidebar() {
   const allItems = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   const activeKey = resolveActiveKey(pathname, allItems);
 
-  const orgName = org?.name ?? "Workspace";
   const displayName = me?.full_name?.trim() || me?.email || "Account";
   const userInitial = initials(me?.full_name, me?.email);
   const avatarColor = me?.avatar_color ?? "var(--accent)";
@@ -207,7 +204,6 @@ export function Sidebar() {
           </span>
           <span className="meta">
             <span className="o">{displayName}</span>
-            <span className="p">{orgName}</span>
           </span>
           <Icon name="chevrons-up-down" className="chev" size={14} />
         </div>
@@ -215,10 +211,6 @@ export function Sidebar() {
           open={wsOpen}
           onClose={() => setWsOpen(false)}
           anchorRef={orgRef}
-          displayName={displayName}
-          userInitial={userInitial}
-          avatarColor={avatarColor}
-          orgName={orgName}
         />
       </div>
 

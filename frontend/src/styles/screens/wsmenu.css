@@ -24,37 +24,6 @@
   opacity: 0; transform: translateY(-6px) scale(.98); pointer-events: none;
 }
 
-/* current workspace header */
-.wsm-current {
-  display: flex; align-items: center; gap: 10px;
-  padding: 9px 9px 9px 8px;
-  border-radius: var(--r-sm);
-}
-.wsm-current .ico {
-  width: 34px; height: 34px; border-radius: var(--r-sm);
-  background: var(--accent); color: #fff; flex: none;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 15px; font-weight: var(--w-bold);
-}
-.wsm-current .meta { min-width: 0; line-height: 1.25; overflow: hidden; }
-.wsm-current .nm {
-  font-size: var(--t-sm); font-weight: var(--w-semibold);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.wsm-current .sub {
-  font-size: var(--t-micro); color: var(--fg-soft);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.wsm-current .chk {
-  margin-left: auto; flex: none;
-  width: 20px; height: 20px; border-radius: var(--r-full);
-  background: var(--accent); color: #fff;
-  display: flex; align-items: center; justify-content: center;
-}
-.wsm-current .chk svg { width: 12px; height: 12px; }
-
-.wsm-div { height: 1px; background: var(--border-subtle); margin: 6px 4px; }
-
 /* action items */
 .wsm-list { display: flex; flex-direction: column; gap: 1px; }
 .wsm-item {
