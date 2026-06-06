@@ -4,9 +4,11 @@ import { Icon } from "@/components/Icon";
 import { ProjectGrid } from "@/components/ProjectGrid";
 import { TopbarAvatar } from "@/components/TopbarAvatar";
 import { useProjects } from "@/hooks/queries";
+import { usePermissions } from "@/hooks/usePermissions";
 import "@/styles/screens/portfolio.css";
 
-function ProjectsPage() {
+export function ProjectsPage() {
+  const { canCreateProject } = usePermissions();
   const { data, isLoading } = useProjects();
   const projects = data?.projects ?? [];
 
@@ -20,10 +22,12 @@ function ProjectsPage() {
           Search projects, gates, people
           <span className="k">⌘K</span>
         </div>
-        <Link className="btn btn-primary" to="/projects/new">
-          <Icon name="plus" />
-          New project
-        </Link>
+        {canCreateProject && (
+          <Link className="btn btn-primary" to="/projects/new">
+            <Icon name="plus" />
+            New project
+          </Link>
+        )}
         <TopbarAvatar />
       </header>
 

@@ -6,6 +6,7 @@ import { Icon } from "@/components/Icon";
 import { ProjectGrid } from "@/components/ProjectGrid";
 import { TopbarAvatar } from "@/components/TopbarAvatar";
 import { useProjects } from "@/hooks/queries";
+import { usePermissions } from "@/hooks/usePermissions";
 import { HEALTH, isOverdue, initials } from "@/lib/format";
 import "@/styles/screens/portfolio.css";
 
@@ -16,6 +17,7 @@ import "@/styles/screens/portfolio.css";
 
 function PortfolioPage() {
   const navigate = useNavigate();
+  const { canCreateProject } = usePermissions();
   const { data, isLoading } = useProjects();
   const projects = data?.projects ?? [];
   const gateQueue = data?.gateQueue ?? [];
@@ -41,10 +43,12 @@ function PortfolioPage() {
           Search projects, gates, people
           <span className="k">⌘K</span>
         </div>
-        <Link className="btn btn-primary" to="/projects/new">
-          <Icon name="plus" />
-          New project
-        </Link>
+        {canCreateProject && (
+          <Link className="btn btn-primary" to="/projects/new">
+            <Icon name="plus" />
+            New project
+          </Link>
+        )}
         <TopbarAvatar />
       </header>
 

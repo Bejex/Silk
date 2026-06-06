@@ -17,12 +17,14 @@ def resolve_handoff(
     decision: str,
     note: str | None = None,
 ) -> Handoff:
-    from app.services.permissions import is_admin, is_dept_boss
+    from app.services import authorization as authz
 
     handoff = session.get(Handoff, handoff_id)
     if not handoff:
         raise ValueError("Hand-off not found")
-    if not (is_admin(user) or is_dept_boss(session, user, handoff.to_department_id)):
+    if not authz.has_dept_permission(
+        session, user, handoff.to_department_id, "handoffs.resolve"
+    ):
         raise PermissionError("only target department boss can resolve")
 
     status_map = {

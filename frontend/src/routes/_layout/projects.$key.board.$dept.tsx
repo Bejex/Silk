@@ -20,6 +20,7 @@ import {
 import { Icon } from "@/components/Icon";
 import { ProjectTabs } from "@/components/ProjectTabs";
 import { useOrg, useProfiles, useProject, useWorkstreamTasks, type ProjectDepartmentNode } from "@/hooks/queries";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useQuickAddTask, useReassignTask, useSetTaskStatus } from "@/hooks/mutations";
 import { initials, TASK_STATUS, HEALTH } from "@/lib/format";
 import type { Tables } from "@/lib/database.types";
@@ -55,12 +56,14 @@ function Assignee({
   task,
   profiles,
   open,
+  canReassign,
   onToggle,
   onPick,
 }: {
   task: Task;
   profiles: Profile[];
   open: boolean;
+  canReassign: boolean;
   onToggle: () => void;
   onPick: (id: string | null) => void;
 }) {
@@ -75,8 +78,8 @@ function Assignee({
     </span>
   );
 
-  // Locked tasks show the avatar but expose no reassign menu.
-  if (task.locked) return trigger;
+  // Locked tasks or users without reassign permission show avatar only.
+  if (task.locked || !canReassign) return trigger;
 
   return (
     <div className={`adrop${open ? " open" : ""}`} onPointerDown={(e) => e.stopPropagation()}>
@@ -121,6 +124,7 @@ function CardInner({
   task,
   profiles,
   menuOpen,
+  canReassign,
   onMenuToggle,
   onReassign,
   onOpen,
@@ -128,6 +132,7 @@ function CardInner({
   task: Task;
   profiles: Profile[];
   menuOpen: boolean;
+  canReassign: boolean;
   onMenuToggle: () => void;
   onReassign: (id: string | null) => void;
   onOpen: () => void;
@@ -168,7 +173,14 @@ function CardInner({
             Waiting on cross-dept gate
           </span>
           <span className="spacer" />
-          <Assignee task={task} profiles={profiles} open={menuOpen} onToggle={onMenuToggle} onPick={onReassign} />
+          <Assignee
+            task={task}
+            profiles={profiles}
+            open={menuOpen}
+            canReassign={canReassign}
+            onToggle={onMenuToggle}
+            onPick={onReassign}
+          />
         </div>
       </div>
     );
@@ -184,7 +196,14 @@ function CardInner({
       {labelEls}
       <div className="tc-foot">
         <span className="spacer" />
-        <Assignee task={task} profiles={profiles} open={menuOpen} onToggle={onMenuToggle} onPick={onReassign} />
+        <Assignee
+          task={task}
+          profiles={profiles}
+          open={menuOpen}
+          canReassign={canReassign}
+          onToggle={onMenuToggle}
+          onPick={onReassign}
+        />
       </div>
     </div>
   );
@@ -195,19 +214,21 @@ function DraggableCard(props: {
   task: Task;
   profiles: Profile[];
   menuOpen: boolean;
+  canWrite: boolean;
+  canReassign: boolean;
   onMenuToggle: () => void;
   onReassign: (id: string | null) => void;
   onOpen: () => void;
 }) {
-  const { task } = props;
+  const { task, canWrite } = props;
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: task.id,
-    disabled: task.locked,
+    disabled: task.locked || !canWrite,
   });
   return (
     <div
       ref={setNodeRef}
-      {...(task.locked ? {} : listeners)}
+      {...(task.locked || !canWrite ? {} : listeners)}
       {...attributes}
       style={isDragging ? { opacity: 0 } : undefined}
     >
@@ -223,6 +244,8 @@ function Column({
   profiles,
   qaOpen,
   qaValue,
+  canWrite,
+  canReassign,
   onToggleAdd,
   onQaChange,
   onQaSubmit,
@@ -236,6 +259,8 @@ function Column({
   profiles: Profile[];
   qaOpen: boolean;
   qaValue: string;
+  canWrite: boolean;
+  canReassign: boolean;
   onToggleAdd: () => void;
   onQaChange: (v: string) => void;
   onQaSubmit: () => void;
@@ -259,9 +284,11 @@ function Column({
         <span className="ct">{meta.label}</span>
         <span className="cn">{tasks.length}</span>
         <span className="spacer" />
-        <button className="add" title="Add task" onClick={onToggleAdd}>
-          <Icon name="plus" />
-        </button>
+        {canWrite && (
+          <button className="add" title="Add task" onClick={onToggleAdd}>
+            <Icon name="plus" />
+          </button>
+        )}
       </div>
       <div className="col-body">
         {tasks.map((t) => (
@@ -270,6 +297,8 @@ function Column({
             task={t}
             profiles={profiles}
             menuOpen={menuFor === t.id}
+            canWrite={canWrite}
+            canReassign={canReassign}
             onMenuToggle={() => onMenuToggle(t.id)}
             onReassign={(assignee) => onReassign(t.id, assignee)}
             onOpen={() => onOpenTask(t.key)}
@@ -304,6 +333,7 @@ function WorkstreamBoardPage() {
   const quickAdd = useQuickAddTask();
   const reassign = useReassignTask();
   const setStatus = useSetTaskStatus();
+  const { can, canDept } = usePermissions();
 
   const profiles = (profilesRaw ?? []) as Profile[];
 
@@ -314,6 +344,13 @@ function WorkstreamBoardPage() {
   const project = projectData?.project ?? null;
   const dept = node?.department ?? null;
   const health = project ? HEALTH[project.health] : null;
+  const departmentId = node?.department_id ?? null;
+  const canWriteTasks =
+    can("projects.manage") ||
+    (departmentId ? canDept(departmentId, "tasks.write") : false);
+  const canReassignTasks =
+    can("users.manage") ||
+    (departmentId ? canDept(departmentId, "tasks.reassign") : false);
 
   // Local column membership for instant drag feedback; reconciled to server on each tasks refetch.
   const [board, setBoard] = useState<Record<string, Status>>({});
@@ -637,6 +674,8 @@ function WorkstreamBoardPage() {
                 col={c}
                 tasks={tasksByCol(c.id)}
                 profiles={profiles}
+                canWrite={canWriteTasks}
+                canReassign={canReassignTasks}
                 qaOpen={qaOpenCols.has(c.id)}
                 qaValue={qaValues[c.id] ?? ""}
                 onToggleAdd={() => toggleAdd(c.id)}

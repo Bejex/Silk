@@ -16,8 +16,9 @@ from app.models import (
     HandoffsPublic,
     Project,
 )
+from app.services import authorization as authz
 from app.services.handoffs import create_handoff, resolve_handoff
-from app.services.permissions import is_admin, is_dept_boss, require_org
+from app.services.permissions import require_org
 
 router = APIRouter(prefix="/handoffs", tags=["handoffs"])
 
@@ -78,14 +79,26 @@ def _handoff_public(session: SessionDep, h: Handoff) -> HandoffPublic:
     )
 
 
-@router.get("/", response_model=HandoffsPublic)
-def list_handoffs(session: SessionDep, current_user: CurrentUser) -> Any:
-    org_id = require_org(current_user)
+def _visible_handoffs(session: SessionDep, current_user, org_id: uuid.UUID) -> list[Handoff]:
     handoffs = session.exec(
         select(Handoff)
         .where(Handoff.org_id == org_id)
         .order_by(Handoff.created_at.desc())  # type: ignore
     ).all()
+    if authz.has_org_permission(session, current_user, "handoffs.view_all"):
+        return list(handoffs)
+    dept_ids = authz.get_user_department_ids(session, current_user)
+    return [
+        h
+        for h in handoffs
+        if h.from_department_id in dept_ids or h.to_department_id in dept_ids
+    ]
+
+
+@router.get("/", response_model=HandoffsPublic)
+def list_handoffs(session: SessionDep, current_user: CurrentUser) -> Any:
+    org_id = require_org(current_user)
+    handoffs = _visible_handoffs(session, current_user, org_id)
     data = [_handoff_public(session, h) for h in handoffs]
     return HandoffsPublic(data=data, count=len(data))
 
@@ -95,11 +108,9 @@ def create_new_handoff(
     session: SessionDep, current_user: CurrentUser, body: HandoffCreate
 ) -> Any:
     org_id = require_org(current_user)
-    if not (
-        is_admin(current_user)
-        or is_dept_boss(session, current_user, body.from_department_id)
-    ):
-        raise HTTPException(status_code=403, detail="Not allowed to create hand-off")
+    authz.require_dept_permission(
+        session, current_user, body.from_department_id, "handoffs.create"
+    )
 
     handoff = Handoff(
         org_id=org_id,

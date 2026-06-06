@@ -7,10 +7,10 @@ from app.models import Notification, NotificationPreference, NotificationSetting
 from app.models.domain import DepartmentMember
 from app.models.enums import (
     ActivityScope,
-    DeptRole,
     NotificationChannel,
     NotificationType,
 )
+from app.services import authorization as authz
 
 
 def notif_wants_in_app(
@@ -80,12 +80,18 @@ def notify_dept_bosses(
     scope_id: uuid.UUID | None = None,
     action: bool = False,
 ) -> None:
-    bosses = session.exec(
+    members = session.exec(
         select(DepartmentMember).where(
             DepartmentMember.department_id == department_id,
-            DepartmentMember.dept_role.in_([DeptRole.owner, DeptRole.pm]),  # type: ignore
         )
     ).all()
+    bosses: list[DepartmentMember] = []
+    for m in members:
+        user = session.get(User, m.user_id)
+        if user and authz.has_dept_permission(
+            session, user, department_id, "dept.manage"
+        ):
+            bosses.append(m)
     for boss in bosses:
         if boss.user_id == actor_id:
             continue

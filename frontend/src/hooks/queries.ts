@@ -12,6 +12,8 @@ export type SilkProfile = {
   full_name: string | null
   avatar_color: string
   org_role: string
+  org_role_id?: string
+  org_role_name?: string | null
   user_status?: string
   status?: string
   created_at?: string
@@ -22,6 +24,8 @@ export type DeptMember = {
   id: string
   profile_id: string
   dept_role: string
+  dept_role_id?: string
+  dept_role_name?: string | null
   profile: SilkProfile | null
   user_id?: string
 }
@@ -89,7 +93,25 @@ export type HandoffRow = {
 export type MeMembership = {
   department_id: string
   dept_role: string
+  dept_role_id?: string
+  dept_role_name?: string | null
+  dept_permissions?: string[]
   profile_id: string
+}
+
+export type RoleRow = {
+  id: string
+  name: string
+  slug: string | null
+  description: string | null
+  is_system: boolean
+  permissions: string[]
+}
+
+export type PermissionDef = {
+  key: string
+  label: string
+  description: string
 }
 
 function mapUserToProfile(user: Record<string, unknown>): SilkProfile {
@@ -100,6 +122,8 @@ function mapUserToProfile(user: Record<string, unknown>): SilkProfile {
     full_name: (user.full_name as string | null) ?? null,
     avatar_color: (user.avatar_color as string) ?? "var(--indigo-500)",
     org_role: (user.org_role as string) ?? "member",
+    org_role_id: user.org_role_id as string | undefined,
+    org_role_name: (user.org_role_name as string | null) ?? null,
     user_status: user.user_status as string | undefined,
     status,
     created_at: user.created_at as string | undefined,
@@ -109,18 +133,35 @@ function mapUserToProfile(user: Record<string, unknown>): SilkProfile {
 export function useMe() {
   return useQuery({
     queryKey: ["me"],
-    queryFn: async (): Promise<{ profile: SilkProfile; memberships: MeMembership[] } | null> => {
+    queryFn: async (): Promise<{
+      profile: SilkProfile
+      memberships: MeMembership[]
+      orgPermissions: string[]
+    } | null> => {
       const data = await silkApi.me()
       if (!data?.user) return null
       const profile = mapUserToProfile(data.user)
       const memberships = (data.memberships ?? []).map(
-        (m: { department_id: string; dept_role: string }) => ({
+        (m: {
+          department_id: string
+          dept_role: string
+          dept_role_id?: string
+          dept_role_name?: string | null
+          dept_permissions?: string[]
+        }) => ({
           department_id: m.department_id,
           dept_role: m.dept_role,
+          dept_role_id: m.dept_role_id,
+          dept_role_name: m.dept_role_name,
+          dept_permissions: m.dept_permissions ?? [],
           profile_id: profile.id,
         }),
       )
-      return { profile, memberships }
+      return {
+        profile,
+        memberships,
+        orgPermissions: (data.org_permissions ?? []) as string[],
+      }
     },
   })
 }
@@ -136,8 +177,41 @@ export function useProfiles() {
   return useQuery({
     queryKey: qk.profiles,
     queryFn: async (): Promise<SilkProfile[]> => {
-      const res = await silkApi.users()
-      return (res.data ?? []).map(mapUserToProfile)
+      try {
+        const res = await silkApi.orgUsers()
+        return (res.data ?? []).map(mapUserToProfile)
+      } catch {
+        const res = await silkApi.users()
+        return (res.data ?? []).map(mapUserToProfile)
+      }
+    },
+  })
+}
+
+export function usePermissionCatalog() {
+  return useQuery({
+    queryKey: ["permissionCatalog"],
+    queryFn: async (): Promise<{ org: PermissionDef[]; dept: PermissionDef[] }> =>
+      silkApi.permissionCatalog(),
+  })
+}
+
+export function useOrgRoles() {
+  return useQuery({
+    queryKey: ["orgRoles"],
+    queryFn: async (): Promise<RoleRow[]> => {
+      const res = await silkApi.orgRoles()
+      return (res.data ?? []) as RoleRow[]
+    },
+  })
+}
+
+export function useDeptRoles() {
+  return useQuery({
+    queryKey: ["deptRoles"],
+    queryFn: async (): Promise<RoleRow[]> => {
+      const res = await silkApi.deptRoles()
+      return (res.data ?? []) as RoleRow[]
     },
   })
 }
@@ -158,6 +232,8 @@ export function useDepartments() {
           id: m.id as string,
           profile_id: m.user_id as string,
           dept_role: m.dept_role as string,
+          dept_role_id: m.dept_role_id as string | undefined,
+          dept_role_name: (m.dept_role_name as string | null) ?? null,
           user_id: m.user_id as string,
           profile: m.user ? mapUserToProfile(m.user as Record<string, unknown>) : null,
         })),

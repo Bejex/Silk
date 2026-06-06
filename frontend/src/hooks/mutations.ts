@@ -146,17 +146,127 @@ export function useInviteUser() {
     mutationFn: (v: {
       email: string
       orgRole?: "shareholder" | "admin" | "member"
+      orgRoleId?: string
       deptIds?: string[]
     }) =>
       silkApi.inviteUser({
         email: v.email,
-        org_role: v.orgRole ?? "member",
+        ...(v.orgRoleId
+          ? { org_role_id: v.orgRoleId }
+          : { org_role: v.orgRole ?? "member" }),
         dept_ids: v.deptIds ?? [],
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["profiles"] })
       qc.invalidateQueries({ queryKey: ["departments"] })
+      qc.invalidateQueries({ queryKey: ["me"] })
     },
+  })
+}
+
+export function useUpdateOrgUser() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: {
+      userId: string
+      orgRoleId?: string
+      userStatus?: "active" | "invited" | "disabled"
+    }) =>
+      silkApi.updateOrgUser(v.userId, {
+        ...(v.orgRoleId ? { org_role_id: v.orgRoleId } : {}),
+        ...(v.userStatus ? { user_status: v.userStatus } : {}),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["profiles"] })
+      qc.invalidateQueries({ queryKey: ["me"] })
+    },
+  })
+}
+
+export function useCreateOrgRole() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { name: string; description?: string; permissions: string[] }) =>
+      silkApi.createOrgRole(v),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["orgRoles"] }),
+  })
+}
+
+export function useUpdateOrgRole() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: {
+      roleId: string
+      name?: string
+      description?: string
+      permissions?: string[]
+    }) =>
+      silkApi.updateOrgRole(v.roleId, {
+        ...(v.name != null ? { name: v.name } : {}),
+        ...(v.description != null ? { description: v.description } : {}),
+        ...(v.permissions != null ? { permissions: v.permissions } : {}),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["orgRoles"] })
+      qc.invalidateQueries({ queryKey: ["me"] })
+    },
+  })
+}
+
+export function useDeleteOrgRole() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (roleId: string) => silkApi.deleteOrgRole(roleId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["orgRoles"] }),
+  })
+}
+
+export function useCreateDeptRole() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { name: string; description?: string; permissions: string[] }) =>
+      silkApi.createDeptRole(v),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["deptRoles"] }),
+  })
+}
+
+export function useUpdateDeptRole() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: {
+      roleId: string
+      name?: string
+      description?: string
+      permissions?: string[]
+    }) =>
+      silkApi.updateDeptRole(v.roleId, {
+        ...(v.name != null ? { name: v.name } : {}),
+        ...(v.description != null ? { description: v.description } : {}),
+        ...(v.permissions != null ? { permissions: v.permissions } : {}),
+      }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["deptRoles"] })
+      qc.invalidateQueries({ queryKey: ["me"] })
+    },
+  })
+}
+
+export function useDeleteDeptRole() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (roleId: string) => silkApi.deleteDeptRole(roleId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["deptRoles"] }),
+  })
+}
+
+export function useUpdateDeptMemberRole() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { departmentId: string; memberId: string; deptRoleId: string }) =>
+      silkApi.updateDeptMemberRole(v.departmentId, v.memberId, {
+        dept_role_id: v.deptRoleId,
+      }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["departments"] }),
   })
 }
 
@@ -196,10 +306,13 @@ export function useAddDepartmentMember() {
       departmentId: string
       profileId: string
       role?: "owner" | "pm" | "member"
+      deptRoleId?: string
     }) =>
       silkApi.addDeptMember(v.departmentId, {
         user_id: v.profileId,
-        dept_role: v.role ?? "member",
+        ...(v.deptRoleId
+          ? { dept_role_id: v.deptRoleId }
+          : { dept_role: v.role ?? "member" }),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["departments"] }),
   })

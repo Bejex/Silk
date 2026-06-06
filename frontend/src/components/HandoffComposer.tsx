@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { useMe, useOrg, useDepartments, useComposerTasks } from "@/hooks/queries";
+import { useOrg, useDepartments, useComposerTasks } from "@/hooks/queries";
+import { usePermissions } from "@/hooks/usePermissions";
 import { useCreateHandoff } from "@/hooks/mutations";
 import "@/styles/screens/handoffcomposer.css";
 
@@ -45,7 +46,7 @@ function deptRole(d: Dept): string {
 }
 
 export default function HandoffComposer() {
-  const me = useMe().data ?? null;
+  const { can, canDept } = usePermissions();
   const orgId = useOrg().data?.id ?? null;
   const depts = (useDepartments().data ?? []) as Dept[];
   const tasks = (useComposerTasks().data ?? []) as ComposerTask[];
@@ -64,13 +65,9 @@ export default function HandoffComposer() {
   // The departments the signed-in user may send FROM: admins can send from any
   // department; otherwise only departments where they are Owner/PM (matches RLS).
   const fromOptions = useMemo(() => {
-    const isAdmin = me?.profile?.org_role === "admin";
-    if (isAdmin) return depts;
-    const bossDeptIds = new Set(
-      (me?.memberships ?? []).filter((m) => m.dept_role === "owner" || m.dept_role === "pm").map((m) => m.department_id),
-    );
-    return depts.filter((d) => bossDeptIds.has(d.id));
-  }, [me, depts]);
+    if (can("handoffs.view_all")) return depts;
+    return depts.filter((d) => canDept(d.id, "handoffs.create"));
+  }, [depts, can, canDept]);
 
   const reset = useCallback(
     (preselect?: ComposerTask | null) => {

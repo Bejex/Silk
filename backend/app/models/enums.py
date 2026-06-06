@@ -2,7 +2,8 @@ from enum import Enum
 
 
 class OrgRole(str, Enum):
-    shareholder = "shareholder"
+    shareholder = "shareholder"  # legacy alias for viewer
+    viewer = "viewer"
     admin = "admin"
     member = "member"
 

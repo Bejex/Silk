@@ -1,23 +1,43 @@
+"""Backward-compatible permission helpers delegating to authorization.py."""
+
 import uuid
 
-from fastapi import HTTPException
-from sqlmodel import Session, select
+from sqlmodel import Session
 
-from app.models import DepartmentMember, ProjectDepartment, User
-from app.models.enums import DeptRole, OrgRole
+from app.models import User
+from app.services import authorization as authz
 
 
 def is_admin_or_shareholder(user: User) -> bool:
-    return user.org_role in (OrgRole.admin, OrgRole.shareholder) or user.is_superuser
+    # Legacy name: org-wide read/oversight roles.
+    return user.is_superuser or user.org_role_id is not None
 
 
 def is_admin(user: User) -> bool:
-    return user.org_role == OrgRole.admin or user.is_superuser
+    return user.is_superuser
 
 
-def get_dept_membership(
-    session: Session, user_id: uuid.UUID, department_id: uuid.UUID
-) -> DepartmentMember | None:
+def is_admin_or_shareholder_session(session: Session, user: User) -> bool:
+    return (
+        user.is_superuser
+        or (
+            authz.has_org_permission(session, user, "projects.view_all")
+            and authz.has_org_permission(session, user, "portfolio.view")
+        )
+    )
+
+
+def is_admin_session(session: Session, user: User) -> bool:
+    return user.is_superuser or authz.has_org_permission(
+        session, user, "departments.manage"
+    )
+
+
+def get_dept_membership(session: Session, user_id: uuid.UUID, department_id: uuid.UUID):
+    from sqlmodel import select
+
+    from app.models import DepartmentMember
+
     return session.exec(
         select(DepartmentMember).where(
             DepartmentMember.user_id == user_id,
@@ -31,44 +51,44 @@ def is_dept_member(session: Session, user: User, department_id: uuid.UUID) -> bo
 
 
 def is_dept_boss(session: Session, user: User, department_id: uuid.UUID) -> bool:
-    m = get_dept_membership(session, user.id, department_id)
-    return m is not None and m.dept_role in (DeptRole.owner, DeptRole.pm)
+    return authz.has_dept_permission(session, user, department_id, "dept.manage")
 
 
 def can_read_workstream(session: Session, user: User, pd_id: uuid.UUID) -> bool:
-    if is_admin_or_shareholder(user):
-        return True
-    pd = session.get(ProjectDepartment, pd_id)
-    if not pd or not pd.department_id:
-        return is_admin_or_shareholder(user)
-    return is_dept_member(session, user, pd.department_id)
+    return authz.can_read_workstream(session, user, pd_id)
 
 
 def can_write_workstream(session: Session, user: User, pd_id: uuid.UUID) -> bool:
-    if is_admin(user):
-        return True
-    pd = session.get(ProjectDepartment, pd_id)
-    if not pd or not pd.department_id:
-        return False
-    return is_dept_member(session, user, pd.department_id)
+    return authz.can_write_workstream(session, user, pd_id)
 
 
 def require_org(user: User) -> uuid.UUID:
+    from fastapi import HTTPException
+
     if not user.org_id:
         raise HTTPException(status_code=400, detail="User has no organization")
     return user.org_id
 
 
 def policy_enabled(org_settings: dict, key: str) -> bool:
-    policies = org_settings.get("policies", {})
-    if key == "gate_required":
-        return True
-    return policies.get(key, True)
+    return authz.policy_enabled(org_settings, key)
 
 
 def can_reassign_task(session: Session, user: User, org_settings: dict) -> bool:
-    if is_admin_or_shareholder(user):
+    # Legacy signature without pd_id — allow if user has tasks.reassign in any dept
+    # or org-level users.manage. Call sites should migrate to authorization.can_reassign_task.
+    if authz.has_org_permission(session, user, "users.manage"):
         return True
     if not policy_enabled(org_settings, "members_may_reassign"):
         return False
-    return True
+    from sqlmodel import select
+
+    from app.models import DepartmentMember
+
+    memberships = session.exec(
+        select(DepartmentMember).where(DepartmentMember.user_id == user.id)
+    ).all()
+    for m in memberships:
+        if authz.has_dept_permission(session, user, m.department_id, "tasks.reassign"):
+            return True
+    return False

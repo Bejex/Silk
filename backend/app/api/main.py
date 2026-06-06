@@ -9,6 +9,7 @@ from app.api.routes import (
     organization,
     private,
     projects,
+    roles,
     search,
     setup,
     tasks,
@@ -22,6 +23,7 @@ api_router.include_router(login.router)
 api_router.include_router(users.router)
 api_router.include_router(me.router)
 api_router.include_router(organization.router)
+api_router.include_router(roles.router)
 api_router.include_router(departments.router)
 api_router.include_router(projects.router)
 api_router.include_router(tasks.router)

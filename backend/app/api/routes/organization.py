@@ -12,8 +12,14 @@ from app.models import (
     OrganizationPublic,
     OrganizationUpdate,
     OrgPoliciesUpdate,
+    OrgUserUpdate,
+    User,
+    UserPublic,
+    UsersPublic,
 )
-from app.services.permissions import is_admin, require_org
+from app.services import authorization as authz
+from app.services.permissions import require_org
+from app.services.user_roles import user_to_public
 
 router = APIRouter(prefix="/organization", tags=["organization"])
 
@@ -35,8 +41,7 @@ def update_organization(
     current_user: CurrentUser,
     body: OrganizationUpdate,
 ) -> Any:
-    if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Admin only")
+    authz.require_org_permission(session, current_user, "organization.settings")
     org_id = require_org(current_user)
     org = session.get(Organization, org_id)
     if not org:
@@ -51,8 +56,7 @@ def update_organization(
 
 @router.post("/complete-setup", response_model=Message)
 def complete_setup(session: SessionDep, current_user: CurrentUser) -> Any:
-    if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Admin only")
+    authz.require_org_permission(session, current_user, "organization.settings")
     org_id = require_org(current_user)
     org = session.get(Organization, org_id)
     if not org:
@@ -67,8 +71,7 @@ def complete_setup(session: SessionDep, current_user: CurrentUser) -> Any:
 def update_policies(
     session: SessionDep, current_user: CurrentUser, body: OrgPoliciesUpdate
 ) -> Any:
-    if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Admin only")
+    authz.require_org_permission(session, current_user, "organization.policies")
     org_id = require_org(current_user)
     org = session.get(Organization, org_id)
     if not org:
@@ -88,8 +91,7 @@ async def upload_logo(
     current_user: CurrentUser,
     file: UploadFile = File(...),
 ) -> Any:
-    if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Admin only")
+    authz.require_org_permission(session, current_user, "organization.settings")
     org_id = require_org(current_user)
     org = session.get(Organization, org_id)
     if not org:
@@ -109,8 +111,7 @@ async def upload_logo(
 
 @router.delete("/logo", response_model=OrganizationPublic)
 def remove_logo(session: SessionDep, current_user: CurrentUser) -> Any:
-    if not is_admin(current_user):
-        raise HTTPException(status_code=403, detail="Admin only")
+    authz.require_org_permission(session, current_user, "organization.settings")
     org_id = require_org(current_user)
     org = session.get(Organization, org_id)
     if not org:
@@ -124,3 +125,45 @@ def remove_logo(session: SessionDep, current_user: CurrentUser) -> Any:
     session.commit()
     session.refresh(org)
     return org
+
+
+@router.get("/users", response_model=UsersPublic)
+def list_org_users(session: SessionDep, current_user: CurrentUser) -> Any:
+    org_id = require_org(current_user)
+    authz.require_org_permission(session, current_user, "users.manage")
+    users = session.exec(
+        select(User).where(User.org_id == org_id).order_by(User.created_at)  # type: ignore
+    ).all()
+    data = [user_to_public(session, u) for u in users]
+    return UsersPublic(data=data, count=len(data))
+
+
+@router.patch("/users/{user_id}", response_model=UserPublic)
+def update_org_user(
+    session: SessionDep,
+    current_user: CurrentUser,
+    user_id: uuid.UUID,
+    body: OrgUserUpdate,
+) -> Any:
+    org_id = require_org(current_user)
+    authz.require_org_permission(session, current_user, "users.manage")
+    user = session.get(User, user_id)
+    if not user or user.org_id != org_id:
+        raise HTTPException(status_code=404, detail="User not found")
+    if body.org_role_id is not None:
+        from app.models.roles import OrgRoleDef
+
+        role = session.get(OrgRoleDef, body.org_role_id)
+        if not role or role.org_id != org_id:
+            raise HTTPException(status_code=400, detail="Invalid org role")
+        user.org_role_id = body.org_role_id
+    if body.user_status is not None:
+        user.user_status = body.user_status
+        if body.user_status.value == "disabled":
+            user.is_active = False
+        elif body.user_status.value == "active":
+            user.is_active = True
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return user_to_public(session, user)

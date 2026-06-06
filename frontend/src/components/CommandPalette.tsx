@@ -6,6 +6,7 @@ import { Icon } from "@/components/Icon";
 import { useTheme } from "@/components/ThemeProvider";
 import { openHandoffComposer } from "@/components/HandoffComposer";
 import { useGlobalSearch } from "@/hooks/queries";
+import { usePermissions } from "@/hooks/usePermissions";
 import { initials } from "@/lib/format";
 import "@/styles/screens/command.css";
 
@@ -127,6 +128,7 @@ function Leading({ group, item }: { group: CmdGroup; item: CmdItem }) {
 export default function CommandPalette() {
   const navigate = useNavigate();
   const { toggle } = useTheme();
+  const { canCreateProject, canCreateHandoff } = usePermissions();
 
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -167,10 +169,14 @@ export default function CommandPalette() {
       group: { name: KIND_META[k].name, icon: KIND_META[k].icon } as CmdGroup,
       matches: byKind.get(k)!,
     }));
-    const actionMatches = ACTIONS.items.filter((it) => !ql || matchText(it).indexOf(ql) >= 0);
+    const actionMatches = ACTIONS.items.filter((it) => {
+      if (it.act === "new-project" && !canCreateProject) return false;
+      if (it.act === "new-handoff" && !canCreateHandoff) return false;
+      return !ql || matchText(it).indexOf(ql) >= 0;
+    });
     if (actionMatches.length) groups.push({ group: ACTIONS, matches: actionMatches });
     return groups;
-  }, [rows, ql]);
+  }, [rows, ql, canCreateProject, canCreateHandoff]);
 
   const flat = React.useMemo(() => filteredGroups.flatMap((g) => g.matches), [filteredGroups]);
 

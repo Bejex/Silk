@@ -5,7 +5,8 @@ from sqlmodel import Session, select
 
 from app.core.security import get_password_hash, verify_password
 from app.models import Organization, User, UserCreate
-from app.models.enums import OrgRole, UserStatus
+from app.models.enums import UserStatus
+from app.services.role_seeding import get_org_role_by_slug, seed_all_roles
 
 
 def create_user(*, session: Session, user_create: UserCreate) -> User:
@@ -15,13 +16,35 @@ def create_user(*, session: Session, user_create: UserCreate) -> User:
         org = Organization(name="My Organization", setup_complete=False)
         session.add(org)
         session.flush()
+        org_slugs, _ = seed_all_roles(session, org.id)
+    else:
+        seed_all_roles(session, org.id)
+        from app.models.roles import OrgRoleDef
+
+        roles = session.exec(
+            select(OrgRoleDef).where(
+                OrgRoleDef.org_id == org.id, OrgRoleDef.is_system.is_(True)  # type: ignore
+            )
+        ).all()
+        org_slugs = {r.slug: r.id for r in roles if r.slug}
+
+    if is_first:
+        role_id = org_slugs.get("admin")
+    elif user_create.org_role_id:
+        role_id = user_create.org_role_id
+    else:
+        slug = user_create.org_role.value if user_create.org_role else "member"
+        if slug == "shareholder":
+            slug = "viewer"
+        role = get_org_role_by_slug(session, org.id, slug)
+        role_id = role.id if role else org_slugs.get("member")
 
     db_obj = User.model_validate(
         user_create,
         update={
             "hashed_password": get_password_hash(user_create.password),
             "org_id": org.id if org else None,
-            "org_role": OrgRole.admin if is_first else user_create.org_role,
+            "org_role_id": role_id,
             "user_status": UserStatus.active,
             "is_superuser": is_first or user_create.is_superuser,
         },

@@ -20,7 +20,8 @@ from app.models import (
     WorkstreamEdgePublic,
 )
 from app.models.enums import HandoffKind, HandoffStatus, ProjectHealth, WorkstreamStatus
-from app.services.permissions import is_admin_or_shareholder, require_org
+from app.services import authorization as authz
+from app.services.permissions import require_org
 from app.services.projects import create_project, get_gate_queue, project_stats, workstream_stats
 
 router = APIRouter(prefix="/projects", tags=["projects"])
@@ -86,14 +87,40 @@ def _project_public(
     return pub
 
 
-@router.get("/dashboard", response_model=ProjectsDashboard)
-def projects_dashboard(session: SessionDep, current_user: CurrentUser) -> Any:
-    org_id = require_org(current_user)
+def _accessible_projects(session: SessionDep, current_user, org_id: uuid.UUID) -> list[Project]:
     projects = session.exec(
         select(Project).where(Project.org_id == org_id).order_by(Project.created_at)
     ).all()
+    if authz.has_org_permission(session, current_user, "projects.view_all"):
+        return list(projects)
+    dept_ids = authz.get_user_department_ids(session, current_user)
+    if not dept_ids:
+        return []
+    accessible: list[Project] = []
+    for project in projects:
+        pds = session.exec(
+            select(ProjectDepartment).where(
+                ProjectDepartment.project_id == project.id,
+                ProjectDepartment.department_id.in_(dept_ids),  # type: ignore
+            )
+        ).first()
+        if pds:
+            accessible.append(project)
+    return accessible
+
+
+@router.get("/dashboard", response_model=ProjectsDashboard)
+def projects_dashboard(session: SessionDep, current_user: CurrentUser) -> Any:
+    org_id = require_org(current_user)
+    if not authz.has_org_permission(session, current_user, "portfolio.view"):
+        authz.require_org_permission(session, current_user, "projects.view_all")
+    projects = _accessible_projects(session, current_user, org_id)
     enriched = [_project_public(session, p) for p in projects]
-    gate_queue = get_gate_queue(session, org_id)
+    gate_queue = (
+        get_gate_queue(session, org_id)
+        if authz.has_org_permission(session, current_user, "portfolio.view")
+        else []
+    )
     at_risk = [p for p in enriched if p.health != ProjectHealth.on_track]
     return ProjectsDashboard(projects=enriched, gate_queue=gate_queue, at_risk=at_risk)
 
@@ -102,8 +129,7 @@ def projects_dashboard(session: SessionDep, current_user: CurrentUser) -> Any:
 def create_new_project(
     session: SessionDep, current_user: CurrentUser, body: ProjectCreatePayload
 ) -> Any:
-    if not is_admin_or_shareholder(current_user):
-        raise HTTPException(status_code=403, detail="Shareholder/admin only")
+    authz.require_org_permission(session, current_user, "projects.create")
     try:
         project = create_project(session, current_user, body)
         session.commit()
@@ -123,6 +149,17 @@ def get_project_by_key(
     ).first()
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
+
+    if not authz.has_org_permission(session, current_user, "projects.view_all"):
+        dept_ids = authz.get_user_department_ids(session, current_user)
+        has_access = session.exec(
+            select(ProjectDepartment).where(
+                ProjectDepartment.project_id == project.id,
+                ProjectDepartment.department_id.in_(dept_ids),  # type: ignore
+            )
+        ).first()
+        if not has_access:
+            raise HTTPException(status_code=403, detail="No access")
 
     pds = session.exec(
         select(ProjectDepartment)
@@ -180,8 +217,7 @@ def update_project(
     project_id: uuid.UUID,
     body: ProjectUpdate,
 ) -> Any:
-    if not is_admin_or_shareholder(current_user):
-        raise HTTPException(status_code=403, detail="Shareholder/admin only")
+    authz.require_org_permission(session, current_user, "projects.manage")
     project = session.get(Project, project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")

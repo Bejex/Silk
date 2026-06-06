@@ -28,8 +28,27 @@ export const silkApi = {
   removeLogo: () => api.delete("/organization/logo").then((r) => r.data),
 
   users: () => api.get("/users/").then((r) => r.data),
+  orgUsers: () => api.get("/organization/users").then((r) => r.data),
+  updateOrgUser: (userId: string, data: Record<string, unknown>) =>
+    api.patch(`/organization/users/${userId}`, data).then((r) => r.data),
   inviteUser: (data: Record<string, unknown>) =>
     api.post("/users/invite", data).then((r) => r.data),
+
+  permissionCatalog: () => api.get("/roles/permissions").then((r) => r.data),
+  orgRoles: () => api.get("/roles/org").then((r) => r.data),
+  createOrgRole: (data: Record<string, unknown>) =>
+    api.post("/roles/org", data).then((r) => r.data),
+  updateOrgRole: (roleId: string, data: Record<string, unknown>) =>
+    api.patch(`/roles/org/${roleId}`, data).then((r) => r.data),
+  deleteOrgRole: (roleId: string) =>
+    api.delete(`/roles/org/${roleId}`).then((r) => r.data),
+  deptRoles: () => api.get("/roles/dept").then((r) => r.data),
+  createDeptRole: (data: Record<string, unknown>) =>
+    api.post("/roles/dept", data).then((r) => r.data),
+  updateDeptRole: (roleId: string, data: Record<string, unknown>) =>
+    api.patch(`/roles/dept/${roleId}`, data).then((r) => r.data),
+  deleteDeptRole: (roleId: string) =>
+    api.delete(`/roles/dept/${roleId}`).then((r) => r.data),
 
   departments: () => api.get("/departments/").then((r) => r.data),
   createDepartment: (data: Record<string, unknown>) =>
@@ -38,6 +57,8 @@ export const silkApi = {
   deptTasks: (id: string) => api.get(`/departments/${id}/tasks`).then((r) => r.data),
   addDeptMember: (deptId: string, data: Record<string, unknown>) =>
     api.post(`/departments/${deptId}/members`, data).then((r) => r.data),
+  updateDeptMemberRole: (deptId: string, memberId: string, data: Record<string, unknown>) =>
+    api.patch(`/departments/${deptId}/members/${memberId}`, data).then((r) => r.data),
   removeDeptMember: (deptId: string, memberId: string) =>
     api.delete(`/departments/${deptId}/members/${memberId}`).then((r) => r.data),
 

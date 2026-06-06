@@ -3,12 +3,15 @@ import { createFileRoute } from "@tanstack/react-router"
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { TopbarAvatar } from "@/components/TopbarAvatar";
-import { useDepartments, useProfiles, useOrg } from "@/hooks/queries";
+import { useDepartments, useDeptRoles, useProfiles, useOrg } from "@/hooks/queries";
 import {
   useCreateDepartment,
   useAddDepartmentMember,
   useRemoveDepartmentMember,
+  useUpdateDeptMemberRole,
 } from "@/hooks/mutations";
+import { guardOrgPermission } from "@/lib/rbac";
+import { usePermissions } from "@/hooks/usePermissions";
 import { initials } from "@/lib/format";
 import "@/styles/screens/departments.css";
 
@@ -27,22 +30,17 @@ const COLORS = [
 ];
 const ICONS = ["code-xml", "palette", "megaphone", "scale", "shield", "server", "building-2", "briefcase"];
 
-// dept_role (db) -> label shown in the role selects.
-const ROLE_LABEL: Record<string, string> = { owner: "Owner", pm: "PM", member: "Member" };
-const ROLE_OPTIONS: { value: "owner" | "pm" | "member"; label: string }[] = [
-  { value: "owner", label: "Owner" },
-  { value: "pm", label: "PM" },
-  { value: "member", label: "Member" },
-];
-
 function DepartmentsAdminPage() {
   const { data: departments, isLoading } = useDepartments();
   const { data: profiles } = useProfiles();
   const { data: org } = useOrg();
+  const { data: deptRoles = [] } = useDeptRoles();
+  const { canManageDepartments } = usePermissions();
 
   const createDept = useCreateDepartment();
   const addMember = useAddDepartmentMember();
   const removeMember = useRemoveDepartmentMember();
+  const updateMemberRole = useUpdateDeptMemberRole();
 
   const depts = departments ?? [];
   const empty = !isLoading && depts.length === 0;
@@ -100,7 +98,7 @@ function DepartmentsAdminPage() {
           </span>
         </div>
         <div className="spacer"></div>
-        {!empty && (
+        {!empty && canManageDepartments && (
           <button className="btn btn-primary" onClick={() => setModalOpen(true)}>
             <Icon name="plus" />
             New department
@@ -135,10 +133,24 @@ function DepartmentsAdminPage() {
               <DeptDetail
                 dept={selected}
                 profiles={profiles ?? []}
+                roles={deptRoles}
+                canManage={canManageDepartments}
                 orgId={org?.id ?? ""}
-                onAddMember={(profileId, role) =>
+                onAddMember={(profileId, deptRoleId) =>
                   org?.id &&
-                  addMember.mutate({ orgId: org.id, departmentId: selected.id, profileId, role })
+                  addMember.mutate({
+                    orgId: org.id,
+                    departmentId: selected.id,
+                    profileId,
+                    deptRoleId,
+                  })
+                }
+                onRoleChange={(memberId, deptRoleId) =>
+                  updateMemberRole.mutate({
+                    departmentId: selected.id,
+                    memberId,
+                    deptRoleId,
+                  })
                 }
                 onRemoveMember={(memberId) =>
                   removeMember.mutate({ departmentId: selected.id, memberId })
@@ -270,28 +282,35 @@ function DeptRow({ dept, selected, onSelect }: { dept: Dept; selected: boolean; 
 function DeptDetail({
   dept,
   profiles,
+  roles,
+  canManage,
   onAddMember,
+  onRoleChange,
   onRemoveMember,
 }: {
   dept: Dept;
   profiles: { id: string; full_name?: string | null; email?: string | null; avatar_color?: string | null }[];
+  roles: { id: string; name: string; slug: string | null }[];
+  canManage: boolean;
   orgId: string;
-  onAddMember: (profileId: string, role: "owner" | "pm" | "member") => void;
+  onAddMember: (profileId: string, deptRoleId: string) => void;
+  onRoleChange: (memberId: string, deptRoleId: string) => void;
   onRemoveMember: (memberId: string) => void;
 }) {
   const inDept = useMemo(() => new Set(dept.members.map((m) => m.profile_id)), [dept.members]);
   const addable = profiles.filter((p) => !inDept.has(p.id));
+  const defaultRoleId = roles.find((r) => r.slug === "member")?.id ?? roles[0]?.id ?? "";
 
   const [addProfileId, setAddProfileId] = useState("");
-  const [addRole, setAddRole] = useState<"owner" | "pm" | "member">("member");
+  const [addRoleId, setAddRoleId] = useState(defaultRoleId);
 
   // Reset the add-member picker when switching departments or after the
   // current candidate gets added.
   useEffect(() => {
     setAddProfileId(addable[0]?.id ?? "");
-    setAddRole("member");
+    setAddRoleId(defaultRoleId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dept.id, addable.length]);
+  }, [dept.id, addable.length, defaultRoleId]);
 
   return (
     <>
@@ -354,10 +373,15 @@ function DeptDetail({
               </div>
               <div className="mt-email">{m.profile?.email ?? ""}</div>
               <div>
-                <select className="role-select" value={m.dept_role} disabled>
-                  {ROLE_OPTIONS.map((r) => (
-                    <option key={r.value} value={r.value}>
-                      {ROLE_LABEL[r.value] ?? r.label}
+                <select
+                  className="role-select"
+                  value={m.dept_role_id ?? roles.find((r) => r.slug === m.dept_role)?.id ?? ""}
+                  disabled={!canManage}
+                  onChange={(e) => onRoleChange(m.id, e.target.value)}
+                >
+                  {roles.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.name}
                     </option>
                   ))}
                 </select>
@@ -394,17 +418,20 @@ function DeptDetail({
             </div>
             <select
               className="role role-select"
-              value={addRole}
-              onChange={(e) => setAddRole(e.target.value as "owner" | "pm" | "member")}
+              value={addRoleId}
+              onChange={(e) => setAddRoleId(e.target.value)}
+              disabled={!canManage}
             >
-              <option value="member">Member</option>
-              <option value="pm">PM</option>
-              <option value="owner">Owner</option>
+              {roles.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
+                </option>
+              ))}
             </select>
             <button
               className="btn btn-primary"
-              disabled={addable.length === 0 || !addProfileId}
-              onClick={() => addProfileId && onAddMember(addProfileId, addRole)}
+              disabled={!canManage || addable.length === 0 || !addProfileId || !addRoleId}
+              onClick={() => addProfileId && addRoleId && onAddMember(addProfileId, addRoleId)}
             >
               <Icon name="user-plus" />
               Add member
@@ -555,4 +582,5 @@ function CreateModal({
 
 export const Route = createFileRoute("/_layout/departments")({
   component: DepartmentsAdminPage,
+  beforeLoad: () => guardOrgPermission("departments.manage"),
 })

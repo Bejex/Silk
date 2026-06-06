@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { guardOrgPermission } from "@/lib/rbac"
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -326,4 +327,5 @@ function NotificationPreferencesPage() {
 
 export const Route = createFileRoute("/_layout/settings/notifications")({
   component: NotificationPreferencesPage,
+  beforeLoad: () => guardOrgPermission("organization.settings"),
 })

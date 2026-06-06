@@ -2,10 +2,10 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { useProfiles, useDepartments, useOrg } from "@/hooks/queries";
-import { useInviteUser } from "@/hooks/mutations";
+import { useProfiles, useDepartments, useOrg, useOrgRoles } from "@/hooks/queries";
+import { useInviteUser, useUpdateOrgUser } from "@/hooks/mutations";
+import { guardOrgPermission } from "@/lib/rbac";
 import { initials, relativeTime } from "@/lib/format";
-import { ORG_ROLE_LABEL } from "@/lib/enums";
 import { LogoUpload } from "@/components/LogoUpload";
 import { TopbarAvatar } from "@/components/TopbarAvatar";
 import "@/styles/screens/users.css";
@@ -16,9 +16,6 @@ import "@/styles/screens/users.css";
  * the invite flow (useInviteUser). Org-role editing, the row kebab actions, the
  * org save button and logo upload have no backing mutation yet — kept visually
  * faithful and noted as design gaps. */
-
-type OrgRole = "shareholder" | "admin" | "member";
-const ROLE_OPTIONS: OrgRole[] = ["shareholder", "admin", "member"];
 
 // DB user_status -> prototype display status (CSS class + filter key + label).
 const STATUS_DISPLAY: Record<string, "active" | "invited" | "deactivated"> = {
@@ -39,6 +36,8 @@ function UsersAdminPage() {
   const { data: departments } = useDepartments();
   const { data: org } = useOrg();
   const inviteUser = useInviteUser();
+  const updateOrgUser = useUpdateOrgUser();
+  const { data: orgRoles = [] } = useOrgRoles();
 
   const users = profiles ?? [];
   const depts = departments ?? [];
@@ -206,12 +205,22 @@ function UsersAdminPage() {
                       <UserRow
                         key={u.id}
                         user={u}
+                        roles={orgRoles}
                         userDepts={deptsByProfile.get(u.id) ?? []}
                         open={openKebab === u.id}
                         onToggleKebab={(e) => {
                           e.stopPropagation();
                           setOpenKebab((cur) => (cur === u.id ? null : u.id));
                         }}
+                        onRoleChange={(orgRoleId) =>
+                          updateOrgUser.mutate({ userId: u.id, orgRoleId })
+                        }
+                        onDeactivate={() =>
+                          updateOrgUser.mutate({ userId: u.id, userStatus: "disabled" })
+                        }
+                        onReactivate={() =>
+                          updateOrgUser.mutate({ userId: u.id, userStatus: "active" })
+                        }
                       />
                     ))
                   )}
@@ -266,10 +275,11 @@ function UsersAdminPage() {
       {inviteOpen && (
         <InviteModal
           departments={depts}
+          roles={orgRoles}
           pending={inviteUser.isPending}
           onClose={() => setInviteOpen(false)}
-          onSend={async ({ email, orgRole, deptIds }) => {
-            await inviteUser.mutateAsync({ email, orgRole, deptIds });
+          onSend={async ({ email, orgRoleId, deptIds }) => {
+            await inviteUser.mutateAsync({ email, orgRoleId, deptIds });
             setInviteOpen(false);
             setFilter("all");
           }}
@@ -308,19 +318,26 @@ function DeptChips({ ds }: { ds: { name: string; color: string }[] }) {
 
 function UserRow({
   user,
+  roles,
   userDepts,
   open,
   onToggleKebab,
+  onRoleChange,
+  onDeactivate,
+  onReactivate,
 }: {
   user: Profile;
+  roles: { id: string; name: string; slug: string | null }[];
   userDepts: { name: string; color: string }[];
   open: boolean;
   onToggleKebab: (e: React.MouseEvent) => void;
+  onRoleChange: (orgRoleId: string) => void;
+  onDeactivate: () => void;
+  onReactivate: () => void;
 }) {
   const display = STATUS_DISPLAY[user.status ?? "active"] ?? "active";
   const deact = display === "deactivated";
-  // Local-only role display: no profile-role mutation hook exists yet.
-  const [role, setRole] = useState<OrgRole>(user.org_role as OrgRole);
+  const roleId = user.org_role_id ?? roles.find((r) => r.slug === user.org_role)?.id ?? "";
 
   return (
     <div className={`ut-row ${deact ? "deact" : ""}`}>
@@ -334,13 +351,13 @@ function UserRow({
       <div>
         <select
           className="org-role"
-          value={role}
+          value={roleId}
           disabled={deact}
-          onChange={(e) => setRole(e.target.value as OrgRole)}
+          onChange={(e) => onRoleChange(e.target.value)}
         >
-          {ROLE_OPTIONS.map((r) => (
-            <option key={r} value={r}>
-              {ORG_ROLE_LABEL[r]}
+          {roles.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.name}
             </option>
           ))}
         </select>
@@ -359,7 +376,7 @@ function UserRow({
         </button>
         <div className="menu" onClick={(e) => e.stopPropagation()}>
           {deact ? (
-            <div className="opt">
+            <div className="opt" onClick={onReactivate}>
               <Icon name="user-check" />
               Reactivate
             </div>
@@ -375,7 +392,7 @@ function UserRow({
           </div>
           <div className="sep"></div>
           {!deact && (
-            <div className="opt danger">
+            <div className="opt danger" onClick={onDeactivate}>
               <Icon name="user-x" />
               Deactivate
             </div>
@@ -392,17 +409,20 @@ type Dept = ReturnType<typeof useDepartments>["data"] extends (infer T)[] | unde
 
 function InviteModal({
   departments,
+  roles,
   pending,
   onClose,
   onSend,
 }: {
   departments: Dept[];
+  roles: { id: string; name: string; slug: string | null }[];
   pending: boolean;
   onClose: () => void;
-  onSend: (v: { email: string; orgRole: OrgRole; deptIds: string[] }) => void;
+  onSend: (v: { email: string; orgRoleId: string; deptIds: string[] }) => void;
 }) {
   const [email, setEmail] = useState("");
-  const [orgRole, setOrgRole] = useState<OrgRole>("member");
+  const defaultRole = roles.find((r) => r.slug === "member") ?? roles[0];
+  const [orgRoleId, setOrgRoleId] = useState(defaultRole?.id ?? "");
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -424,7 +444,7 @@ function InviteModal({
   const submit = () => {
     const e = email.trim();
     if (!e || !/.+@.+\..+/.test(e)) return;
-    onSend({ email: e, orgRole, deptIds: [...selected] });
+    onSend({ email: e, orgRoleId, deptIds: [...selected] });
   };
 
   return (
@@ -463,12 +483,12 @@ function InviteModal({
             <select
               className="sel2"
               id="inv-role"
-              value={orgRole}
-              onChange={(e) => setOrgRole(e.target.value as OrgRole)}
+              value={orgRoleId}
+              onChange={(e) => setOrgRoleId(e.target.value)}
             >
-              {ROLE_OPTIONS.map((r) => (
-                <option key={r} value={r}>
-                  {ORG_ROLE_LABEL[r]}
+              {roles.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name}
                 </option>
               ))}
             </select>
@@ -512,4 +532,5 @@ function InviteModal({
 
 export const Route = createFileRoute("/_layout/users")({
   component: UsersAdminPage,
+  beforeLoad: () => guardOrgPermission("users.manage"),
 })

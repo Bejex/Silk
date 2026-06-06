@@ -4,7 +4,7 @@ from sqlmodel import Session, col, or_, select
 
 from app.models import Department, Handoff, Project, Task, User
 from app.models.enums import OrgRole
-from app.services.permissions import is_admin_or_shareholder
+from app.services import authorization as authz
 
 
 def search_everything(
@@ -73,7 +73,7 @@ def search_everything(
             }
         )
 
-    if is_admin_or_shareholder(user):
+    if authz.has_org_permission(session, user, "users.manage"):
         users = session.exec(
             select(User)
             .where(

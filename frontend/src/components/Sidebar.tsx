@@ -7,15 +7,14 @@ import { BrandMark } from "@/components/BrandMark";
 import { WorkspaceMenu } from "@/components/WorkspaceMenu";
 import { useTheme } from "@/components/ThemeProvider";
 import {
-  useMe,
   useNotifications,
   useProfiles,
   useOrg,
   useProjects,
   useDepartments,
   useHandoffs,
-  type MeMembership,
 } from "@/hooks/queries";
+import { usePermissions } from "@/hooks/usePermissions";
 import { initials } from "@/lib/format";
 import { ORG_ROLE_LABEL } from "@/lib/enums";
 import { signOut } from "@/lib/auth";
@@ -61,43 +60,63 @@ function resolveActiveKey(pathname: string, items: NavItem[]): string | null {
 }
 
 function buildNavGroups(params: {
-  orgRole: string;
-  memberships: MeMembership[];
+  isShareholder: boolean;
+  canManageUsers: boolean;
+  canManageRoles: boolean;
+  canManageSettings: boolean;
+  canManageDepartments: boolean;
   manageDeptId: string | null;
   projectCount: number;
   deptCount: number;
   pendingHandoffs: number;
   unread: number;
 }): NavGroup[] {
-  const { orgRole, manageDeptId, projectCount, deptCount, pendingHandoffs, unread } = params;
+  const {
+    isShareholder,
+    canManageUsers,
+    canManageRoles,
+    canManageSettings,
+    canManageDepartments,
+    manageDeptId,
+    projectCount,
+    deptCount,
+    pendingHandoffs,
+    unread,
+  } = params;
   const groups: NavGroup[] = [];
 
+  const workspaceItems: NavItem[] = [
+    ...(isShareholder
+      ? [{ key: "portfolio", label: "Portfolio", icon: "layout-dashboard", href: "/" }]
+      : [{ key: "portfolio", label: "Portfolio", icon: "layout-dashboard", href: "/" }]),
+    withCount({ key: "projects", label: "Projects", icon: "folder-kanban", href: "/projects" }, projectCount),
+    withCount({ key: "departments", label: "Departments", icon: "building-2", href: "/departments" }, deptCount),
+    withCount(
+      { key: "handoffs", label: "Hand-offs", icon: "arrow-right-left", href: "/handoffs" },
+      pendingHandoffs,
+    ),
+    withCount(
+      { key: "notifications", label: "Notifications", icon: "bell", href: "/notifications" },
+      unread,
+    ),
+  ];
+
   groups.push({
-    label: orgRole === "shareholder" ? "Oversight" : "Workspace",
-    items: [
-      { key: "portfolio", label: "Portfolio", icon: "layout-dashboard", href: "/" },
-      withCount({ key: "projects", label: "Projects", icon: "folder-kanban", href: "/projects" }, projectCount),
-      withCount({ key: "departments", label: "Departments", icon: "building-2", href: "/departments" }, deptCount),
-      withCount(
-        { key: "handoffs", label: "Hand-offs", icon: "arrow-right-left", href: "/handoffs" },
-        pendingHandoffs,
-      ),
-      withCount(
-        { key: "notifications", label: "Notifications", icon: "bell", href: "/notifications" },
-        unread,
-      ),
-    ],
+    label: isShareholder ? "Oversight" : "Workspace",
+    items: workspaceItems,
   });
 
-  if (orgRole === "admin") {
-    groups.push({
-      label: "Admin",
-      items: [
-        { key: "people", label: "People", icon: "users-round", href: "/users" },
-        { key: "roles", label: "Roles & access", icon: "shield-check", href: "/roles" },
-        { key: "workspace", label: "Workspace", icon: "settings", href: "/settings/notifications" },
-      ],
-    });
+  const adminItems: NavItem[] = [];
+  if (canManageUsers) adminItems.push({ key: "people", label: "People", icon: "users-round", href: "/users" });
+  if (canManageRoles || canManageSettings)
+    adminItems.push({ key: "roles", label: "Roles & access", icon: "shield-check", href: "/roles" });
+  if (canManageSettings)
+    adminItems.push({ key: "workspace", label: "Workspace", icon: "settings", href: "/settings/notifications" });
+  if (canManageDepartments && !adminItems.some((i) => i.key === "departments"))
+    adminItems.push({ key: "departments-admin", label: "Departments", icon: "building-2", href: "/departments" });
+
+  if (adminItems.length) {
+    groups.push({ label: "Admin", items: adminItems });
   }
 
   if (manageDeptId) {
@@ -154,27 +173,45 @@ export function Sidebar() {
   const pendingHandoffs =
     useHandoffs().data?.filter((h) => h.status === "pending").length ?? 0;
 
-  const me = useMe().data?.profile ?? null;
-  const memberships = useMe().data?.memberships ?? [];
-  const orgRole = me?.org_role ?? "member";
+  const {
+    can,
+    canManageUsers,
+    canManageRoles,
+    canManageDepartments,
+    manageDeptId,
+    profile,
+  } = usePermissions();
+  const me = profile;
 
-  const manageDeptId = useMemo(() => {
-    const managed = memberships.find((m) => m.dept_role === "owner" || m.dept_role === "pm");
-    return managed?.department_id ?? null;
-  }, [memberships]);
+  const isShareholder = me?.org_role === "shareholder";
+  const canManageSettings = can("organization.settings");
 
   const groups = useMemo(
     () =>
       buildNavGroups({
-        orgRole,
-        memberships,
+        isShareholder,
+        canManageUsers,
+        canManageRoles,
+        canManageSettings,
+        canManageDepartments,
         manageDeptId,
         projectCount,
         deptCount,
         pendingHandoffs,
         unread,
       }),
-    [orgRole, memberships, manageDeptId, projectCount, deptCount, pendingHandoffs, unread],
+    [
+      isShareholder,
+      canManageUsers,
+      canManageRoles,
+      canManageSettings,
+      canManageDepartments,
+      manageDeptId,
+      projectCount,
+      deptCount,
+      pendingHandoffs,
+      unread,
+    ],
   );
 
   const allItems = useMemo(() => groups.flatMap((g) => g.items), [groups]);
@@ -182,7 +219,11 @@ export function Sidebar() {
 
   const orgName = org?.name ?? "Workspace";
   const orgInitial = orgName.trim().charAt(0).toUpperCase() || "W";
-  const orgSub = ORG_SUB[orgRole] ?? ORG_SUB.member;
+  const orgSub = isShareholder
+    ? ORG_SUB.shareholder
+    : canManageSettings
+      ? ORG_SUB.admin
+      : ORG_SUB.member;
 
   const user = me
     ? {

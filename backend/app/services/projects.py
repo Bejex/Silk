@@ -13,7 +13,7 @@ from app.models import (
     WorkstreamEdge,
 )
 from app.models.enums import HandoffKind, HandoffStatus, ProjectHealth, TaskStatus
-from app.services.permissions import is_admin_or_shareholder
+from app.services import authorization as authz
 
 
 def derive_key(name: str) -> str:
@@ -34,8 +34,8 @@ def next_task_key(session: Session, project_id: uuid.UUID) -> str:
 def create_project(
     session: Session, user: User, payload: ProjectCreatePayload
 ) -> Project:
-    if not is_admin_or_shareholder(user):
-        raise PermissionError("only shareholder/admin can create projects")
+    if not authz.has_org_permission(session, user, "projects.create"):
+        raise PermissionError("only users with projects.create can create projects")
     org_id = user.org_id
     if not org_id:
         raise ValueError("User has no organization")

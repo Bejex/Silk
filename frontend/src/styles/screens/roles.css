@@ -113,3 +113,41 @@
 .scr-roles .rnote svg { width: 16px; height: 16px; flex: none; }
 .scr-roles .rnote .nt { font-size: var(--t-xs); line-height: 1.5; }
 .scr-roles .rnote .nt b { font-weight: var(--w-bold); }
+
+/* ---- organization policies (toggle list) ---- */
+.scr-roles .policies { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.scr-roles .pol-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-bottom: 1px solid var(--border-subtle); font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); }
+.scr-roles .pol-row:last-child { border-bottom: 0; }
+.scr-roles .tog { width: 40px; height: 23px; border-radius: 999px; background: var(--border-strong); position: relative; cursor: pointer; flex: none;
+  border: 0; padding: 0; transition: background var(--dur) var(--ease); }
+.scr-roles .tog::after { content: ""; position: absolute; top: 2.5px; left: 2.5px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.25); transition: transform var(--dur) var(--ease); }
+.scr-roles .tog.on { background: var(--accent); }
+.scr-roles .tog.on::after { transform: translateX(17px); }
+.scr-roles .tog:focus-visible { box-shadow: 0 0 0 3px var(--ring); }
+.scr-roles .tog:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ---- role editor modal ---- */
+.scr-roles.backdrop { position: fixed; inset: 0; background: rgba(16,24,40,.34); backdrop-filter: blur(2px); display: none; align-items: center; justify-content: center; padding: 28px; z-index: 50; }
+.scr-roles.backdrop.show { display: flex; }
+.scr-roles .cmodal { width: 520px; max-width: 100%; max-height: min(90vh, 720px); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: var(--sh-overlay); overflow: hidden; display: flex; flex-direction: column; }
+.scr-roles .cm-head { padding: 20px 24px 0; display: flex; align-items: center; gap: 12px; flex: none; }
+.scr-roles .cm-head .t { font-size: var(--t-h2); font-weight: var(--w-bold); letter-spacing: -0.02em; color: var(--fg); }
+.scr-roles .cm-head .close { margin-left: auto; width: 32px; height: 32px; border: 0; background: transparent; border-radius: var(--r-sm); color: var(--fg-soft); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.scr-roles .cm-head .close:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-roles .cm-body { padding: 20px 24px 4px; overflow-y: auto; flex: 1; }
+.scr-roles .cm-foot { padding: 16px 24px; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; gap: 10px; flex: none; }
+.scr-roles .fieldc { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+.scr-roles .fieldc label { font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--fg-secondary); }
+.scr-roles .inp, .scr-roles .ta { border: 1px solid var(--border-strong); background: var(--surface); border-radius: var(--r); font: inherit; font-size: var(--t-sm); color: var(--fg); width: 100%; }
+.scr-roles .inp { height: 40px; padding: 0 12px; }
+.scr-roles .ta { padding: 10px 12px; min-height: 72px; resize: vertical; line-height: 1.5; }
+.scr-roles .inp:focus, .scr-roles .ta:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+.scr-roles .inp:disabled, .scr-roles .ta:disabled { background: var(--surface-muted); color: var(--fg-muted); cursor: not-allowed; }
+.scr-roles .perm-list { display: grid; gap: 8px; max-height: 260px; overflow: auto; padding-right: 2px; }
+.scr-roles .perm-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.scr-roles .perm-item:hover { background: var(--surface-hover); }
+.scr-roles .perm-item input { margin-top: 2px; flex: none; accent-color: var(--accent); }
+.scr-roles .perm-copy { display: grid; gap: 2px; min-width: 0; }
+.scr-roles .perm-label { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); }
+.scr-roles .perm-desc { font-size: var(--t-xs); color: var(--fg-muted); line-height: 1.45; }

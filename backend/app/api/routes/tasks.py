@@ -29,9 +29,9 @@ from app.models import (
 from app.services.activity import log_task_created, log_task_updated
 from app.services.notifications import notify_user
 from app.models.enums import ActivityScope, NotificationType
+from app.services import authorization as authz
 from app.services.permissions import (
     can_read_workstream,
-    can_reassign_task,
     can_write_workstream,
     require_org,
 )
@@ -149,7 +149,9 @@ def update_task(
     org = session.get(Organization, task.org_id)
     org_settings = org.settings if org else {}
     if body.assignee_id is not None and body.assignee_id != task.assignee_id:
-        if not can_reassign_task(session, current_user, org_settings):
+        if not authz.can_reassign_task(
+            session, current_user, org_settings, task.project_department_id
+        ):
             raise HTTPException(status_code=403, detail="Reassign not allowed")
 
     old_assignee = task.assignee_id

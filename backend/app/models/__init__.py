@@ -7,6 +7,12 @@ from pydantic import EmailStr
 from sqlalchemy import DateTime
 from sqlmodel import Field, SQLModel
 
+from .roles import (  # noqa: F401
+    DeptRoleDef,
+    DeptRolePermission,
+    OrgRoleDef,
+    OrgRolePermission,
+)
 from .domain import (  # noqa: F401
     Activity,
     ChecklistItem,
@@ -58,7 +64,8 @@ class UserBase(SQLModel):
 
 class UserCreate(UserBase):
     password: str = Field(min_length=8, max_length=128)
-    org_role: OrgRole = OrgRole.member
+    org_role_id: uuid.UUID | None = None
+    org_role: OrgRole = OrgRole.member  # legacy slug for bootstrap
 
 
 class UserRegister(SQLModel):
@@ -70,7 +77,7 @@ class UserRegister(SQLModel):
 class UserUpdate(UserBase):
     email: EmailStr | None = Field(default=None, max_length=255)  # type: ignore[assignment]
     password: str | None = Field(default=None, min_length=8, max_length=128)
-    org_role: OrgRole | None = None
+    org_role_id: uuid.UUID | None = None
     user_status: UserStatus | None = None
 
 
@@ -90,7 +97,9 @@ class User(UserBase, table=True):
     org_id: uuid.UUID | None = Field(
         default=None, foreign_key="organization.id", ondelete="CASCADE"
     )
-    org_role: OrgRole = Field(default=OrgRole.member)
+    org_role_id: uuid.UUID | None = Field(
+        default=None, foreign_key="org_role.id", ondelete="RESTRICT"
+    )
     user_status: UserStatus = Field(default=UserStatus.active)
     avatar_color: str = Field(default="#64748b", max_length=32)
     avatar_url: str | None = Field(default=None, max_length=2048)
@@ -103,7 +112,9 @@ class User(UserBase, table=True):
 class UserPublic(UserBase):
     id: uuid.UUID
     org_id: uuid.UUID | None = None
-    org_role: OrgRole = OrgRole.member
+    org_role_id: uuid.UUID | None = None
+    org_role: str = "member"
+    org_role_name: str | None = None
     user_status: UserStatus = UserStatus.active
     avatar_color: str = "#64748b"
     avatar_url: str | None = None
@@ -117,11 +128,15 @@ class UsersPublic(SQLModel):
 
 class UserMembershipPublic(SQLModel):
     department_id: uuid.UUID
-    dept_role: DeptRole
+    dept_role_id: uuid.UUID | None = None
+    dept_role: str = "member"
+    dept_role_name: str | None = None
+    dept_permissions: list[str] = []
 
 
 class MePublic(SQLModel):
     user: UserPublic
+    org_permissions: list[str] = []
     memberships: list[UserMembershipPublic]
 
 
@@ -167,14 +182,17 @@ class DepartmentUpdate(SQLModel):
 
 class DepartmentMemberCreate(SQLModel):
     user_id: uuid.UUID
-    dept_role: DeptRole = DeptRole.member
+    dept_role_id: uuid.UUID | None = None
+    dept_role: str | None = None
 
 
 class DepartmentMemberPublic(SQLModel):
     id: uuid.UUID
     department_id: uuid.UUID
     user_id: uuid.UUID
-    dept_role: DeptRole
+    dept_role_id: uuid.UUID | None = None
+    dept_role: str = "member"
+    dept_role_name: str | None = None
     user: UserPublic | None = None
 
 
@@ -522,8 +540,77 @@ class SearchResultsPublic(SQLModel):
 
 class InviteUserPayload(SQLModel):
     email: EmailStr
-    org_role: OrgRole = OrgRole.member
+    org_role_id: uuid.UUID | None = None
+    org_role: OrgRole | None = None
     dept_ids: list[uuid.UUID] = []
+
+
+class OrgRolePublic(SQLModel):
+    id: uuid.UUID
+    org_id: uuid.UUID
+    name: str
+    slug: str | None = None
+    description: str | None = None
+    is_system: bool = False
+    permissions: list[str] = []
+
+
+class OrgRolesPublic(SQLModel):
+    data: list[OrgRolePublic]
+    count: int
+
+
+class DeptRolePublic(SQLModel):
+    id: uuid.UUID
+    org_id: uuid.UUID
+    name: str
+    slug: str | None = None
+    description: str | None = None
+    is_system: bool = False
+    permissions: list[str] = []
+
+
+class DeptRolesPublic(SQLModel):
+    data: list[DeptRolePublic]
+    count: int
+
+
+class OrgRoleCreate(SQLModel):
+    name: str = Field(max_length=128)
+    description: str | None = Field(default=None, max_length=2000)
+    permissions: list[str] = []
+
+
+class OrgRoleUpdate(SQLModel):
+    name: str | None = Field(default=None, max_length=128)
+    description: str | None = Field(default=None, max_length=2000)
+    permissions: list[str] | None = None
+
+
+class DeptRoleCreate(SQLModel):
+    name: str = Field(max_length=128)
+    description: str | None = Field(default=None, max_length=2000)
+    permissions: list[str] = []
+
+
+class DeptRoleUpdate(SQLModel):
+    name: str | None = Field(default=None, max_length=128)
+    description: str | None = Field(default=None, max_length=2000)
+    permissions: list[str] | None = None
+
+
+class OrgUserUpdate(SQLModel):
+    org_role_id: uuid.UUID | None = None
+    user_status: UserStatus | None = None
+
+
+class PermissionCatalogPublic(SQLModel):
+    org: list[dict[str, str]]
+    dept: list[dict[str, str]]
+
+
+class DeptMemberRoleUpdate(SQLModel):
+    dept_role_id: uuid.UUID
 
 
 class SetupDepartmentInput(SQLModel):
