@@ -252,18 +252,15 @@ function CreateProjectPage() {
   return (
     <div className="scr-create">
       <header className="topbar">
-        <div className="title">Create project</div>
-        <div className="spacer"></div>
-        <Link className="btn btn-ghost" to="/">
-          <Icon name="x" size={15} />
-          Cancel
+        <Link className="btn btn-ghost" to="/projects">
+          <Icon name="arrow-left" size={15} />
+          Projects
         </Link>
+        <div className="spacer" />
       </header>
 
       <div className="page">
-        <div className="bg-context"></div>
-
-        <div className="backdrop">
+        <div className="create-wrap">
           <div className="modal">
 
             {/* header + stepper */}
@@ -275,9 +272,6 @@ function CreateProjectPage() {
                   <circle cx="26.5" cy="9" r="2.6" fill="var(--accent)" />
                 </svg>
                 <span className="t">Create project</span>
-                <Link className="close" aria-label="Close" to="/">
-                  <Icon name="x" />
-                </Link>
               </div>
               <div className="msteps">
                 <div className={`mstep ${step === 1 ? "active" : ""} ${step > 1 ? "done" : ""}`}>

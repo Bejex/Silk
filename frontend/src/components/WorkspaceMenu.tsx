@@ -83,7 +83,13 @@ export function WorkspaceMenu({
 
       {/* actions */}
       <div className="wsm-list">
-        <div className="wsm-item">
+        <div
+          className="wsm-item"
+          onClick={() => {
+            onClose()
+            navigate({ to: "/settings/notifications" })
+          }}
+        >
           <Icon name="settings-2" />
           <span className="label">Workspace settings</span>
         </div>

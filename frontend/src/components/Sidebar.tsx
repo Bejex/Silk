@@ -52,6 +52,10 @@ function resolveActiveKey(pathname: string, items: NavItem[]): string | null {
     if (pathname === item.href || pathname.startsWith(`${item.href}/`)) {
       return item.key;
     }
+    // /settings redirects to notification prefs — keep Workspace nav active.
+    if (item.key === "workspace" && pathname === "/settings") {
+      return item.key;
+    }
   }
   return null;
 }
