@@ -229,7 +229,10 @@ function RolesAccessPage() {
                     </div>
                     <div className="rc-desc">{r.description ?? "—"}</div>
                     {canManageRoles && (
-                      <button className="btn btn-ghost" style={{ marginTop: 10 }} onClick={() => setEditor({ level: "org", role: r })}>
+                      <button
+                        className="btn btn-ghost rc-action"
+                        onClick={() => setEditor({ level: "org", role: r })}
+                      >
                         <Icon name="pencil" />
                         {r.is_system ? "Edit permissions" : "Edit role"}
                       </button>
@@ -268,7 +271,10 @@ function RolesAccessPage() {
                     </div>
                     <div className="rc-desc">{r.description ?? "—"}</div>
                     {canManageRoles && (
-                      <button className="btn btn-ghost" style={{ marginTop: 10 }} onClick={() => setEditor({ level: "dept", role: r })}>
+                      <button
+                        className="btn btn-ghost rc-action"
+                        onClick={() => setEditor({ level: "dept", role: r })}
+                      >
                         <Icon name="pencil" />
                         {r.is_system ? "Edit permissions" : "Edit role"}
                       </button>

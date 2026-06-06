@@ -8,14 +8,22 @@
 html, body { height: 100%; }
 
 /* ===================== APP SHELL ===================== */
-.shell { display: grid; grid-template-columns: 240px 1fr; height: 100vh; }
+.shell { display: grid; grid-template-columns: 240px 1fr; height: 100vh; overflow: hidden; }
 
 .sidebar {
   background: var(--surface);
   border-right: 1px solid var(--border);
-  display: flex; flex-direction: column;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   padding: 16px 12px;
+  height: 100vh;
   min-height: 0;
+  overflow: hidden;
+}
+.sb-top { position: relative; z-index: 2; background: var(--surface); }
+.sb-body {
+  min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 0 4px 8px;
+  scrollbar-width: thin;
 }
 .sb-brand { display: flex; align-items: center; gap: 11px; padding: 6px 8px 4px; }
 .sb-brand .mark { width: 27px; height: 27px; flex: none; }
@@ -38,7 +46,12 @@ html, body { height: 100%; }
   color: var(--fg-soft); padding: 8px 9px 6px; }
 .sb-nav { display: flex; flex-direction: column; gap: 2px; }
 
-.sb-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-subtle); display: flex; flex-direction: column; gap: 2px; }
+.sb-foot {
+  position: relative; z-index: 2;
+  padding-top: 12px; border-top: 1px solid var(--border-subtle);
+  background: var(--surface);
+  display: flex; flex-direction: column; gap: 2px;
+}
 .user-menu { display: flex; align-items: center; gap: 9px; padding: 8px; border-radius: var(--r-sm); cursor: pointer; transition: background var(--dur) var(--ease); }
 .user-menu:hover { background: var(--surface-hover); }
 .user-menu .meta { line-height: 1.25; min-width: 0; }
@@ -46,9 +59,13 @@ html, body { height: 100%; }
 .user-menu .role { font-size: var(--t-micro); color: var(--fg-soft); }
 .user-menu .chev { margin-left: auto; color: var(--fg-soft); flex: none; }
 
-/* main column */
-.main { display: flex; flex-direction: column; min-width: 0; height: 100vh; }
-.topbar {
+/* main column — scrolls here so every route layout works (wrapped scr-* and fragment pages) */
+.main {
+  display: flex; flex-direction: column; min-width: 0; min-height: 0; height: 100vh;
+  overflow-y: auto; overflow-x: hidden;
+}
+.main .topbar {
+  position: sticky; top: 0; z-index: 10;
   height: 60px; flex: none; border-bottom: 1px solid var(--border); background: var(--surface);
   display: flex; align-items: center; gap: 16px; padding: 0 24px;
 }
@@ -65,5 +82,5 @@ html, body { height: 100%; }
 .search .k { margin-left: auto; font-size: 10px; font-family: var(--mono);
   border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; }
 
-.page { flex: 1; overflow-y: auto; background: var(--canvas); }
+.page { background: var(--canvas); }
 .page-inner { padding: 26px 28px 56px; max-width: 1480px; margin: 0 auto; }

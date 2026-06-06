@@ -39,7 +39,6 @@ function withCount(item: NavItem, count: number | undefined): NavItem {
   return { ...item, count };
 }
 
-/** Longest-prefix wins so /departments/$id/manage highlights Overview, not Departments. */
 function resolveActiveKey(pathname: string, items: NavItem[]): string | null {
   const linked = items.filter((item): item is NavItem & { href: string } => Boolean(item.href));
   linked.sort((a, b) => b.href.length - a.href.length);
@@ -64,8 +63,6 @@ function buildNavGroups(params: {
   canManageUsers: boolean;
   canManageRoles: boolean;
   canManageSettings: boolean;
-  canManageDepartments: boolean;
-  manageDeptId: string | null;
   projectCount: number;
   deptCount: number;
   pendingHandoffs: number;
@@ -76,8 +73,6 @@ function buildNavGroups(params: {
     canManageUsers,
     canManageRoles,
     canManageSettings,
-    canManageDepartments,
-    manageDeptId,
     projectCount,
     deptCount,
     pendingHandoffs,
@@ -112,25 +107,9 @@ function buildNavGroups(params: {
     adminItems.push({ key: "roles", label: "Roles & access", icon: "shield-check", href: "/roles" });
   if (canManageSettings)
     adminItems.push({ key: "workspace", label: "Workspace", icon: "settings", href: "/settings/notifications" });
-  if (canManageDepartments && !adminItems.some((i) => i.key === "departments"))
-    adminItems.push({ key: "departments-admin", label: "Departments", icon: "building-2", href: "/departments" });
 
   if (adminItems.length) {
     groups.push({ label: "Admin", items: adminItems });
-  }
-
-  if (manageDeptId) {
-    groups.push({
-      label: "Manage",
-      items: [
-        {
-          key: "overview",
-          label: "Overview",
-          icon: "gauge",
-          href: `/departments/${manageDeptId}/manage`,
-        },
-      ],
-    });
   }
 
   return groups;
@@ -177,8 +156,6 @@ export function Sidebar() {
     can,
     canManageUsers,
     canManageRoles,
-    canManageDepartments,
-    manageDeptId,
     profile,
   } = usePermissions();
   const me = profile;
@@ -193,8 +170,6 @@ export function Sidebar() {
         canManageUsers,
         canManageRoles,
         canManageSettings,
-        canManageDepartments,
-        manageDeptId,
         projectCount,
         deptCount,
         pendingHandoffs,
@@ -205,8 +180,6 @@ export function Sidebar() {
       canManageUsers,
       canManageRoles,
       canManageSettings,
-      canManageDepartments,
-      manageDeptId,
       projectCount,
       deptCount,
       pendingHandoffs,
@@ -253,44 +226,48 @@ export function Sidebar() {
 
   return (
     <aside className="sidebar">
-      <div className="sb-brand">
-        <BrandMark />
-        <span className="nm">Orbit</span>
-      </div>
-
-      <div
-        className={`sb-org${wsOpen ? " open" : ""}`}
-        role="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          setWsOpen((v) => !v);
-        }}
-      >
-        <span className="ico">{orgInitial}</span>
-        <span className="meta">
-          <span className="o">{orgName}</span>
-          <span className="p">{orgSub}</span>
-        </span>
-        <Icon name="chevrons-up-down" className="chev" size={14} />
-      </div>
-      <WorkspaceMenu
-        open={wsOpen}
-        onClose={() => setWsOpen(false)}
-        orgName={orgName}
-        orgSub={orgSub}
-        memberCount={memberCount}
-      />
-
-      {groups.map((group) => (
-        <div key={group.label}>
-          <div className="sb-sec">{group.label}</div>
-          <nav className="sb-nav">
-            {group.items.map((item) => (
-              <NavLink key={item.key} item={item} active={item.key === activeKey} />
-            ))}
-          </nav>
+      <div className="sb-top">
+        <div className="sb-brand">
+          <BrandMark />
+          <span className="nm">Orbit</span>
         </div>
-      ))}
+
+        <div
+          className={`sb-org${wsOpen ? " open" : ""}`}
+          role="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setWsOpen((v) => !v);
+          }}
+        >
+          <span className="ico">{orgInitial}</span>
+          <span className="meta">
+            <span className="o">{orgName}</span>
+            <span className="p">{orgSub}</span>
+          </span>
+          <Icon name="chevrons-up-down" className="chev" size={14} />
+        </div>
+        <WorkspaceMenu
+          open={wsOpen}
+          onClose={() => setWsOpen(false)}
+          orgName={orgName}
+          orgSub={orgSub}
+          memberCount={memberCount}
+        />
+      </div>
+
+      <div className="sb-body">
+        {groups.map((group) => (
+          <div key={group.label}>
+            <div className="sb-sec">{group.label}</div>
+            <nav className="sb-nav">
+              {group.items.map((item) => (
+                <NavLink key={item.key} item={item} active={item.key === activeKey} />
+              ))}
+            </nav>
+          </div>
+        ))}
+      </div>
 
       <div className="sb-foot">
         <button

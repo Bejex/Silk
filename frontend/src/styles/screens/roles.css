@@ -22,13 +22,17 @@
 /* ---- role explainer cards ---- */
 .scr-roles .rolecards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 @media (max-width: 880px) { .scr-roles .rolecards { grid-template-columns: 1fr; } }
-.scr-roles .rolecard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; }
-.scr-roles .rolecard .rc-top { display: flex; align-items: center; gap: 11px; }
+.scr-roles .rolecard {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; height: 100%;
+}
+.scr-roles .rolecard .rc-top { display: flex; align-items: center; gap: 11px; flex: none; }
 .scr-roles .rolecard .rc-ic { width: 38px; height: 38px; border-radius: var(--r); flex: none; display: inline-flex; align-items: center; justify-content: center; }
 .scr-roles .rolecard .rc-ic svg { width: 19px; height: 19px; }
 .scr-roles .rolecard .rc-nm { font-size: var(--t-h3); font-weight: var(--w-bold); letter-spacing: -0.01em; color: var(--fg); }
 .scr-roles .rolecard .rc-tag { font-size: var(--t-micro); font-weight: var(--w-semibold); color: var(--fg-soft); margin-top: 1px; }
-.scr-roles .rolecard .rc-desc { font-size: var(--t-sm); color: var(--fg-muted); line-height: 1.5; }
+.scr-roles .rolecard .rc-desc { flex: 1; font-size: var(--t-sm); color: var(--fg-muted); line-height: 1.5; }
+.scr-roles .rolecard .rc-action { margin-top: auto; flex: none; align-self: flex-start; }
 .scr-roles .rolecard .rc-caps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border-subtle); padding-top: 13px; margin-top: auto; }
 .scr-roles .rolecard .rc-caps li { display: flex; align-items: flex-start; gap: 8px; font-size: var(--t-xs); color: var(--fg-secondary); line-height: 1.45; }
 .scr-roles .rolecard .rc-caps li svg { width: 14px; height: 14px; flex: none; margin-top: 1px; color: var(--accent-text); }

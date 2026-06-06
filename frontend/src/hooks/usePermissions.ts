@@ -40,7 +40,6 @@ export function usePermissions() {
   const canManageUsers = can("users.manage")
   const canManageRoles = can("roles.manage")
   const canManageDepartments = can("departments.manage")
-  const manageDeptId = memberships.find((m) => canDept(m.department_id, "dept.manage"))?.department_id ?? null
 
   return {
     profile,
@@ -53,6 +52,5 @@ export function usePermissions() {
     canManageUsers,
     canManageRoles,
     canManageDepartments,
-    manageDeptId,
   }
 }
