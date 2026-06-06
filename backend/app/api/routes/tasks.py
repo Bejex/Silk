@@ -217,6 +217,23 @@ def update_checklist_item(
     return ChecklistItemPublic.model_validate(item)
 
 
+@router.delete("/checklist/{item_id}", response_model=Message)
+def delete_checklist_item(
+    session: SessionDep,
+    current_user: CurrentUser,
+    item_id: uuid.UUID,
+) -> Any:
+    item = session.get(ChecklistItem, item_id)
+    if not item:
+        raise HTTPException(status_code=404, detail="Checklist item not found")
+    task = session.get(Task, item.task_id)
+    if not task or not can_write_workstream(session, current_user, task.project_department_id):
+        raise HTTPException(status_code=403, detail="No access")
+    session.delete(item)
+    session.commit()
+    return Message(message="Checklist item deleted")
+
+
 @router.post("/{task_id}/comments", response_model=CommentPublic)
 def add_comment(
     session: SessionDep,

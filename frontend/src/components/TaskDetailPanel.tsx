@@ -1,14 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Icon } from "@/components/Icon";
 import { useTask } from "@/hooks/queries";
 import {
   useUpdateTask,
   useReassignTask,
+  useSetTaskStatus,
   useToggleChecklistItem,
   useAddChecklistItem,
+  useDeleteChecklistItem,
   useAddComment,
 } from "@/hooks/mutations";
 import { initials, relativeTime, shortDate, TASK_STATUS } from "@/lib/format";
+import type { Tables } from "@/lib/database.types";
 import "@/styles/screens/taskdetail.css";
 
 type Profile = {
@@ -18,12 +22,31 @@ type Profile = {
   avatar_color: string;
 };
 
-const PRIORITY_LABEL: Record<string, string> = {
+type TaskStatus = Tables<"task">["status"];
+type TaskPriority = Tables<"task">["priority"];
+
+type DropKey = "assignee" | "status" | "priority" | "due" | "labels" | "kebab";
+
+const PRIORITIES: TaskPriority[] = ["low", "med", "high", "urgent"];
+const PRIORITY_LABEL: Record<TaskPriority, string> = {
   low: "Low",
   med: "Medium",
   high: "High",
   urgent: "Urgent",
 };
+
+const STATUSES: TaskStatus[] = ["todo", "doing", "review", "done"];
+
+const LABEL_COLORS: Record<string, string> = {
+  identity: "var(--indigo-500)",
+  network: "var(--blue-500)",
+  security: "var(--red-500)",
+  observability: "var(--amber-500)",
+  infra: "var(--slate-500)",
+  procurement: "var(--amber-600)",
+};
+const labelColor = (l: string) => LABEL_COLORS[l] ?? "var(--slate-400)";
+const KNOWN_LABELS = Object.keys(LABEL_COLORS);
 
 function mdToHtml(md: string): string {
   const lines = md.split("\n");
@@ -56,8 +79,10 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
 
   const updateTask = useUpdateTask();
   const reassign = useReassignTask();
+  const setStatus = useSetTaskStatus();
   const toggleItem = useToggleChecklistItem();
   const addItem = useAddChecklistItem();
+  const deleteItem = useDeleteChecklistItem();
   const addComment = useAddComment();
 
   const task = data?.task ?? null;
@@ -67,8 +92,7 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
   const profiles = (data?.profiles ?? []) as Profile[];
   const profileById = new Map(profiles.map((p) => [p.id, p]));
 
-  const [assigneeOpen, setAssigneeOpen] = useState(false);
-  const [kebabOpen, setKebabOpen] = useState(false);
+  const [openDrop, setOpenDrop] = useState<DropKey | null>(null);
   const [tab, setTab] = useState<"comments" | "activity">("comments");
   const [descEditing, setDescEditing] = useState(false);
   const [descDraft, setDescDraft] = useState("");
@@ -76,33 +100,53 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
   const [comment, setComment] = useState("");
 
   const titleRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+
+  const toggleDrop = useCallback((key: DropKey) => {
+    setOpenDrop((cur) => (cur === key ? null : key));
+  }, []);
+
+  const closeDrops = useCallback(() => setOpenDrop(null), []);
 
   useEffect(() => {
     if (titleRef.current && task) titleRef.current.textContent = task.title;
   }, [task?.id, task?.title]);
 
+  // Close dropdowns on outside click, but ignore clicks inside dropdown containers.
   useEffect(() => {
-    const onDoc = () => {
-      setAssigneeOpen(false);
-      setKebabOpen(false);
+    const onDoc = (e: MouseEvent) => {
+      const t = e.target as HTMLElement;
+      if (t.closest(".td-drop") || t.closest(".kebab")) return;
+      closeDrops();
     };
     document.addEventListener("click", onDoc);
     return () => document.removeEventListener("click", onDoc);
-  }, []);
+  }, [closeDrops]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape") return;
+      const el = document.activeElement as HTMLElement | null;
+      const inField = el && /input|textarea|select/i.test(el.tagName);
+
+      if (openDrop || descEditing) {
+        e.preventDefault();
+        if (descEditing) setDescEditing(false);
+        else closeDrops();
+        return;
+      }
+      if (!inField) onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [openDrop, descEditing, onClose, closeDrops]);
 
   const status = task ? TASK_STATUS[task.status] ?? { cls: "block", label: task.status } : null;
   const assignee = task?.assignee_id ? profileById.get(task.assignee_id) ?? null : null;
   const reporter = task?.reporter_id ? profileById.get(task.reporter_id) ?? null : null;
   const doneCount = checklist.filter((c) => c.done).length;
   const pct = checklist.length ? (doneCount / checklist.length) * 100 : 0;
+  const labelOptions = Array.from(new Set([...KNOWN_LABELS, ...(task?.labels ?? [])]));
 
   function saveTitle() {
     const next = (titleRef.current?.textContent ?? "").trim();
@@ -114,6 +158,7 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
   function startDescEdit() {
     setDescDraft(task?.description ?? "");
     setDescEditing(true);
+    closeDrops();
   }
 
   function saveDesc() {
@@ -137,6 +182,23 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
     }
   }
 
+  function copyLink() {
+    const url = `${window.location.origin}/tasks/${task?.key ?? taskKey}`;
+    void navigator.clipboard.writeText(url).then(
+      () => toast.success("Task link copied"),
+      () => toast.error("Could not copy link"),
+    );
+    closeDrops();
+  }
+
+  function toggleLabel(label: string) {
+    if (!task) return;
+    const next = task.labels.includes(label)
+      ? task.labels.filter((l) => l !== label)
+      : [...task.labels, label];
+    updateTask.mutate({ taskId: task.id, patch: { labels: next } });
+  }
+
   const av = (p: Profile | null, cls: string) => (
     <span className={`avatar ${cls}`} style={{ background: p?.avatar_color ?? "var(--slate-500)" }}>
       {p ? initials(p.full_name, p.email) : "?"}
@@ -146,7 +208,7 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
   return (
     <div className="scr-taskdetail">
       <div className="td-scrim" onClick={onClose} aria-hidden="true" />
-      <aside className="td" role="dialog" aria-label={`Task ${taskKey}`}>
+      <aside className="td" role="dialog" aria-label={`Task ${taskKey}`} ref={panelRef}>
         <div className="td-head">
           <span className="key">{task?.key ?? taskKey}</span>
           {status && (
@@ -156,38 +218,57 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
             </span>
           )}
           <span className="spacer"></span>
-          <div className={`kebab ${kebabOpen ? "open" : ""}`}>
+          <div className={`kebab ${openDrop === "kebab" ? "open" : ""}`}>
             <button
+              type="button"
               className="td-ibtn"
               aria-label="More"
+              aria-expanded={openDrop === "kebab"}
               onClick={(e) => {
                 e.stopPropagation();
-                setKebabOpen((o) => !o);
-                setAssigneeOpen(false);
+                toggleDrop("kebab");
               }}
             >
               <Icon name="more-horizontal" />
             </button>
             <div className="kebab-menu">
-              <div className="kopt">
+              <div className="kopt" onClick={copyLink}>
                 <Icon name="copy" />
                 Copy link
               </div>
-              <div className="kopt">
+              <div
+                className="kopt"
+                onClick={() => {
+                  toast.message("Move to workstream is not available yet");
+                  closeDrops();
+                }}
+              >
                 <Icon name="git-branch" />
                 Move to workstream
               </div>
-              <div className="kopt">
+              <div
+                className="kopt"
+                onClick={() => {
+                  toast.message("Subscribe is not available yet");
+                  closeDrops();
+                }}
+              >
                 <Icon name="bell" />
                 Subscribe
               </div>
-              <div className="kopt danger">
+              <div
+                className="kopt danger"
+                onClick={() => {
+                  toast.message("Delete task is not available yet");
+                  closeDrops();
+                }}
+              >
                 <Icon name="trash-2" />
                 Delete task
               </div>
             </div>
           </div>
-          <button className="td-ibtn" aria-label="Close" onClick={onClose}>
+          <button type="button" className="td-ibtn" aria-label="Close" onClick={onClose}>
             <Icon name="x" />
           </button>
         </div>
@@ -220,12 +301,45 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
                     Status
                   </span>
                   <span className="pv">
-                    {status && (
-                      <span className={`badge ${status.cls}`}>
-                        {task.locked && <Icon name="lock" style={{ width: 12, height: 12 }} />}
-                        {status.label}
+                    <div className={`td-drop ${openDrop === "status" ? "open" : ""}`}>
+                      <span
+                        className="pctl"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleDrop("status");
+                        }}
+                      >
+                        {status && (
+                          <span className={`badge ${status.cls}`}>
+                            {task.locked && <Icon name="lock" style={{ width: 12, height: 12 }} />}
+                            {status.label}
+                          </span>
+                        )}
+                        <Icon name="chevron-down" className="chev" />
                       </span>
-                    )}
+                      <div className="amenu">
+                        <div className="ahint">Set status</div>
+                        {STATUSES.map((s) => {
+                          const meta = TASK_STATUS[s];
+                          return (
+                            <div
+                              key={s}
+                              className={`aopt ${task.status === s ? "sel" : ""}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (task.status !== s) {
+                                  setStatus.mutate({ taskId: task.id, status: s });
+                                }
+                                closeDrops();
+                              }}
+                            >
+                              <span className={`badge ${meta.cls}`}>{meta.label}</span>
+                              <Icon name="check" className="check" />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </span>
                 </div>
 
@@ -235,13 +349,12 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
                     Assignee
                   </span>
                   <span className="pv">
-                    <div className={`adrop ${assigneeOpen ? "open" : ""}`}>
+                    <div className={`td-drop ${openDrop === "assignee" ? "open" : ""}`}>
                       <span
                         className="pctl"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setAssigneeOpen((o) => !o);
-                          setKebabOpen(false);
+                          toggleDrop("assignee");
                         }}
                       >
                         {av(assignee, "xs")}
@@ -250,13 +363,30 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
                       </span>
                       <div className="amenu">
                         <div className="ahint">Reassign to</div>
+                        <div
+                          className={`aopt ${!task.assignee_id ? "sel" : ""}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            reassign.mutate({ taskId: task.id, assigneeId: null });
+                            closeDrops();
+                          }}
+                        >
+                          <span className="avatar xs" style={{ background: "var(--slate-400)" }}>
+                            ?
+                          </span>
+                          <span className="who">
+                            <span className="nm">Unassigned</span>
+                          </span>
+                          <Icon name="check" className="check" />
+                        </div>
                         {profiles.map((p) => (
                           <div
                             key={p.id}
                             className={`aopt ${task.assignee_id === p.id ? "sel" : ""}`}
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.stopPropagation();
                               reassign.mutate({ taskId: task.id, assigneeId: p.id });
-                              setAssigneeOpen(false);
+                              closeDrops();
                             }}
                           >
                             {av(p, "sm")}
@@ -278,11 +408,39 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
                     Priority
                   </span>
                   <span className="pv">
-                    <span className="pctl pri-pill">
-                      <span className={`pri ${task.priority}`}></span>
-                      {PRIORITY_LABEL[task.priority] ?? task.priority}
-                      <Icon name="chevron-down" className="chev" />
-                    </span>
+                    <div className={`td-drop ${openDrop === "priority" ? "open" : ""}`}>
+                      <span
+                        className="pctl pri-pill"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleDrop("priority");
+                        }}
+                      >
+                        <span className={`pri ${task.priority}`}></span>
+                        {PRIORITY_LABEL[task.priority] ?? task.priority}
+                        <Icon name="chevron-down" className="chev" />
+                      </span>
+                      <div className="amenu">
+                        <div className="ahint">Set priority</div>
+                        {PRIORITIES.map((p) => (
+                          <div
+                            key={p}
+                            className={`aopt ${task.priority === p ? "sel" : ""}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (task.priority !== p) {
+                                updateTask.mutate({ taskId: task.id, patch: { priority: p } });
+                              }
+                              closeDrops();
+                            }}
+                          >
+                            <span className={`pri ${p}`} />
+                            <span>{PRIORITY_LABEL[p]}</span>
+                            <Icon name="check" className="check" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </span>
                 </div>
 
@@ -294,13 +452,39 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
                   <span className="pv">
                     {task.labels.map((l) => (
                       <span key={l} className="tlabel">
-                        <span className="d" style={{ background: "var(--slate-400)" }}></span>
+                        <span className="d" style={{ background: labelColor(l) }}></span>
                         {l}
                       </span>
                     ))}
-                    <span className="pctl" style={{ height: 22 }}>
-                      <Icon name="plus" style={{ width: 13, height: 13 }} />
-                    </span>
+                    <div className={`td-drop ${openDrop === "labels" ? "open" : ""}`}>
+                      <span
+                        className="pctl"
+                        style={{ height: 22 }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleDrop("labels");
+                        }}
+                      >
+                        <Icon name="plus" style={{ width: 13, height: 13 }} />
+                      </span>
+                      <div className="amenu wide">
+                        <div className="ahint">Toggle labels</div>
+                        {labelOptions.map((l) => (
+                          <div
+                            key={l}
+                            className={`lopt ${task.labels.includes(l) ? "sel" : ""}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleLabel(l);
+                            }}
+                          >
+                            <span className="d" style={{ background: labelColor(l), width: 8, height: 8, borderRadius: "50%" }} />
+                            {l}
+                            <Icon name="check" className="check" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </span>
                 </div>
 
@@ -310,10 +494,47 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
                     Due date
                   </span>
                   <span className="pv">
-                    <span className="pctl due-pill">
-                      {task.due_date ? shortDate(task.due_date) : "No date"}
-                      <Icon name="chevron-down" className="chev" />
-                    </span>
+                    <div className={`td-drop ${openDrop === "due" ? "open" : ""}`}>
+                      <span
+                        className="pctl due-pill"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleDrop("due");
+                        }}
+                      >
+                        {task.due_date ? shortDate(task.due_date) : "No date"}
+                        <Icon name="chevron-down" className="chev" />
+                      </span>
+                      <div className="amenu wide">
+                        <div className="ahint">Due date</div>
+                        <input
+                          type="date"
+                          className="date-in"
+                          value={task.due_date ?? ""}
+                          onChange={(e) => {
+                            const v = e.target.value;
+                            updateTask.mutate({
+                              taskId: task.id,
+                              patch: { due_date: v || null },
+                            });
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                        />
+                        {task.due_date && (
+                          <button
+                            type="button"
+                            className="date-clear"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              updateTask.mutate({ taskId: task.id, patch: { due_date: null } });
+                              closeDrops();
+                            }}
+                          >
+                            Clear due date
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </span>
                 </div>
 
@@ -362,6 +583,17 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
                         </span>
                         <span className="clab">{c.body}</span>
                         <span className="cwho">{who ? av(who, "xs") : ""}</span>
+                        <button
+                          type="button"
+                          className="crm"
+                          aria-label={`Remove ${c.body}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteItem.mutate(c.id);
+                          }}
+                        >
+                          <Icon name="x" />
+                        </button>
                       </div>
                     );
                   })}
@@ -403,10 +635,10 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
                   <div className="desc-edit show">
                     <textarea autoFocus value={descDraft} onChange={(e) => setDescDraft(e.target.value)} />
                     <div className="desc-edit-foot">
-                      <button className="btn btn-primary sm" onClick={saveDesc}>
+                      <button type="button" className="btn btn-primary sm" onClick={saveDesc}>
                         Save
                       </button>
-                      <button className="btn btn-ghost sm" onClick={() => setDescEditing(false)}>
+                      <button type="button" className="btn btn-ghost sm" onClick={() => setDescEditing(false)}>
                         Cancel
                       </button>
                     </div>
@@ -458,9 +690,12 @@ export function TaskDetailPanel({ taskKey, onClose }: { taskKey: string; onClose
                         placeholder="Leave a comment…"
                         value={comment}
                         onChange={(e) => setComment(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submitComment();
+                        }}
                       />
                       <div className="ccf">
-                        <button className="btn btn-primary sm" onClick={submitComment}>
+                        <button type="button" className="btn btn-primary sm" onClick={submitComment}>
                           <Icon name="send" />
                           Comment
                         </button>

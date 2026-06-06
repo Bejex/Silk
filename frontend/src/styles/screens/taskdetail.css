@@ -37,12 +37,13 @@
 .scr-taskdetail .pctl:hover { background: var(--surface-hover); border-color: var(--border-strong); }
 .scr-taskdetail .pctl .chev { color: var(--fg-soft); width: 13px; height: 13px; }
 
-/* assignee dropdown (reuse pattern) */
-.scr-taskdetail .adrop { position: relative; }
-.scr-taskdetail .adrop .amenu { position: absolute; top: calc(100% + 5px); left: 0; z-index: 25; width: 230px; background: var(--surface);
+/* dropdown containers */
+.scr-taskdetail .td-drop { position: relative; }
+.scr-taskdetail .td-drop .amenu { position: absolute; top: calc(100% + 5px); left: 0; z-index: 25; width: 230px; background: var(--surface);
   border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--sh-overlay); padding: 6px;
   opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease); }
-.scr-taskdetail .adrop.open .amenu { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.scr-taskdetail .td-drop.open .amenu { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.scr-taskdetail .td-drop .amenu.wide { width: 260px; }
 .scr-taskdetail .amenu .ahint { font-size: 10px; font-weight: var(--w-semibold); text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-soft); padding: 5px 8px 7px; }
 .scr-taskdetail .aopt { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: var(--r-sm); cursor: pointer; }
 .scr-taskdetail .aopt:hover { background: var(--surface-hover); }
@@ -51,6 +52,14 @@
 .scr-taskdetail .aopt .role { font-size: 10px; color: var(--fg-soft); }
 .scr-taskdetail .aopt .check { margin-left: auto; color: var(--accent-text); opacity: 0; width: 15px; height: 15px; }
 .scr-taskdetail .aopt.sel .check { opacity: 1; }
+.scr-taskdetail .amenu .date-in { width: 100%; border: 1px solid var(--border-strong); border-radius: var(--r-sm); padding: 7px 9px; font: inherit; font-size: var(--t-sm); color: var(--fg); background: var(--surface); }
+.scr-taskdetail .amenu .date-in:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+.scr-taskdetail .amenu .date-clear { display: block; width: 100%; margin-top: 6px; padding: 6px 8px; border: 0; border-radius: var(--r-sm); background: transparent; font: inherit; font-size: var(--t-sm); color: var(--fg-muted); cursor: pointer; text-align: left; }
+.scr-taskdetail .amenu .date-clear:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-taskdetail .lopt { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--r-sm); cursor: pointer; font-size: var(--t-sm); }
+.scr-taskdetail .lopt:hover { background: var(--surface-hover); }
+.scr-taskdetail .lopt .check { margin-left: auto; color: var(--accent-text); opacity: 0; width: 15px; height: 15px; }
+.scr-taskdetail .lopt.sel .check { opacity: 1; }
 
 .scr-taskdetail .pri-pill { display: inline-flex; align-items: center; gap: 7px; }
 .scr-taskdetail .due-pill { font-variant-numeric: tabular-nums; }
@@ -82,6 +91,10 @@
 .scr-taskdetail .citem .clab { flex: 1; font-size: var(--t-sm); color: var(--fg); }
 .scr-taskdetail .citem.done .clab { color: var(--fg-soft); text-decoration: line-through; }
 .scr-taskdetail .citem .cwho { flex: none; }
+.scr-taskdetail .citem .crm { width: 24px; height: 24px; border: 0; border-radius: var(--r-sm); background: transparent; color: var(--fg-soft); flex: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0; transition: opacity var(--dur) var(--ease), color var(--dur) var(--ease), background var(--dur) var(--ease); }
+.scr-taskdetail .citem .crm svg { width: 14px; height: 14px; }
+.scr-taskdetail .citem:hover .crm { opacity: 1; }
+.scr-taskdetail .citem .crm:hover { color: var(--st-rej-fg); background: var(--surface-hover); }
 .scr-taskdetail .citem.locked { cursor: not-allowed; }
 .scr-taskdetail .citem.locked .cbox { border-style: dashed; background: var(--surface-muted); }
 .scr-taskdetail .citem.locked .clab { color: var(--fg-muted); }

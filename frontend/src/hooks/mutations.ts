@@ -97,6 +97,14 @@ export function useAddChecklistItem() {
   })
 }
 
+export function useDeleteChecklistItem() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => silkApi.deleteChecklist(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["task"] }),
+  })
+}
+
 export function useAddComment() {
   const qc = useQueryClient()
   return useMutation({

@@ -59,6 +59,8 @@ export const silkApi = {
     api.post(`/tasks/${taskId}/checklist`, data).then((r) => r.data),
   updateChecklist: (itemId: string, data: Record<string, unknown>) =>
     api.patch(`/tasks/checklist/${itemId}`, data).then((r) => r.data),
+  deleteChecklist: (itemId: string) =>
+    api.delete(`/tasks/checklist/${itemId}`).then((r) => r.data),
   addComment: (taskId: string, body: string) =>
     api.post(`/tasks/${taskId}/comments`, { body }).then((r) => r.data),
   composerTasks: () => api.get("/tasks/composer/list").then((r) => r.data),
