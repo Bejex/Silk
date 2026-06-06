@@ -1,5 +1,5 @@
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { createRouter, RouterProvider } from "@tanstack/react-router"
+import { createRouteMask, createRouter, RouterProvider } from "@tanstack/react-router"
 import { StrictMode } from "react"
 import ReactDOM from "react-dom/client"
 import { ApiError, OpenAPI } from "./client"
@@ -29,7 +29,17 @@ const queryClient = new QueryClient({
   mutationCache: new MutationCache({ onError: handleApiError }),
 })
 
-const router = createRouter({ routeTree })
+const taskDetailRouteMask = createRouteMask({
+  routeTree,
+  from: "/projects/$key/board/$dept/tasks/$taskKey",
+  to: "/tasks/$key",
+  params: (prev) => ({ key: prev.taskKey }),
+})
+
+const router = createRouter({
+  routeTree,
+  routeMasks: [taskDetailRouteMask],
+})
 
 declare module "@tanstack/react-router" {
   interface Register {

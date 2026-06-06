@@ -31,6 +31,7 @@ import { Route as LayoutProjectsKeyRouteImport } from './routes/_layout/projects
 import { Route as LayoutProjectsKeyIndexRouteImport } from './routes/_layout/projects.$key.index'
 import { Route as LayoutDepartmentsIdManageRouteImport } from './routes/_layout/departments.$id.manage'
 import { Route as LayoutProjectsKeyBoardDeptRouteImport } from './routes/_layout/projects.$key.board.$dept'
+import { Route as LayoutProjectsKeyBoardDeptTasksTaskKeyRouteImport } from './routes/_layout/projects.$key.board.$dept.tasks.$taskKey'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -144,6 +145,12 @@ const LayoutProjectsKeyBoardDeptRoute =
     path: '/board/$dept',
     getParentRoute: () => LayoutProjectsKeyRoute,
   } as any)
+const LayoutProjectsKeyBoardDeptTasksTaskKeyRoute =
+  LayoutProjectsKeyBoardDeptTasksTaskKeyRouteImport.update({
+    id: '/tasks/$taskKey',
+    path: '/tasks/$taskKey',
+    getParentRoute: () => LayoutProjectsKeyBoardDeptRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof LayoutIndexRoute
@@ -166,7 +173,8 @@ export interface FileRoutesByFullPath {
   '/projects/': typeof LayoutProjectsIndexRoute
   '/departments/$id/manage': typeof LayoutDepartmentsIdManageRoute
   '/projects/$key/': typeof LayoutProjectsKeyIndexRoute
-  '/projects/$key/board/$dept': typeof LayoutProjectsKeyBoardDeptRoute
+  '/projects/$key/board/$dept': typeof LayoutProjectsKeyBoardDeptRouteWithChildren
+  '/projects/$key/board/$dept/tasks/$taskKey': typeof LayoutProjectsKeyBoardDeptTasksTaskKeyRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -188,7 +196,8 @@ export interface FileRoutesByTo {
   '/projects': typeof LayoutProjectsIndexRoute
   '/departments/$id/manage': typeof LayoutDepartmentsIdManageRoute
   '/projects/$key': typeof LayoutProjectsKeyIndexRoute
-  '/projects/$key/board/$dept': typeof LayoutProjectsKeyBoardDeptRoute
+  '/projects/$key/board/$dept': typeof LayoutProjectsKeyBoardDeptRouteWithChildren
+  '/projects/$key/board/$dept/tasks/$taskKey': typeof LayoutProjectsKeyBoardDeptTasksTaskKeyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -213,7 +222,8 @@ export interface FileRoutesById {
   '/_layout/projects/': typeof LayoutProjectsIndexRoute
   '/_layout/departments/$id/manage': typeof LayoutDepartmentsIdManageRoute
   '/_layout/projects/$key/': typeof LayoutProjectsKeyIndexRoute
-  '/_layout/projects/$key/board/$dept': typeof LayoutProjectsKeyBoardDeptRoute
+  '/_layout/projects/$key/board/$dept': typeof LayoutProjectsKeyBoardDeptRouteWithChildren
+  '/_layout/projects/$key/board/$dept/tasks/$taskKey': typeof LayoutProjectsKeyBoardDeptTasksTaskKeyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/departments/$id/manage'
     | '/projects/$key/'
     | '/projects/$key/board/$dept'
+    | '/projects/$key/board/$dept/tasks/$taskKey'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/departments/$id/manage'
     | '/projects/$key'
     | '/projects/$key/board/$dept'
+    | '/projects/$key/board/$dept/tasks/$taskKey'
   id:
     | '__root__'
     | '/_layout'
@@ -285,6 +297,7 @@ export interface FileRouteTypes {
     | '/_layout/departments/$id/manage'
     | '/_layout/projects/$key/'
     | '/_layout/projects/$key/board/$dept'
+    | '/_layout/projects/$key/board/$dept/tasks/$taskKey'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -452,6 +465,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutProjectsKeyBoardDeptRouteImport
       parentRoute: typeof LayoutProjectsKeyRoute
     }
+    '/_layout/projects/$key/board/$dept/tasks/$taskKey': {
+      id: '/_layout/projects/$key/board/$dept/tasks/$taskKey'
+      path: '/tasks/$taskKey'
+      fullPath: '/projects/$key/board/$dept/tasks/$taskKey'
+      preLoaderRoute: typeof LayoutProjectsKeyBoardDeptTasksTaskKeyRouteImport
+      parentRoute: typeof LayoutProjectsKeyBoardDeptRoute
+    }
   }
 }
 
@@ -478,14 +498,29 @@ const LayoutSettingsRouteWithChildren = LayoutSettingsRoute._addFileChildren(
   LayoutSettingsRouteChildren,
 )
 
+interface LayoutProjectsKeyBoardDeptRouteChildren {
+  LayoutProjectsKeyBoardDeptTasksTaskKeyRoute: typeof LayoutProjectsKeyBoardDeptTasksTaskKeyRoute
+}
+
+const LayoutProjectsKeyBoardDeptRouteChildren: LayoutProjectsKeyBoardDeptRouteChildren =
+  {
+    LayoutProjectsKeyBoardDeptTasksTaskKeyRoute:
+      LayoutProjectsKeyBoardDeptTasksTaskKeyRoute,
+  }
+
+const LayoutProjectsKeyBoardDeptRouteWithChildren =
+  LayoutProjectsKeyBoardDeptRoute._addFileChildren(
+    LayoutProjectsKeyBoardDeptRouteChildren,
+  )
+
 interface LayoutProjectsKeyRouteChildren {
   LayoutProjectsKeyIndexRoute: typeof LayoutProjectsKeyIndexRoute
-  LayoutProjectsKeyBoardDeptRoute: typeof LayoutProjectsKeyBoardDeptRoute
+  LayoutProjectsKeyBoardDeptRoute: typeof LayoutProjectsKeyBoardDeptRouteWithChildren
 }
 
 const LayoutProjectsKeyRouteChildren: LayoutProjectsKeyRouteChildren = {
   LayoutProjectsKeyIndexRoute: LayoutProjectsKeyIndexRoute,
-  LayoutProjectsKeyBoardDeptRoute: LayoutProjectsKeyBoardDeptRoute,
+  LayoutProjectsKeyBoardDeptRoute: LayoutProjectsKeyBoardDeptRouteWithChildren,
 }
 
 const LayoutProjectsKeyRouteWithChildren =

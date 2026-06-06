@@ -1,10 +1,9 @@
 /* =========================================================================
-   ORBIT — Task Detail slide-over (over a dimmed board)
-   Shell + board backdrop reused from orbit-portfolio.css / orbit-board.css.
+   ORBIT — Task Detail slide-over (board stays visible underneath)
    ========================================================================= */
 
-/* scrim over the board */
-.scr-taskdetail .td-scrim { position: fixed; inset: 0; background: rgba(16,24,40,.40); backdrop-filter: blur(1.5px); z-index: 40; }
+/* transparent click-catcher — closes panel without hiding the board */
+.scr-taskdetail .td-scrim { position: fixed; inset: 0; background: transparent; z-index: 40; }
 
 /* slide-over panel */
 .scr-taskdetail .td { position: fixed; top: 0; right: 0; bottom: 0; width: 552px; max-width: 96%; background: var(--surface);

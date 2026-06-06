@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, Outlet } from "@tanstack/react-router"
 
 import "@/styles/screens/board.css";
 
@@ -648,7 +648,16 @@ function WorkstreamBoardPage() {
                   reassign.mutate({ taskId, assigneeId });
                   setMenuFor(null);
                 }}
-                onOpenTask={(key) => navigate({ to: `/tasks/${key}` })}
+                onOpenTask={(taskKey) =>
+                  navigate({
+                    to: "/projects/$key/board/$dept/tasks/$taskKey",
+                    params: { key, dept: deptId, taskKey },
+                    mask: {
+                      to: "/tasks/$key",
+                      params: { key: taskKey },
+                    },
+                  })
+                }
               />
             ))
           )}
@@ -676,6 +685,8 @@ function WorkstreamBoardPage() {
           ) : null}
         </DragOverlay>
       </DndContext>
+
+      <Outlet />
     </div>
   );
 }
