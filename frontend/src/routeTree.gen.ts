@@ -10,18 +10,34 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SetupRouteImport } from './routes/setup'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RecoverPasswordRouteImport } from './routes/recover-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LayoutRouteImport } from './routes/_layout'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
+import { Route as LayoutUsersRouteImport } from './routes/_layout/users'
 import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
-import { Route as LayoutItemsRouteImport } from './routes/_layout/items'
+import { Route as LayoutRolesRouteImport } from './routes/_layout/roles'
+import { Route as LayoutNotificationsRouteImport } from './routes/_layout/notifications'
+import { Route as LayoutHandoffsRouteImport } from './routes/_layout/handoffs'
+import { Route as LayoutDepartmentsRouteImport } from './routes/_layout/departments'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
+import { Route as LayoutTasksKeyRouteImport } from './routes/_layout/tasks.$key'
+import { Route as LayoutSettingsNotificationsRouteImport } from './routes/_layout/settings.notifications'
+import { Route as LayoutProjectsNewRouteImport } from './routes/_layout/projects.new'
+import { Route as LayoutProjectsKeyRouteImport } from './routes/_layout/projects.$key'
+import { Route as LayoutDepartmentsIdManageRouteImport } from './routes/_layout/departments.$id.manage'
+import { Route as LayoutProjectsKeyBoardDeptRouteImport } from './routes/_layout/projects.$key.board.$dept'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SetupRoute = SetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -48,14 +64,34 @@ const LayoutIndexRoute = LayoutIndexRouteImport.update({
   path: '/',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutUsersRoute = LayoutUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => LayoutRoute,
 } as any)
-const LayoutItemsRoute = LayoutItemsRouteImport.update({
-  id: '/items',
-  path: '/items',
+const LayoutRolesRoute = LayoutRolesRouteImport.update({
+  id: '/roles',
+  path: '/roles',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutNotificationsRoute = LayoutNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutHandoffsRoute = LayoutHandoffsRouteImport.update({
+  id: '/handoffs',
+  path: '/handoffs',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutDepartmentsRoute = LayoutDepartmentsRouteImport.update({
+  id: '/departments',
+  path: '/departments',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutAdminRoute = LayoutAdminRouteImport.update({
@@ -63,26 +99,81 @@ const LayoutAdminRoute = LayoutAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutTasksKeyRoute = LayoutTasksKeyRouteImport.update({
+  id: '/tasks/$key',
+  path: '/tasks/$key',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutSettingsNotificationsRoute =
+  LayoutSettingsNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => LayoutSettingsRoute,
+  } as any)
+const LayoutProjectsNewRoute = LayoutProjectsNewRouteImport.update({
+  id: '/projects/new',
+  path: '/projects/new',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutProjectsKeyRoute = LayoutProjectsKeyRouteImport.update({
+  id: '/projects/$key',
+  path: '/projects/$key',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutDepartmentsIdManageRoute =
+  LayoutDepartmentsIdManageRouteImport.update({
+    id: '/$id/manage',
+    path: '/$id/manage',
+    getParentRoute: () => LayoutDepartmentsRoute,
+  } as any)
+const LayoutProjectsKeyBoardDeptRoute =
+  LayoutProjectsKeyBoardDeptRouteImport.update({
+    id: '/board/$dept',
+    path: '/board/$dept',
+    getParentRoute: () => LayoutProjectsKeyRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof LayoutIndexRoute
   '/login': typeof LoginRoute
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/setup': typeof SetupRoute
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
-  '/items': typeof LayoutItemsRoute
-  '/settings': typeof LayoutSettingsRoute
-  '/': typeof LayoutIndexRoute
+  '/departments': typeof LayoutDepartmentsRouteWithChildren
+  '/handoffs': typeof LayoutHandoffsRoute
+  '/notifications': typeof LayoutNotificationsRoute
+  '/roles': typeof LayoutRolesRoute
+  '/settings': typeof LayoutSettingsRouteWithChildren
+  '/users': typeof LayoutUsersRoute
+  '/projects/$key': typeof LayoutProjectsKeyRouteWithChildren
+  '/projects/new': typeof LayoutProjectsNewRoute
+  '/settings/notifications': typeof LayoutSettingsNotificationsRoute
+  '/tasks/$key': typeof LayoutTasksKeyRoute
+  '/departments/$id/manage': typeof LayoutDepartmentsIdManageRoute
+  '/projects/$key/board/$dept': typeof LayoutProjectsKeyBoardDeptRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/setup': typeof SetupRoute
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
-  '/items': typeof LayoutItemsRoute
-  '/settings': typeof LayoutSettingsRoute
+  '/departments': typeof LayoutDepartmentsRouteWithChildren
+  '/handoffs': typeof LayoutHandoffsRoute
+  '/notifications': typeof LayoutNotificationsRoute
+  '/roles': typeof LayoutRolesRoute
+  '/settings': typeof LayoutSettingsRouteWithChildren
+  '/users': typeof LayoutUsersRoute
   '/': typeof LayoutIndexRoute
+  '/projects/$key': typeof LayoutProjectsKeyRouteWithChildren
+  '/projects/new': typeof LayoutProjectsNewRoute
+  '/settings/notifications': typeof LayoutSettingsNotificationsRoute
+  '/tasks/$key': typeof LayoutTasksKeyRoute
+  '/departments/$id/manage': typeof LayoutDepartmentsIdManageRoute
+  '/projects/$key/board/$dept': typeof LayoutProjectsKeyBoardDeptRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -90,44 +181,88 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/recover-password': typeof RecoverPasswordRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/setup': typeof SetupRoute
   '/signup': typeof SignupRoute
   '/_layout/admin': typeof LayoutAdminRoute
-  '/_layout/items': typeof LayoutItemsRoute
-  '/_layout/settings': typeof LayoutSettingsRoute
+  '/_layout/departments': typeof LayoutDepartmentsRouteWithChildren
+  '/_layout/handoffs': typeof LayoutHandoffsRoute
+  '/_layout/notifications': typeof LayoutNotificationsRoute
+  '/_layout/roles': typeof LayoutRolesRoute
+  '/_layout/settings': typeof LayoutSettingsRouteWithChildren
+  '/_layout/users': typeof LayoutUsersRoute
   '/_layout/': typeof LayoutIndexRoute
+  '/_layout/projects/$key': typeof LayoutProjectsKeyRouteWithChildren
+  '/_layout/projects/new': typeof LayoutProjectsNewRoute
+  '/_layout/settings/notifications': typeof LayoutSettingsNotificationsRoute
+  '/_layout/tasks/$key': typeof LayoutTasksKeyRoute
+  '/_layout/departments/$id/manage': typeof LayoutDepartmentsIdManageRoute
+  '/_layout/projects/$key/board/$dept': typeof LayoutProjectsKeyBoardDeptRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/'
     | '/login'
     | '/recover-password'
     | '/reset-password'
+    | '/setup'
     | '/signup'
     | '/admin'
-    | '/items'
+    | '/departments'
+    | '/handoffs'
+    | '/notifications'
+    | '/roles'
     | '/settings'
-    | '/'
+    | '/users'
+    | '/projects/$key'
+    | '/projects/new'
+    | '/settings/notifications'
+    | '/tasks/$key'
+    | '/departments/$id/manage'
+    | '/projects/$key/board/$dept'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/recover-password'
     | '/reset-password'
+    | '/setup'
     | '/signup'
     | '/admin'
-    | '/items'
+    | '/departments'
+    | '/handoffs'
+    | '/notifications'
+    | '/roles'
     | '/settings'
+    | '/users'
     | '/'
+    | '/projects/$key'
+    | '/projects/new'
+    | '/settings/notifications'
+    | '/tasks/$key'
+    | '/departments/$id/manage'
+    | '/projects/$key/board/$dept'
   id:
     | '__root__'
     | '/_layout'
     | '/login'
     | '/recover-password'
     | '/reset-password'
+    | '/setup'
     | '/signup'
     | '/_layout/admin'
-    | '/_layout/items'
+    | '/_layout/departments'
+    | '/_layout/handoffs'
+    | '/_layout/notifications'
+    | '/_layout/roles'
     | '/_layout/settings'
+    | '/_layout/users'
     | '/_layout/'
+    | '/_layout/projects/$key'
+    | '/_layout/projects/new'
+    | '/_layout/settings/notifications'
+    | '/_layout/tasks/$key'
+    | '/_layout/departments/$id/manage'
+    | '/_layout/projects/$key/board/$dept'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -135,6 +270,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   RecoverPasswordRoute: typeof RecoverPasswordRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SetupRoute: typeof SetupRoute
   SignupRoute: typeof SignupRoute
 }
 
@@ -145,6 +281,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/setup': {
+      id: '/setup'
+      path: '/setup'
+      fullPath: '/setup'
+      preLoaderRoute: typeof SetupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -171,7 +314,7 @@ declare module '@tanstack/react-router' {
     '/_layout': {
       id: '/_layout'
       path: ''
-      fullPath: ''
+      fullPath: '/'
       preLoaderRoute: typeof LayoutRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -182,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutIndexRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/users': {
+      id: '/_layout/users'
+      path: '/users'
+      fullPath: '/users'
+      preLoaderRoute: typeof LayoutUsersRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/settings': {
       id: '/_layout/settings'
       path: '/settings'
@@ -189,11 +339,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutSettingsRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/_layout/items': {
-      id: '/_layout/items'
-      path: '/items'
-      fullPath: '/items'
-      preLoaderRoute: typeof LayoutItemsRouteImport
+    '/_layout/roles': {
+      id: '/_layout/roles'
+      path: '/roles'
+      fullPath: '/roles'
+      preLoaderRoute: typeof LayoutRolesRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/notifications': {
+      id: '/_layout/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof LayoutNotificationsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/handoffs': {
+      id: '/_layout/handoffs'
+      path: '/handoffs'
+      fullPath: '/handoffs'
+      preLoaderRoute: typeof LayoutHandoffsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/departments': {
+      id: '/_layout/departments'
+      path: '/departments'
+      fullPath: '/departments'
+      preLoaderRoute: typeof LayoutDepartmentsRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/admin': {
@@ -203,21 +374,111 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdminRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/tasks/$key': {
+      id: '/_layout/tasks/$key'
+      path: '/tasks/$key'
+      fullPath: '/tasks/$key'
+      preLoaderRoute: typeof LayoutTasksKeyRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/settings/notifications': {
+      id: '/_layout/settings/notifications'
+      path: '/notifications'
+      fullPath: '/settings/notifications'
+      preLoaderRoute: typeof LayoutSettingsNotificationsRouteImport
+      parentRoute: typeof LayoutSettingsRoute
+    }
+    '/_layout/projects/new': {
+      id: '/_layout/projects/new'
+      path: '/projects/new'
+      fullPath: '/projects/new'
+      preLoaderRoute: typeof LayoutProjectsNewRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/projects/$key': {
+      id: '/_layout/projects/$key'
+      path: '/projects/$key'
+      fullPath: '/projects/$key'
+      preLoaderRoute: typeof LayoutProjectsKeyRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/departments/$id/manage': {
+      id: '/_layout/departments/$id/manage'
+      path: '/$id/manage'
+      fullPath: '/departments/$id/manage'
+      preLoaderRoute: typeof LayoutDepartmentsIdManageRouteImport
+      parentRoute: typeof LayoutDepartmentsRoute
+    }
+    '/_layout/projects/$key/board/$dept': {
+      id: '/_layout/projects/$key/board/$dept'
+      path: '/board/$dept'
+      fullPath: '/projects/$key/board/$dept'
+      preLoaderRoute: typeof LayoutProjectsKeyBoardDeptRouteImport
+      parentRoute: typeof LayoutProjectsKeyRoute
+    }
   }
 }
 
+interface LayoutDepartmentsRouteChildren {
+  LayoutDepartmentsIdManageRoute: typeof LayoutDepartmentsIdManageRoute
+}
+
+const LayoutDepartmentsRouteChildren: LayoutDepartmentsRouteChildren = {
+  LayoutDepartmentsIdManageRoute: LayoutDepartmentsIdManageRoute,
+}
+
+const LayoutDepartmentsRouteWithChildren =
+  LayoutDepartmentsRoute._addFileChildren(LayoutDepartmentsRouteChildren)
+
+interface LayoutSettingsRouteChildren {
+  LayoutSettingsNotificationsRoute: typeof LayoutSettingsNotificationsRoute
+}
+
+const LayoutSettingsRouteChildren: LayoutSettingsRouteChildren = {
+  LayoutSettingsNotificationsRoute: LayoutSettingsNotificationsRoute,
+}
+
+const LayoutSettingsRouteWithChildren = LayoutSettingsRoute._addFileChildren(
+  LayoutSettingsRouteChildren,
+)
+
+interface LayoutProjectsKeyRouteChildren {
+  LayoutProjectsKeyBoardDeptRoute: typeof LayoutProjectsKeyBoardDeptRoute
+}
+
+const LayoutProjectsKeyRouteChildren: LayoutProjectsKeyRouteChildren = {
+  LayoutProjectsKeyBoardDeptRoute: LayoutProjectsKeyBoardDeptRoute,
+}
+
+const LayoutProjectsKeyRouteWithChildren =
+  LayoutProjectsKeyRoute._addFileChildren(LayoutProjectsKeyRouteChildren)
+
 interface LayoutRouteChildren {
   LayoutAdminRoute: typeof LayoutAdminRoute
-  LayoutItemsRoute: typeof LayoutItemsRoute
-  LayoutSettingsRoute: typeof LayoutSettingsRoute
+  LayoutDepartmentsRoute: typeof LayoutDepartmentsRouteWithChildren
+  LayoutHandoffsRoute: typeof LayoutHandoffsRoute
+  LayoutNotificationsRoute: typeof LayoutNotificationsRoute
+  LayoutRolesRoute: typeof LayoutRolesRoute
+  LayoutSettingsRoute: typeof LayoutSettingsRouteWithChildren
+  LayoutUsersRoute: typeof LayoutUsersRoute
   LayoutIndexRoute: typeof LayoutIndexRoute
+  LayoutProjectsKeyRoute: typeof LayoutProjectsKeyRouteWithChildren
+  LayoutProjectsNewRoute: typeof LayoutProjectsNewRoute
+  LayoutTasksKeyRoute: typeof LayoutTasksKeyRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAdminRoute: LayoutAdminRoute,
-  LayoutItemsRoute: LayoutItemsRoute,
-  LayoutSettingsRoute: LayoutSettingsRoute,
+  LayoutDepartmentsRoute: LayoutDepartmentsRouteWithChildren,
+  LayoutHandoffsRoute: LayoutHandoffsRoute,
+  LayoutNotificationsRoute: LayoutNotificationsRoute,
+  LayoutRolesRoute: LayoutRolesRoute,
+  LayoutSettingsRoute: LayoutSettingsRouteWithChildren,
+  LayoutUsersRoute: LayoutUsersRoute,
   LayoutIndexRoute: LayoutIndexRoute,
+  LayoutProjectsKeyRoute: LayoutProjectsKeyRouteWithChildren,
+  LayoutProjectsNewRoute: LayoutProjectsNewRoute,
+  LayoutTasksKeyRoute: LayoutTasksKeyRoute,
 }
 
 const LayoutRouteWithChildren =
@@ -228,6 +489,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   RecoverPasswordRoute: RecoverPasswordRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SetupRoute: SetupRoute,
   SignupRoute: SignupRoute,
 }
 export const routeTree = rootRouteImport

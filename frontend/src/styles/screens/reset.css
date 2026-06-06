@@ -1,0 +1,130 @@
+/* =========================================================================
+   ORBIT — Reset password
+   Layers on top of login.css. Adds: the email-sent confirmation
+   panel, a password-strength meter, and a confirm-match indicator.
+   All variables resolve against tokens.css (light) and the
+   .dark-scope mirror declared in login.css (dark).
+   ========================================================================= */
+
+/* ---- back-to-sign-in link under the card ---- */
+.scr-login .login-alt {
+  margin-top: 22px;
+  text-align: center;
+  font-size: var(--t-sm);
+  color: var(--fg-muted);
+}
+.scr-login .login-alt .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent-text);
+  font-weight: var(--w-semibold);
+  cursor: pointer;
+}
+.scr-login .login-alt .back svg { width: 14px; height: 14px; }
+.scr-login .login-alt .back:hover { text-decoration: underline; }
+
+/* ---- confirmation panel (after "Send reset link") ---- */
+.scr-login .confirm {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-top: 26px;
+}
+.scr-login .login-card.sent .login-form { display: none; }
+.scr-login .login-card.sent .login-title,
+.scr-login .login-card.sent .login-sub { display: none; }
+.scr-login .login-card.sent .confirm { display: flex; }
+
+.scr-login .confirm .art {
+  width: 52px; height: 52px;
+  border-radius: var(--r-lg);
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-tint-bd);
+  color: var(--accent-text);
+  display: flex; align-items: center; justify-content: center;
+}
+.scr-login .confirm .art svg { width: 24px; height: 24px; }
+.scr-login .confirm .ct {
+  font-size: var(--t-h2);
+  font-weight: var(--w-bold);
+  letter-spacing: -0.02em;
+  margin-top: 16px;
+}
+.scr-login .confirm .cs {
+  font-size: var(--t-sm);
+  color: var(--fg-muted);
+  line-height: 1.55;
+  margin-top: 7px;
+  max-width: 30ch;
+}
+.scr-login .confirm .cs b { color: var(--fg-secondary); font-weight: var(--w-semibold); }
+.scr-login .confirm .resend {
+  margin-top: 20px;
+  font-size: var(--t-xs);
+  color: var(--fg-soft);
+}
+.scr-login .confirm .resend .lk {
+  color: var(--accent-text);
+  font-weight: var(--w-semibold);
+  cursor: pointer;
+}
+.scr-login .confirm .resend .lk:hover { text-decoration: underline; }
+
+/* ---- password strength meter ---- */
+.scr-login .strength {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: -2px;
+  /* reserve height so the field below doesn't jump while typing */
+  min-height: 16px;
+}
+.scr-login .strength .bars {
+  display: flex;
+  gap: 4px;
+}
+.scr-login .strength .seg {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  transition: background var(--dur) var(--ease);
+}
+.scr-login .strength .meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--t-micro);
+}
+.scr-login .strength .lab { color: var(--fg-soft); font-weight: var(--w-medium); }
+.scr-login .strength .val { font-weight: var(--w-semibold); }
+
+/* level color states applied to .strength */
+.scr-login .strength[data-level="1"] .val { color: var(--red-600); }
+.scr-login .strength[data-level="1"] .seg:nth-child(1) { background: var(--red-500); }
+
+.scr-login .strength[data-level="2"] .val { color: var(--amber-600); }
+.scr-login .strength[data-level="2"] .seg:nth-child(-n+2) { background: var(--amber-500); }
+
+.scr-login .strength[data-level="3"] .val { color: var(--blue-600); }
+.scr-login .strength[data-level="3"] .seg:nth-child(-n+3) { background: var(--blue-500); }
+
+.scr-login .strength[data-level="4"] .val { color: var(--green-600); }
+.scr-login .strength[data-level="4"] .seg { background: var(--green-500); }
+
+/* ---- confirm-match note under the confirm field ---- */
+.scr-login .match {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--t-micro);
+  font-weight: var(--w-medium);
+  min-height: 15px;
+  color: var(--fg-soft);
+}
+.scr-login .match svg { width: 13px; height: 13px; flex: none; }
+.scr-login .match.ok { color: var(--green-600); }
+.scr-login .match.no { color: var(--red-600); }
+.scr-login .match[data-state="idle"] { visibility: hidden; }

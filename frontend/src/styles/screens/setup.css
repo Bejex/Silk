@@ -1,0 +1,136 @@
+/* =========================================================================
+   ORBIT — First-run Setup wizard (light mode)
+   Built on orbit-tokens.css + orbit-components.css. Self-contained field /
+   select styling so this screen doesn't depend on the login stylesheet.
+   ========================================================================= */
+
+.scr-setup { background: var(--canvas); min-height: 100vh; }
+
+.scr-setup .setup { max-width: 660px; margin: 0 auto; padding: 52px 24px 88px; }
+
+/* ---- top / welcome ---- */
+.scr-setup .setup-top { text-align: center; }
+.scr-setup .setup-brand { display: inline-flex; align-items: center; gap: 10px; }
+.scr-setup .setup-brand .mark { width: 28px; height: 28px; }
+.scr-setup .setup-brand .nm { font-size: 19px; font-weight: var(--w-bold); letter-spacing: -0.02em; }
+.scr-setup .setup-eyebrow { font-size: var(--t-micro); font-weight: var(--w-semibold); letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--accent-text); margin-top: 22px; }
+.scr-setup .setup-title { font-size: var(--t-display); font-weight: var(--w-bold); letter-spacing: -0.03em; margin-top: 8px; }
+.scr-setup .setup-sub { font-size: var(--t-h3); color: var(--fg-muted); margin-top: 10px; line-height: 1.5; max-width: 48ch; margin-left: auto; margin-right: auto; }
+
+/* ---- stepper ---- */
+.scr-setup .stepper { display: flex; align-items: center; justify-content: center; margin: 30px 0 24px; }
+.scr-setup .step { display: inline-flex; align-items: center; gap: 10px; }
+.scr-setup .step .num {
+  width: 28px; height: 28px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--border-strong); background: var(--surface);
+  font-size: var(--t-xs); font-weight: var(--w-bold); color: var(--fg-soft);
+  transition: all var(--dur) var(--ease);
+}
+.scr-setup .step .num svg { width: 15px; height: 15px; }
+.scr-setup .step .lab { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg-soft); }
+.scr-setup .step.active .num { background: var(--accent); border-color: var(--accent); color: #fff; }
+.scr-setup .step.active .lab { color: var(--fg); }
+.scr-setup .step.done .num { background: var(--accent-tint); border-color: var(--accent-tint-bd); color: var(--accent-text); }
+.scr-setup .step.done .lab { color: var(--fg-secondary); }
+.scr-setup .step-conn { width: 64px; height: 2px; background: var(--border); margin: 0 16px; border-radius: 2px; }
+.scr-setup .step-conn.done { background: var(--accent-tint-bd); }
+
+/* ---- wizard card ---- */
+.scr-setup .wizard {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl);
+  box-shadow: var(--sh-pop); overflow: hidden;
+}
+.scr-setup .wc-head { padding: 24px 26px 0; }
+.scr-setup .wc-kicker { font-size: 10px; font-weight: var(--w-semibold); letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg-soft); }
+.scr-setup .wc-title { font-size: var(--t-h1); font-weight: var(--w-bold); letter-spacing: -0.02em; margin-top: 6px; }
+.scr-setup .wc-desc { font-size: var(--t-sm); color: var(--fg-muted); margin-top: 8px; line-height: 1.55; }
+.scr-setup .wc-body { padding: 22px 26px 24px; }
+.scr-setup .wc-foot {
+  padding: 16px 26px; border-top: 1px solid var(--border-subtle);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.scr-setup .skip-link { font-size: var(--t-sm); color: var(--fg-muted); font-weight: var(--w-medium); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.scr-setup .skip-link:hover { color: var(--fg); }
+
+.scr-setup .panel-step { display: none; }
+.scr-setup .panel-step.show { display: block; }
+
+/* ---- generic field / select ---- */
+.scr-setup .field { display: flex; flex-direction: column; gap: 7px; }
+.scr-setup .field label { font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--fg-secondary); }
+.scr-setup .input, .scr-setup .select {
+  height: 40px; padding: 0 12px; border-radius: var(--r);
+  border: 1px solid var(--border-strong); background: var(--surface);
+  font-family: inherit; font-size: var(--t-sm); color: var(--fg); width: 100%;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.scr-setup .input::placeholder { color: var(--fg-soft); }
+.scr-setup .input:focus, .scr-setup .select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+.scr-setup .select-wrap { position: relative; }
+.scr-setup .select { appearance: none; -webkit-appearance: none; padding-right: 34px; cursor: pointer; }
+.scr-setup .select-wrap > i { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--fg-soft); pointer-events: none; }
+
+/* ---- composer (add department / add person) ---- */
+.scr-setup .composer { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface-muted); padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.scr-setup .picker-row { display: flex; gap: 26px; flex-wrap: wrap; }
+.scr-setup .pk { display: flex; flex-direction: column; gap: 8px; }
+.scr-setup .pk-lab { font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--fg-secondary); }
+.scr-setup .swatches, .scr-setup .icon-opts { display: flex; gap: 8px; flex-wrap: wrap; }
+.scr-setup .swatch-btn { width: 26px; height: 26px; border-radius: var(--r-sm); border: 0; cursor: pointer; position: relative; padding: 0; }
+.scr-setup .swatch-btn.sel::after { content: ""; position: absolute; inset: -4px; border: 2px solid var(--accent); border-radius: 9px; }
+.scr-setup .icon-btn-opt { width: 32px; height: 32px; border-radius: var(--r-sm); border: 1px solid var(--border-strong); background: var(--surface);
+  display: inline-flex; align-items: center; justify-content: center; color: var(--fg-secondary); cursor: pointer; transition: all var(--dur) var(--ease); }
+.scr-setup .icon-btn-opt svg { width: 16px; height: 16px; }
+.scr-setup .icon-btn-opt.sel { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-text); }
+.scr-setup .composer-foot { display: flex; align-items: flex-end; gap: 12px; }
+.scr-setup .composer-foot .field { flex: 1; }
+
+/* ---- empty hint ---- */
+.scr-setup .empty-note {
+  border: 1px dashed var(--border-strong); border-radius: var(--r-lg); background: var(--surface);
+  padding: 18px; text-align: center; color: var(--fg-muted); font-size: var(--t-sm); margin-top: 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.scr-setup .empty-note svg { width: 20px; height: 20px; color: var(--fg-soft); }
+
+/* ---- added rows (departments & people) ---- */
+.scr-setup .row-list { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.scr-setup .list-cap { font-size: 10px; font-weight: var(--w-semibold); text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-soft); margin: 18px 0 -4px; }
+.scr-setup .erow {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: var(--r); background: var(--surface);
+}
+.scr-setup .erow .tile { width: 32px; height: 32px; border-radius: var(--r-sm); flex: none; color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+.scr-setup .erow .tile svg { width: 17px; height: 17px; }
+.scr-setup .erow .body { min-width: 0; flex: 1; }
+.scr-setup .erow .nm { font-size: var(--t-sm); font-weight: var(--w-semibold); }
+.scr-setup .erow .sub { font-size: var(--t-xs); color: var(--fg-muted); margin-top: 2px; display: flex; align-items: center; gap: 7px; }
+.scr-setup .erow .tail { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.scr-setup .erow .owner { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-xs); color: var(--fg-muted); }
+.scr-setup .erow .rm { width: 28px; height: 28px; border-radius: var(--r-sm); border: 0; background: transparent; color: var(--fg-soft); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.scr-setup .erow .rm:hover { background: var(--surface-hover); color: var(--st-rej-fg); }
+.scr-setup .erow .rm svg { width: 15px; height: 15px; }
+.scr-setup .erow.locked .rm { visibility: hidden; }
+
+/* ---- role badge ---- */
+.scr-setup .role-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--r-full);
+  font-size: var(--t-micro); font-weight: var(--w-semibold); border: 1px solid transparent; }
+.scr-setup .role-badge.share  { color: var(--accent-text); background: var(--accent-tint); border-color: var(--accent-tint-bd); }
+.scr-setup .role-badge.admin  { color: var(--st-prog-fg); background: var(--st-prog-bg); border-color: var(--st-prog-bd); }
+.scr-setup .role-badge.member { color: var(--fg-secondary); background: var(--surface-sunken); border-color: var(--border); }
+.scr-setup .you-tag { font-size: 10px; font-weight: var(--w-semibold); color: var(--fg-soft); }
+
+/* ---- completion ---- */
+.scr-setup .done-card { text-align: center; padding: 48px 28px 44px; display: none; flex-direction: column; align-items: center; }
+.scr-setup .done-card.show { display: flex; }
+.scr-setup .done-card .art { width: 60px; height: 60px; border-radius: var(--r-xl); background: var(--accent-tint); border: 1px solid var(--accent-tint-bd);
+  color: var(--accent-text); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+.scr-setup .done-card .art svg { width: 30px; height: 30px; }
+.scr-setup .done-card .dt { font-size: var(--t-h1); font-weight: var(--w-bold); letter-spacing: -0.02em; }
+.scr-setup .done-card .ds { font-size: var(--t-sm); color: var(--fg-muted); margin-top: 8px; line-height: 1.55; max-width: 42ch; }
+.scr-setup .done-summary { display: flex; gap: 28px; justify-content: center; margin: 24px 0 28px; }
+.scr-setup .done-summary .ds-k { font-size: var(--t-micro); font-weight: var(--w-semibold); text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-muted); }
+.scr-setup .done-summary .ds-v { font-size: var(--t-h1); font-weight: var(--w-bold); letter-spacing: -0.02em; margin-top: 4px; }
+.scr-setup .done-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }

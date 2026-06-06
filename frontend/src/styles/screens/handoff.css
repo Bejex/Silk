@@ -1,0 +1,138 @@
+/* =========================================================================
+   ORBIT — Hand-off Inbox (cross-department approvals, viewing as Security)
+   Shell reused from orbit-portfolio.css. Master list + detail panel.
+   Scoped to .scr-handoff so rules only apply inside this screen.
+   ========================================================================= */
+
+.scr-handoff.hi { display: grid; grid-template-columns: 432px 1fr; flex: 1; min-height: 0; }
+
+/* ---- list pane ---- */
+.scr-handoff .hi-list { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; background: var(--surface); }
+.scr-handoff .hi-tabs { display: flex; gap: 4px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+.scr-handoff .hi-tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; border-radius: var(--r);
+  font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg-muted); cursor: pointer; border: 1px solid transparent; transition: all var(--dur) var(--ease); }
+.scr-handoff .hi-tab:hover { background: var(--surface-hover); color: var(--fg); }
+.scr-handoff .hi-tab.active { background: var(--accent-tint); color: var(--accent-text); border-color: var(--accent-tint-bd); }
+.scr-handoff .hi-tab .n { font-size: var(--t-micro); font-weight: var(--w-bold); background: var(--surface); border: 1px solid var(--border); border-radius: 999px; min-width: 19px; height: 19px; padding: 0 5px; display: inline-flex; align-items: center; justify-content: center; }
+.scr-handoff .hi-tab.active .n { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.scr-handoff .hi-rows { overflow-y: auto; flex: 1; padding: 8px; }
+.scr-handoff .hreq { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 12px 13px; margin-bottom: 8px; cursor: pointer;
+  display: flex; flex-direction: column; gap: 9px; background: var(--surface); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), background var(--dur) var(--ease); }
+.scr-handoff .hreq:hover { border-color: var(--border-strong); box-shadow: var(--sh-pop); }
+.scr-handoff .hreq.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); background: var(--surface); }
+.scr-handoff .hreq.resolved { opacity: .66; }
+.scr-handoff .hreq-top { display: flex; align-items: center; gap: 8px; }
+.scr-handoff .hreq-age { margin-left: auto; font-size: var(--t-xs); color: var(--fg-soft); white-space: nowrap; }
+.scr-handoff .hreq-flow { display: flex; align-items: center; gap: 6px; }
+.scr-handoff .hreq-title { font-size: var(--t-sm); font-weight: var(--w-semibold); line-height: 1.35; color: var(--fg); }
+.scr-handoff .hreq-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.scr-handoff .hreq-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* dept chip mini + flow arrow */
+.scr-handoff .dchip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: var(--r-sm);
+  font-size: var(--t-xs); font-weight: var(--w-semibold); background: var(--surface); border: 1px solid var(--border-strong); color: var(--fg-secondary); white-space: nowrap; }
+.scr-handoff .dchip .sw { width: 8px; height: 8px; border-radius: 2.5px; flex: none; }
+.scr-handoff .dchip.us { background: var(--accent-tint); border-color: var(--accent-tint-bd); color: var(--accent-text); }
+.scr-handoff .flow-arrow { color: var(--fg-soft); display: inline-flex; }
+.scr-handoff .flow-arrow svg { width: 14px; height: 14px; }
+
+/* kind badge */
+.scr-handoff .kind { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: var(--r-full);
+  font-size: var(--t-micro); font-weight: var(--w-semibold); border: 1px solid transparent; }
+.scr-handoff .kind svg { width: 12px; height: 12px; }
+.scr-handoff .kind.approval { color: var(--accent-text); background: var(--accent-tint); border-color: var(--accent-tint-bd); }
+.scr-handoff .kind.handoff { color: var(--st-prog-fg); background: var(--st-prog-bg); border-color: var(--st-prog-bd); }
+
+/* status badge (outgoing) maps onto .badge palette via .stat-* */
+.scr-handoff .sbadge { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: var(--r-full); font-size: var(--t-micro); font-weight: var(--w-semibold); border: 1px solid transparent; }
+.scr-handoff .sbadge .d { width: 6px; height: 6px; border-radius: 50%; }
+.scr-handoff .sbadge.pending  { color: var(--st-block-fg); background: var(--st-block-bg); border-color: var(--st-block-bd); }
+.scr-handoff .sbadge.pending .d { background: var(--st-block-dot); }
+.scr-handoff .sbadge.accepted { color: var(--st-prog-fg); background: var(--st-prog-bg); border-color: var(--st-prog-bd); }
+.scr-handoff .sbadge.accepted .d { background: var(--st-prog-dot); }
+.scr-handoff .sbadge.approved { color: var(--st-done-fg); background: var(--st-done-bg); border-color: var(--st-done-bd); }
+.scr-handoff .sbadge.approved .d { background: var(--st-done-dot); }
+.scr-handoff .sbadge.rejected { color: var(--st-rej-fg); background: var(--st-rej-bg); border-color: var(--st-rej-bd); }
+.scr-handoff .sbadge.rejected .d { background: var(--st-rej-dot); }
+.scr-handoff .sbadge.changes  { color: var(--st-wait-fg); background: var(--st-wait-bg); border-color: var(--st-wait-bd); }
+.scr-handoff .sbadge.changes .d { background: var(--st-wait-dot); }
+
+/* row action buttons (compact) */
+.scr-handoff .ra { height: 28px; padding: 0 10px; border-radius: var(--r-sm); font-size: var(--t-xs); font-weight: var(--w-semibold);
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--fg-secondary); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all var(--dur) var(--ease); }
+.scr-handoff .ra:hover { background: var(--surface-hover); }
+.scr-handoff .ra svg { width: 13px; height: 13px; }
+.scr-handoff .ra.approve { background: var(--st-done-bg); border-color: var(--st-done-bd); color: var(--st-done-fg); }
+.scr-handoff .ra.approve:hover { background: var(--st-done-bd); }
+.scr-handoff .ra.reject { color: var(--st-rej-fg); }
+.scr-handoff .ra.reject:hover { background: var(--st-rej-bg); border-color: var(--st-rej-bd); }
+.scr-handoff .ra.icon { width: 28px; padding: 0; justify-content: center; }
+
+/* ---- detail pane ---- */
+.scr-handoff .hi-detail { overflow-y: auto; display: flex; flex-direction: column; min-height: 0; background: var(--canvas); }
+.scr-handoff .hi-empty { margin: auto; text-align: center; color: var(--fg-muted); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px; }
+.scr-handoff .hi-empty .art { width: 52px; height: 52px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border); color: var(--fg-soft); display: inline-flex; align-items: center; justify-content: center; }
+.scr-handoff .hi-empty .art svg { width: 24px; height: 24px; }
+
+.scr-handoff .det { flex: 1; }
+.scr-handoff .det-head { padding: 22px 26px 18px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.scr-handoff .det-flow { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.scr-handoff .det-title { font-size: var(--t-h1); font-weight: var(--w-bold); letter-spacing: -0.02em; color: var(--fg); line-height: 1.2; }
+.scr-handoff .det-sub { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; font-size: var(--t-xs); color: var(--fg-soft); }
+
+.scr-handoff .det-body { padding: 20px 26px; display: flex; flex-direction: column; gap: 22px; }
+.scr-handoff .ctx { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; }
+.scr-handoff .ctx-row { display: flex; gap: 14px; padding: 13px 16px; border-bottom: 1px solid var(--border-subtle); }
+.scr-handoff .ctx-row:last-child { border-bottom: 0; }
+.scr-handoff .ctx-row .k { width: 96px; flex: none; font-size: var(--t-xs); font-weight: var(--w-semibold); color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.scr-handoff .ctx-row .v { font-size: var(--t-sm); color: var(--fg); }
+.scr-handoff .ctx-row .v .tk { font-family: var(--mono); font-size: var(--t-xs); color: var(--fg-soft); }
+
+.scr-handoff .sec-label { font-size: var(--t-xs); font-weight: var(--w-semibold); text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-soft); margin-bottom: 12px; }
+
+/* message thread */
+.scr-handoff .thread { display: flex; flex-direction: column; gap: 16px; }
+.scr-handoff .msg { display: flex; gap: 11px; }
+.scr-handoff .msg .av { flex: none; }
+.scr-handoff .msg-body { min-width: 0; flex: 1; }
+.scr-handoff .msg-top { display: flex; align-items: baseline; gap: 8px; }
+.scr-handoff .msg-name { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); }
+.scr-handoff .msg-dept { font-size: 10px; font-weight: var(--w-semibold); padding: 1px 6px; border-radius: var(--r-full); }
+.scr-handoff .msg-time { font-size: var(--t-xs); color: var(--fg-soft); margin-left: auto; }
+.scr-handoff .msg-text { font-size: var(--t-sm); color: var(--fg-secondary); line-height: 1.5; margin-top: 4px; }
+.scr-handoff .msg.system .msg-body { background: var(--surface-muted); border: 1px solid var(--border); border-radius: var(--r); padding: 9px 12px; }
+.scr-handoff .msg.system.approved .msg-body { background: var(--st-done-bg); border-color: var(--st-done-bd); }
+.scr-handoff .msg.system.rejected .msg-body { background: var(--st-rej-bg); border-color: var(--st-rej-bd); }
+.scr-handoff .msg.system.changes .msg-body { background: var(--st-wait-bg); border-color: var(--st-wait-bd); }
+.scr-handoff .msg.system .sys-line { display: flex; align-items: center; gap: 8px; font-size: var(--t-sm); font-weight: var(--w-semibold); }
+.scr-handoff .msg.system .sys-line svg { width: 15px; height: 15px; }
+
+/* ---- action bar (weighty) ---- */
+.scr-handoff .det-actions { position: sticky; bottom: 0; margin-top: auto; border-top: 1px solid var(--border); background: var(--surface); padding: 16px 26px; }
+.scr-handoff .gate-note { display: flex; align-items: center; gap: 9px; font-size: var(--t-xs); color: var(--fg-muted); margin-bottom: 12px; }
+.scr-handoff .gate-note svg { width: 14px; height: 14px; color: var(--st-wait-fg); }
+.scr-handoff .act-btns { display: flex; gap: 10px; }
+.scr-handoff .act-btns .btn { height: 40px; }
+.scr-handoff .btn-approve { background: var(--green-600); color: #fff; }
+.scr-handoff .btn-approve:hover { background: var(--green-700); }
+
+.scr-handoff .composer { display: none; margin-top: 14px; border: 1px solid var(--border-strong); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); }
+.scr-handoff .composer.show { display: block; }
+.scr-handoff .composer-head { padding: 11px 14px; font-size: var(--t-sm); font-weight: var(--w-semibold); display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-subtle); }
+.scr-handoff .composer-head svg { width: 15px; height: 15px; }
+.scr-handoff .composer.reject .composer-head { color: var(--st-rej-fg); }
+.scr-handoff .composer.changes .composer-head { color: var(--st-wait-fg); }
+.scr-handoff .composer.approve .composer-head { color: var(--st-done-fg); }
+.scr-handoff .composer textarea { width: 100%; border: 0; outline: none; resize: vertical; min-height: 72px; padding: 12px 14px; font: inherit; font-size: var(--t-sm); color: var(--fg); background: transparent; }
+.scr-handoff .composer textarea::placeholder { color: var(--fg-soft); }
+.scr-handoff .composer-foot { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-top: 1px solid var(--border-subtle); }
+.scr-handoff .composer-foot .req { font-size: var(--t-xs); color: var(--fg-muted); }
+.scr-handoff .composer-foot .req.bad { color: var(--st-rej-fg); }
+.scr-handoff .composer-foot .spacer { flex: 1; }
+
+.scr-handoff .resolved-banner { display: flex; align-items: center; gap: 10px; padding: 14px 26px; border-top: 1px solid var(--border); font-size: var(--t-sm); font-weight: var(--w-semibold); }
+.scr-handoff .resolved-banner svg { width: 17px; height: 17px; }
+.scr-handoff .resolved-banner.approved { background: var(--st-done-bg); color: var(--st-done-fg); }
+.scr-handoff .resolved-banner.rejected { background: var(--st-rej-bg); color: var(--st-rej-fg); }
+.scr-handoff .resolved-banner.changes { background: var(--st-wait-bg); color: var(--st-wait-fg); }

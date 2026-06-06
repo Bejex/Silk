@@ -1,0 +1,115 @@
+/* =========================================================================
+   ORBIT — Roles & access (Admin). Permission model: org roles + department
+   roles, permission matrices, org-level policy toggles.
+   Shell from orbit-portfolio.css; form bits from orbit-users/departments.
+   ========================================================================= */
+
+/* single scrollable column */
+.scr-roles .rcol { max-width: 940px; margin: 0 auto; }
+
+/* intro lede */
+.scr-roles .rlede { margin-bottom: 30px; }
+.scr-roles .rlede h1 { font-size: var(--t-h1); font-weight: var(--w-bold); letter-spacing: -0.02em; color: var(--fg); }
+.scr-roles .rlede p { font-size: var(--t-h3); color: var(--fg-muted); line-height: 1.55; margin-top: 8px; max-width: 70ch; }
+
+/* section scaffolding */
+.scr-roles .rsec { margin-bottom: 40px; }
+.scr-roles .rsec-h { margin-bottom: 16px; }
+.scr-roles .rsec-k { font-size: 10px; font-weight: var(--w-semibold); letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-soft); }
+.scr-roles .rsec-t { font-size: var(--t-h2); font-weight: var(--w-bold); letter-spacing: -0.02em; color: var(--fg); margin-top: 5px; }
+.scr-roles .rsec-d { font-size: var(--t-sm); color: var(--fg-muted); margin-top: 6px; max-width: 72ch; line-height: 1.55; }
+
+/* ---- role explainer cards ---- */
+.scr-roles .rolecards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 880px) { .scr-roles .rolecards { grid-template-columns: 1fr; } }
+.scr-roles .rolecard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; }
+.scr-roles .rolecard .rc-top { display: flex; align-items: center; gap: 11px; }
+.scr-roles .rolecard .rc-ic { width: 38px; height: 38px; border-radius: var(--r); flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.scr-roles .rolecard .rc-ic svg { width: 19px; height: 19px; }
+.scr-roles .rolecard .rc-nm { font-size: var(--t-h3); font-weight: var(--w-bold); letter-spacing: -0.01em; color: var(--fg); }
+.scr-roles .rolecard .rc-tag { font-size: var(--t-micro); font-weight: var(--w-semibold); color: var(--fg-soft); margin-top: 1px; }
+.scr-roles .rolecard .rc-desc { font-size: var(--t-sm); color: var(--fg-muted); line-height: 1.5; }
+.scr-roles .rolecard .rc-caps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border-subtle); padding-top: 13px; margin-top: auto; }
+.scr-roles .rolecard .rc-caps li { display: flex; align-items: flex-start; gap: 8px; font-size: var(--t-xs); color: var(--fg-secondary); line-height: 1.45; }
+.scr-roles .rolecard .rc-caps li svg { width: 14px; height: 14px; flex: none; margin-top: 1px; color: var(--accent-text); }
+
+/* accent variants for role icon tiles */
+.scr-roles .tile-share  { background: var(--accent-tint); color: var(--accent-text); border: 1px solid var(--accent-tint-bd); }
+.scr-roles .tile-admin  { background: var(--st-prog-bg); color: var(--st-prog-fg); border: 1px solid var(--st-prog-bd); }
+.scr-roles .tile-member { background: var(--surface-sunken); color: var(--fg-secondary); border: 1px solid var(--border); }
+.scr-roles .tile-owner  { background: var(--accent-tint); color: var(--accent-text); border: 1px solid var(--accent-tint-bd); }
+.scr-roles .tile-pm     { background: var(--st-prog-bg); color: var(--st-prog-fg); border: 1px solid var(--st-prog-bd); }
+
+/* ---- permission matrix ---- */
+.scr-roles .pm-wrap { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.scr-roles .pm-scroll { overflow-x: auto; }
+.scr-roles .pmatrix { min-width: 660px; }
+
+.scr-roles .pm-head, .scr-roles .pm-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--cols, 3), 132px); }
+.scr-roles .pm-head { border-bottom: 1px solid var(--border); background: var(--surface-muted); }
+.scr-roles .pm-corner { padding: 14px 18px; font-size: 10px; font-weight: var(--w-semibold); text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-soft); align-self: center; }
+.scr-roles .pm-role { padding: 12px 8px; text-align: center; border-left: 1px solid var(--border-subtle); display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.scr-roles .pm-rdesc { font-size: 10px; color: var(--fg-soft); font-weight: var(--w-medium); }
+
+.scr-roles .pm-row { border-bottom: 1px solid var(--border-subtle); transition: background var(--dur) var(--ease); }
+.scr-roles .pm-row:last-child { border-bottom: 0; }
+.scr-roles .pm-row:hover { background: var(--surface-hover); }
+.scr-roles .pm-act { padding: 13px 18px; min-width: 0; }
+.scr-roles .pm-act-t { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); }
+.scr-roles .pm-act-s { font-size: var(--t-xs); color: var(--fg-muted); margin-top: 2px; line-height: 1.4; }
+.scr-roles .pm-cell { border-left: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: center; }
+
+/* cell marks */
+.scr-roles .mk { width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.scr-roles .mk svg { width: 14px; height: 14px; }
+.scr-roles .mk.yes { background: var(--accent-tint); color: var(--accent-text); border: 1px solid var(--accent-tint-bd); }
+.scr-roles .mk.no  { color: var(--fg-soft); font-weight: var(--w-bold); }
+.scr-roles .mk.no::before { content: "–"; font-size: 15px; }
+.scr-roles .mk.pol { background: transparent; color: var(--st-wait-fg); border: 1.5px dashed var(--st-wait-bd); cursor: help; position: relative; }
+.scr-roles .mk.pol svg { width: 12px; height: 12px; }
+
+/* role chip (column headers / legend) */
+.scr-roles .role-chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 10px; border-radius: var(--r-full); font-size: var(--t-micro); font-weight: var(--w-semibold); border: 1px solid transparent; }
+.scr-roles .role-chip .d { width: 6px; height: 6px; border-radius: 50%; }
+.scr-roles .role-chip.share  { color: var(--accent-text); background: var(--accent-tint); border-color: var(--accent-tint-bd); }
+.scr-roles .role-chip.share .d { background: var(--accent); }
+.scr-roles .role-chip.admin  { color: var(--st-prog-fg); background: var(--st-prog-bg); border-color: var(--st-prog-bd); }
+.scr-roles .role-chip.admin .d { background: var(--st-prog-dot); }
+.scr-roles .role-chip.member { color: var(--fg-secondary); background: var(--surface-sunken); border-color: var(--border); }
+.scr-roles .role-chip.member .d { background: var(--fg-soft); }
+.scr-roles .role-chip.owner  { color: var(--accent-text); background: var(--accent-tint); border-color: var(--accent-tint-bd); }
+.scr-roles .role-chip.owner .d { background: var(--accent); }
+.scr-roles .role-chip.pm     { color: var(--st-prog-fg); background: var(--st-prog-bg); border-color: var(--st-prog-bd); }
+.scr-roles .role-chip.pm .d { background: var(--st-prog-dot); }
+
+/* legend under a matrix */
+.scr-roles .pm-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; margin-top: 12px; padding: 0 2px; }
+.scr-roles .pm-legend .lg { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-xs); color: var(--fg-muted); }
+.scr-roles .pm-legend .mk { width: 20px; height: 20px; }
+.scr-roles .pm-legend .mk svg { width: 12px; height: 12px; }
+
+/* ---- policy toggles ---- */
+.scr-roles .policy-list { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.scr-roles .policy { display: flex; align-items: flex-start; gap: 16px; padding: 16px 18px; border-bottom: 1px solid var(--border-subtle); }
+.scr-roles .policy:last-child { border-bottom: 0; }
+.scr-roles .policy .pbody { min-width: 0; flex: 1; }
+.scr-roles .policy .pt { font-size: var(--t-sm); font-weight: var(--w-semibold); color: var(--fg); }
+.scr-roles .policy .ps { font-size: var(--t-xs); color: var(--fg-muted); margin-top: 3px; line-height: 1.5; max-width: 64ch; }
+.scr-roles .policy .ps .lnk { color: var(--accent-text); font-weight: var(--w-semibold); }
+
+/* switch */
+.scr-roles .switch { width: 40px; height: 23px; border-radius: 999px; background: var(--border-strong); position: relative; cursor: pointer; flex: none; margin-top: 1px;
+  border: 0; padding: 0; transition: background var(--dur) var(--ease); }
+.scr-roles .switch .knob { position: absolute; top: 2.5px; left: 2.5px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 2px rgba(16,24,40,.25); transition: transform var(--dur) var(--ease); }
+.scr-roles .switch.on { background: var(--accent); }
+.scr-roles .switch.on .knob { transform: translateX(17px); }
+.scr-roles .switch:focus-visible { box-shadow: 0 0 0 3px var(--ring); }
+.scr-roles .switch.locked { opacity: .55; cursor: not-allowed; }
+
+/* policy-linked note callout */
+.scr-roles .rnote { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px 15px;
+  background: var(--st-wait-bg); border: 1px solid var(--st-wait-bd); border-radius: var(--r); color: var(--st-wait-fg); }
+.scr-roles .rnote svg { width: 16px; height: 16px; flex: none; }
+.scr-roles .rnote .nt { font-size: var(--t-xs); line-height: 1.5; }
+.scr-roles .rnote .nt b { font-weight: var(--w-bold); }

@@ -2,7 +2,7 @@ import uuid
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlmodel import col, delete, func, select
+from sqlmodel import col, func, select
 
 from app import crud
 from app.api.deps import (
@@ -13,7 +13,7 @@ from app.api.deps import (
 from app.core.config import settings
 from app.core.security import get_password_hash, verify_password
 from app.models import (
-    Item,
+    InviteUserPayload,
     Message,
     UpdatePassword,
     User,
@@ -24,6 +24,8 @@ from app.models import (
     UserUpdate,
     UserUpdateMe,
 )
+from app.models.enums import UserStatus
+from app.services.permissions import is_admin, require_org
 from app.utils import generate_new_account_email, send_email
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -143,6 +145,21 @@ def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Any:
     return Message(message="User deleted successfully")
 
 
+@router.post("/invite", response_model=UserPublic)
+def invite_user(
+    session: SessionDep, current_user: CurrentUser, body: InviteUserPayload
+) -> Any:
+    if not is_admin(current_user):
+        raise HTTPException(status_code=403, detail="Admin only")
+    from app.api.routes.setup import _invite_user
+
+    org_id = require_org(current_user)
+    user = _invite_user(session, org_id, body)
+    session.commit()
+    session.refresh(user)
+    return user
+
+
 @router.post("/signup", response_model=UserPublic)
 def register_user(session: SessionDep, user_in: UserRegister) -> Any:
     """
@@ -225,8 +242,6 @@ def delete_user(
         raise HTTPException(
             status_code=403, detail="Super users are not allowed to delete themselves"
         )
-    statement = delete(Item).where(col(Item.owner_id) == user_id)
-    session.exec(statement)
     session.delete(user)
     session.commit()
     return Message(message="User deleted successfully")
