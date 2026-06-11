@@ -10,6 +10,7 @@ from app.api.deps import CurrentUser, SessionDep, get_current_active_superuser
 from app.core import security
 from app.core.config import settings
 from app.models import Message, NewPassword, Token, UserPublic, UserUpdate
+from app.models.enums import UserStatus
 from app.utils import (
     generate_password_reset_token,
     generate_reset_password_email,
@@ -86,7 +87,7 @@ def reset_password(session: SessionDep, body: NewPassword) -> Message:
     if not user:
         # Don't reveal that the user doesn't exist - use same error as invalid token
         raise HTTPException(status_code=400, detail="Invalid token")
-    elif not user.is_active:
+    elif not user.is_active and user.user_status != UserStatus.invited:
         raise HTTPException(status_code=400, detail="Inactive user")
     user_in_update = UserUpdate(password=body.new_password)
     crud.update_user(
@@ -94,6 +95,13 @@ def reset_password(session: SessionDep, body: NewPassword) -> Message:
         db_user=user,
         user_in=user_in_update,
     )
+    # An invited user setting their password for the first time activates
+    # and joins as an active member.
+    if user.user_status == UserStatus.invited:
+        user.user_status = UserStatus.active
+        user.is_active = True
+        session.add(user)
+        session.commit()
     return Message(message="Password updated successfully")
 
 

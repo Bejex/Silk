@@ -45,6 +45,7 @@ function buildNavGroups(params: {
   isShareholder: boolean;
   canManageUsers: boolean;
   canManageRoles: boolean;
+  canManageDepartments: boolean;
   canManageSettings: boolean;
   projectCount: number;
   deptCount: number;
@@ -55,6 +56,7 @@ function buildNavGroups(params: {
     isShareholder,
     canManageUsers,
     canManageRoles,
+    canManageDepartments,
     canManageSettings,
     projectCount,
     deptCount,
@@ -64,11 +66,14 @@ function buildNavGroups(params: {
   const groups: NavGroup[] = [];
 
   const workspaceItems: NavItem[] = [
-    ...(isShareholder
-      ? [{ key: "portfolio", label: "Portfolio", icon: "layout-dashboard", href: "/" }]
-      : [{ key: "portfolio", label: "Portfolio", icon: "layout-dashboard", href: "/" }]),
+    { key: "portfolio", label: "Portfolio", icon: "layout-dashboard", href: "/" },
     withCount({ key: "projects", label: "Projects", icon: "folder-kanban", href: "/projects" }, projectCount),
-    withCount({ key: "departments", label: "Departments", icon: "building-2", href: "/departments" }, deptCount),
+    // The /departments page is admin-only (guardOrgPermission("departments.manage")).
+    // Only show the link to users who can actually open it, otherwise the route guard
+    // redirects them to "/" and it looks like Portfolio was clicked.
+    ...(canManageDepartments
+      ? [withCount({ key: "departments", label: "Departments", icon: "building-2", href: "/departments" }, deptCount)]
+      : []),
     withCount(
       { key: "handoffs", label: "Hand-offs", icon: "arrow-right-left", href: "/handoffs" },
       pendingHandoffs,
@@ -108,8 +113,12 @@ function NavLink({ item, active }: { item: NavItem; active: boolean }) {
   );
   const className = `side-link${active ? " active" : ""}`;
   if (item.href) {
+    // We drive the active highlight ourselves via `active` (see resolveActiveKey).
+    // Disable TanStack Router's automatic `active` class, otherwise the "/" Portfolio
+    // link — which matches every path under the default non-exact rule — stays
+    // highlighted on every route.
     return (
-      <Link className={className} to={item.href}>
+      <Link className={className} to={item.href} activeProps={{}}>
         {inner}
       </Link>
     );
@@ -136,6 +145,7 @@ export function Sidebar() {
     can,
     canManageUsers,
     canManageRoles,
+    canManageDepartments,
     profile,
   } = usePermissions();
   const me = profile;
@@ -149,6 +159,7 @@ export function Sidebar() {
         isShareholder,
         canManageUsers,
         canManageRoles,
+        canManageDepartments,
         canManageSettings,
         projectCount,
         deptCount,
@@ -159,6 +170,7 @@ export function Sidebar() {
       isShareholder,
       canManageUsers,
       canManageRoles,
+      canManageDepartments,
       canManageSettings,
       projectCount,
       deptCount,

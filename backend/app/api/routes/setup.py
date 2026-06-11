@@ -3,6 +3,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 
 from app.api.deps import CurrentUser, SessionDep
+from app.core.config import settings
 from app.core.security import get_password_hash
 from app.models import (
     Department,
@@ -18,6 +19,7 @@ from app.services import authorization as authz
 from app.services.permissions import require_org
 from app.services.role_seeding import seed_all_roles
 from app.services.roles import resolve_dept_role_id, resolve_org_role_id
+from app.utils import generate_invite_email, generate_password_reset_token, send_email
 
 router = APIRouter(prefix="/setup", tags=["setup"])
 
@@ -113,4 +115,38 @@ def _invite_user(session: SessionDep, org_id: Any, invite: InviteUserPayload) ->
                     dept_role_id=member_dept_role_id,
                 )
             )
+
+    _send_invite_email(email)
     return user
+
+
+def _send_invite_email(email: str) -> None:
+    """Send the invitation email with a link to set the password.
+
+    Reuses the password-reset token mechanism: the link points at the
+    frontend reset-password page, where the invited user chooses a password
+    and thereby activates their account.
+    """
+    import logging
+
+    logger = logging.getLogger(__name__)
+    if not settings.emails_enabled:
+        logger.warning(
+            "Email not configured (SMTP_HOST/EMAILS_FROM_EMAIL); "
+            "skipping invite email to %s",
+            email,
+        )
+        return
+
+    token = generate_password_reset_token(email=email)
+    email_data = generate_invite_email(email_to=email, token=token)
+    try:
+        send_email(
+            email_to=email,
+            subject=email_data.subject,
+            html_content=email_data.html_content,
+        )
+    except Exception:
+        # Don't fail the invite/setup transaction if mail delivery hiccups;
+        # the user is created and the invite can be resent.
+        logger.exception("Failed to send invite email to %s", email)
